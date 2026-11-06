@@ -12,9 +12,9 @@
 <link rel="canonical" href="https://riftcardstudio.vercel.app/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0D1015">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="preload" href="/fonts/inter-latin-5.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/barlow-condensed-latin-3.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts/fonts.css">
 <style>
 /* Layout: dark studio. Desktop: sticky card preview on the left, tabbed control rack on the right.
    Phone: preview pinned to the top, tabs below, actions fixed to the bottom. Tokens per DESIGN.md v2. */
@@ -227,7 +227,13 @@ input[type=range] { width: 100%; accent-color: var(--primary); height: 28px; }
 .inapp { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 12px 16px; border-radius: var(--r-md); border: 1px solid #5A4520; background: #221C10; font-size: 14px; }
 .inapp p { margin: 0; flex: 1 1 260px; }
 .inapp .btn { height: 36px; padding: 0 12px; }
-footer { font-size: 13px; color: var(--text-muted); display: grid; gap: 4px; max-width: 90ch; }
+footer { font-size: 13px; color: var(--text-muted); display: grid; gap: 12px; padding-top: 20px; border-top: 1px solid var(--border); }
+footer p { margin: 0; max-width: 90ch; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
+.foot-links a { color: var(--text-muted); text-underline-offset: 3px; }
+.foot-links a:hover { color: var(--text); }
+.suggest { color: var(--text); font-size: 14px; }
+.suggest a { color: var(--primary); font-weight: 600; text-underline-offset: 3px; }
 
 /* toast + zoom dialog */
 .toast {
@@ -484,8 +490,14 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
   </main>
 
   <footer>
-    <span>Rift Card Studio is a free fan project created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.</span>
-    <span>Champion art and rank emblems © Riot Games. Images you upload stay in your browser.</span>
+    <p class="suggest">Got an idea or found a bug? DM me on X: <a href="https://x.com/oniikai_wr" target="_blank" rel="noopener">@oniikai_wr</a></p>
+    <p>Rift Card Studio is a free fan project created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project. Champion art and rank emblems © Riot Games. Images you upload stay in your browser.</p>
+    <div class="foot-links">
+      <a href="/terms">Terms of Use</a>
+      <a href="/privacy">Privacy Policy</a>
+      <a href="/terms#copyright">Copyright and credits</a>
+      <span>© 2026 Rift Card Studio</span>
+    </div>
   </footer>
 </div>
 

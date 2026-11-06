@@ -29,6 +29,8 @@ Everything runs in the browser. Nothing is sent to a server, and images you uplo
 | `splash/` | Default splash art (webp, 1280×720) |
 | `skins/<champion>/` | Other skins (`<n>.webp`) and thumbnails for every skin (`<n>-t.webp`) |
 | `ranks/` | Rank emblems (webp) |
+| `terms.html`, `privacy.html`, `legal.css` | Terms of Use (with copyright and credits) and Privacy Policy |
+| `fonts/` | Self-hosted Inter and Barlow Condensed (SIL OFL 1.1, licenses included) |
 | `DESIGN.md` | Design system: color, type, spacing, components, motion |
 | `tools/` | Scripts that download the game art |
 
@@ -69,6 +71,10 @@ python3 tools/fetch_ranks.py ranks
 
 Vercel serves the repo as a static site. Every push to `main` deploys production, and every
 other branch gets a preview link.
+
+## Feedback
+
+Suggestions and bug reports: DM [@oniikai_wr](https://x.com/oniikai_wr) on X.
 
 ## Legal
 
