@@ -30,6 +30,7 @@ Everything runs in the browser. Nothing is sent to a server, and images you uplo
 | `skins/<champion>/` | Other skins (`<n>.webp`) and thumbnails for every skin (`<n>-t.webp`) |
 | `ranks/` | Rank emblems (webp) |
 | `terms.html`, `privacy.html`, `legal.css` | Terms of Use (with copyright and credits) and Privacy Policy |
+| `og.jpg` | Link preview image for X, Discord and other sites |
 | `fonts/` | Self-hosted Inter and Barlow Condensed (SIL OFL 1.1, licenses included) |
 | `DESIGN.md` | Design system: color, type, spacing, components, motion |
 | `tools/` | Scripts that download the game art |
