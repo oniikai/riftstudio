@@ -9,12 +9,15 @@ Everything runs in the browser. Nothing is sent to a server, and images you uplo
 ## Features
 
 - Formats: X banner (1500×500), profile card (1080×1350), square (1080×1080)
-- Layouts: Classic, Stat sheet, Minimal
+- Layouts: Classic, Stat sheet, Minimal, and Team-up (roles, playstyle and contacts for finding duo partners)
 - Banner layouts keep text clear of the spot where X places your profile picture
-- All 142 champions with portraits and default splash art, searchable picker
+- All 142 champions with portraits, searchable picker, up to 5 champions with a heading of your choice
+- Every skin on the official site as a background; drag the preview to move it, scroll or pinch to zoom
 - All 11 rank tiers with their emblems, Iron to Sovereign
+- Per-lane roles (Main, Sub, Normals, No), up to 6 playstyle tags, Discord / X / Twitch / YouTube, play times and languages
 - Your own picture or background image, presets, solid colors, accent colors
-- Download PNG, copy image, and a "Post on X" link with pre-filled text
+- Download PNG, copy image, and a "Post on X" link with pre-filled text and the site link
+- A notice for in-app browsers (X, Instagram, Discord...) where saving images often fails
 
 ## Project layout
 
@@ -24,6 +27,7 @@ Everything runs in the browser. Nothing is sent to a server, and images you uplo
 | `champions.json` | Champion names, slugs and classes |
 | `champs/` | Champion portraits (webp) |
 | `splash/` | Default splash art (webp, 1280×720) |
+| `skins/<champion>/` | Other skins (`<n>.webp`) and thumbnails for every skin (`<n>-t.webp`) |
 | `ranks/` | Rank emblems (webp) |
 | `DESIGN.md` | Design system: color, type, spacing, components, motion |
 | `tools/` | Scripts that download the game art |
@@ -47,13 +51,19 @@ When a new champion is released:
 python3 tools/fetch_champions.py .
 ```
 
+Then refresh the skins (skips files it already has):
+
+```bash
+python3 tools/fetch_skins.py .
+```
+
 Rank emblems come from the League of Legends Wiki:
 
 ```bash
 python3 tools/fetch_ranks.py ranks
 ```
 
-Both scripts need `Pillow` only for the rank emblems (`pip install pillow`).
+`fetch_skins.py` and `fetch_ranks.py` need Pillow (`pip install pillow`).
 
 ## Deploy
 

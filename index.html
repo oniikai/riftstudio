@@ -8,6 +8,8 @@
 <meta property="og:title" content="Rift Card Studio">
 <meta property="og:description" content="Free Wild Rift card maker: X banners and profile cards with your mains, rank and champion splash.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://riftcardstudio.vercel.app/">
+<link rel="canonical" href="https://riftcardstudio.vercel.app/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0D1015">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -108,7 +110,7 @@ h1 em { font-style: normal; color: var(--primary); }
 /* rack */
 .rack { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); display: grid; min-width: 0; }
 .rack-head { display: grid; gap: 12px; padding: 16px; border-bottom: 1px solid var(--border); }
-.tabs { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--border); }
+.tabs { display: grid; grid-template-columns: repeat(5, 1fr); border-bottom: 1px solid var(--border); }
 .tabs button {
   height: 48px; border: 0; background: transparent; color: var(--text-muted); font-weight: 600; font-size: 14px; cursor: pointer;
   box-shadow: inset 0 -2px 0 transparent;
@@ -151,7 +153,7 @@ input::placeholder { color: #6B7480; }
 }
 @keyframes sweep { to { transform: translateX(100%); } }
 
-.slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .slot {
   display: grid; justify-items: center; gap: 4px; padding: 8px 4px; min-width: 0; border-radius: var(--r-sm);
   border: 1px solid var(--border); background: var(--surface-2); cursor: pointer; text-align: center;
@@ -201,6 +203,30 @@ input[type=range] { width: 100%; accent-color: var(--primary); height: 28px; }
 .linkbtn { background: none; border: 0; color: var(--text-muted); font-size: 13px; text-decoration: underline; cursor: pointer; padding: 4px 0; }
 .linkbtn:hover { color: var(--text); }
 
+/* team-up */
+.roles-table { display: grid; gap: 6px; }
+.role-row { display: grid; grid-template-columns: 72px 1fr; gap: 8px; align-items: center; }
+.role-row > span { font-size: 13px; font-weight: 600; }
+.role-row .seg button { height: 34px; font-size: 13px; }
+.role-row .seg button[data-state=main][aria-pressed=true] { background: var(--primary); color: var(--primary-ink); box-shadow: none; }
+.tagchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.tagchip { min-height: 34px; padding: 4px 12px; border-radius: var(--r-pill); border: 1px solid var(--border); background: var(--surface-2); font-size: 13px; font-weight: 600; cursor: pointer; color: var(--text-muted); }
+.tagchip[aria-pressed=true] { border-color: var(--primary); color: var(--text); background: #241F14; }
+.add-row { display: flex; gap: 8px; }
+.add-row input { flex: 1; min-width: 0; }
+.add-row .btn { height: 44px; }
+/* skins */
+.skins { display: grid; grid-auto-flow: column; grid-auto-columns: 132px; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; margin: -2px; scroll-snap-type: x proximity; overscroll-behavior-x: contain; }
+.skin { display: grid; gap: 4px; padding: 0 0 6px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface-2); cursor: pointer; overflow: hidden; scroll-snap-align: start; text-align: left; }
+.skin img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: var(--bg); }
+.skin span { font-size: 12px; font-weight: 600; padding: 0 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.skin[aria-pressed=true] { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+#card.draggable { cursor: grab; touch-action: none; }
+#card.dragging { cursor: grabbing; }
+/* in-app browser notice */
+.inapp { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 12px 16px; border-radius: var(--r-md); border: 1px solid #5A4520; background: #221C10; font-size: 14px; }
+.inapp p { margin: 0; flex: 1 1 260px; }
+.inapp .btn { height: 36px; padding: 0 12px; }
 footer { font-size: 13px; color: var(--text-muted); display: grid; gap: 4px; max-width: 90ch; }
 
 /* toast + zoom dialog */
@@ -259,6 +285,12 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
     <span class="pill">Free fan tool · no sign-up</span>
   </div>
 
+  <div class="inapp" id="inapp" role="note" hidden>
+    <p><b>Saving might not work inside this app.</b> If Download does nothing, open <b>riftcardstudio.vercel.app</b> in Safari or Chrome.</p>
+    <button class="btn" type="button" id="inapp-copy">Copy link</button>
+    <button class="linkbtn" type="button" id="inapp-close">Dismiss</button>
+  </div>
+
   <header class="hero">
     <h1>Your Wild Rift card, <em>ready to post</em></h1>
     <p class="lede">Pick your mains, your rank and a splash. Download a banner sized for your X header, or a card for your posts.</p>
@@ -307,13 +339,15 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
           <button type="button" value="classic">Classic</button>
           <button type="button" value="stats">Stat sheet</button>
           <button type="button" value="minimal">Minimal</button>
+          <button type="button" value="teamup">Team-up</button>
         </div>
       </div>
 
       <div class="tabs" role="tablist" aria-label="Settings">
         <button type="button" role="tab" id="tab-player" aria-controls="p-player">Player</button>
         <button type="button" role="tab" id="tab-rank" aria-controls="p-rank">Rank</button>
-        <button type="button" role="tab" id="tab-mains" aria-controls="p-mains">Mains</button>
+        <button type="button" role="tab" id="tab-mains" aria-controls="p-mains">Champs</button>
+        <button type="button" role="tab" id="tab-team" aria-controls="p-team">Team-up</button>
         <button type="button" role="tab" id="tab-look" aria-controls="p-look">Look</button>
       </div>
 
@@ -347,10 +381,6 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
         </div>
         <label class="f" id="pts-wrap" hidden>Rank points<input type="number" id="f-points" data-k="points" min="0" max="99999" inputmode="numeric"></label>
         <div class="field-group">
-          <span class="label">Main role</span>
-          <div class="seg" data-seg="role" id="roles" role="group" aria-label="Main role"></div>
-        </div>
-        <div class="field-group">
           <span class="label">Season stats</span>
           <div class="row">
             <label class="f">Win rate (%)<input type="number" id="f-wr" data-k="winrate" min="0" max="100" step="0.1" inputmode="decimal"></label>
@@ -365,6 +395,10 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
 
       <div class="panel" role="tabpanel" id="p-mains" aria-labelledby="tab-mains" hidden>
         <div class="field-group">
+          <span class="label">Heading on the card</span>
+          <div class="seg" data-seg="champHead" id="heads" role="group" aria-label="Heading"></div>
+        </div>
+        <div class="field-group">
           <span class="label">Choose a slot, then a champion</span>
           <div class="slots" id="slots" role="group" aria-label="Slots"></div>
         </div>
@@ -376,14 +410,56 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
         <p class="empty" id="champ-note" hidden>No champion matches that search.</p>
       </div>
 
+      <div class="panel" role="tabpanel" id="p-team" aria-labelledby="tab-team" hidden>
+        <div class="field-group">
+          <span class="label">Roles. Tap again to clear. Only one Main.</span>
+          <div class="roles-table" id="roles-table"></div>
+        </div>
+        <div class="field-group">
+          <span class="label">Playstyle, up to 6</span>
+          <div class="tagchips" id="tagchips"></div>
+          <div class="add-row">
+            <input type="text" id="tag-custom" maxlength="20" placeholder="Add your own tag" autocomplete="off" aria-label="Custom tag">
+            <button class="btn" type="button" id="tag-add">Add</button>
+          </div>
+        </div>
+        <div class="field-group">
+          <span class="label">Find me</span>
+          <div class="row">
+            <label class="f">Discord<input type="text" id="f-discord" data-k="discord" maxlength="32" autocomplete="off"></label>
+            <label class="f">X handle<input type="text" id="f-x" data-k="xhandle" maxlength="16" autocomplete="off" placeholder="@name"></label>
+          </div>
+          <div class="row">
+            <label class="f">Twitch<input type="text" id="f-twitch" data-k="twitch" maxlength="25" autocomplete="off"></label>
+            <label class="f">YouTube<input type="text" id="f-yt" data-k="youtube" maxlength="30" autocomplete="off"></label>
+          </div>
+          <div class="row">
+            <label class="f">When you play<input type="text" id="f-times" data-k="times" maxlength="32" autocomplete="off" placeholder="Evenings · Weekends"></label>
+            <label class="f">Languages<input type="text" id="f-langs" data-k="langs" maxlength="24" autocomplete="off" placeholder="IT · EN"></label>
+          </div>
+        </div>
+      </div>
+
       <div class="panel" role="tabpanel" id="p-look" aria-labelledby="tab-look" hidden>
         <div class="field-group">
           <span class="label">Background</span>
           <div class="swatches" id="presets"></div>
         </div>
-        <div class="row">
-          <label class="f">Splash position<input type="range" id="f-focus" data-k="focus" min="0" max="1" step="0.05"></label>
-          <label class="f">Darken<input type="range" id="f-dim" data-k="dim" min="0" max="0.85" step="0.05"></label>
+        <div class="field-group" id="skin-wrap">
+          <span class="label">Skin for <b id="skin-champ"></b></span>
+          <div class="skins" id="skins" role="group" aria-label="Skins"></div>
+        </div>
+        <div class="field-group">
+          <span class="label">Position. You can also drag the preview, and scroll or pinch to zoom.</span>
+          <div class="row">
+            <label class="f">Left / right<input type="range" id="f-bgx" data-k="bgX" min="0" max="1" step="0.01"></label>
+            <label class="f">Up / down<input type="range" id="f-bgy" data-k="bgY" min="0" max="1" step="0.01"></label>
+          </div>
+          <div class="row">
+            <label class="f">Zoom<input type="range" id="f-zoom" data-k="bgZoom" min="1" max="3" step="0.05"></label>
+            <label class="f">Darken<input type="range" id="f-dim" data-k="dim" min="0" max="0.85" step="0.05"></label>
+          </div>
+          <button type="button" class="linkbtn" id="reset-pos" style="justify-self:start">Reset position</button>
         </div>
         <div class="field-group">
           <span class="label">Card accent</span>
@@ -426,20 +502,34 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
   const SERVERS = ['Europe', 'North America', 'Brazil', 'Latin America', 'Southeast Asia', 'Korea', 'Japan', 'Vietnam', 'Oceania', 'Middle East', 'Türkiye', 'Russia', 'Taiwan'];
   const ACCENTS = ['#8199f2', '#e2b24c', '#3dbb78', '#e3544f', '#b96ade', '#4fc1b2', '#f2f2ea'];
   const FORMATS = { banner: [1500, 500, '1500 × 500 px', 'Fits an X header, text kept clear of your profile picture'], card: [1080, 1350, '1080 × 1350 px', 'Fits an X or Instagram post'], square: [1080, 1080, '1080 × 1080 px', 'Fits a profile post'] };
-  const SHOW = [['avatar', 'Picture'], ['level', 'Level'], ['server', 'Server'], ['rank', 'Rank'], ['role', 'Role'], ['champs', 'Mains'], ['stats', 'Stats'], ['tagline', 'Tagline'], ['watermark', 'Credit']];
+  const SHOW = [['avatar', 'Picture'], ['level', 'Level'], ['server', 'Server'], ['rank', 'Rank'], ['role', 'Role'], ['champs', 'Champions'], ['stats', 'Stats'], ['tagline', 'Tagline'], ['roles', 'Roles'], ['tags', 'Playstyle'], ['contacts', 'Contacts'], ['watermark', 'Site link']];
+  const SITE = 'riftcardstudio.vercel.app';
+  const ROLE_STATES = [['main', 'Main'], ['sub', 'Sub'], ['norm', 'Normals'], ['no', 'No']];
+  const TAGS = ['Ranked grinder', 'Casual', 'Voice chat OK', 'Looking for duo', 'Looking for team', 'Shotcaller', 'Chill vibes', 'Tryhard', 'Learning', 'Can coach', 'Night owl', 'Weekend player', 'Streamer', 'Tournaments'];
+  const HEADS = ['Mains', 'Favorite champions', 'Best champions'];
 
   const DEFAULTS = {
     format: 'banner', layout: 'classic',
     name: 'Kaelith', tag: 'WR01', server: 'Europe', level: '87', tagline: 'Mid or feed. Mostly mid.',
-    tier: 'Diamond', division: 'II', points: '1250', role: 'Mid Lane', champs: ['Ahri', 'Orianna', 'Yasuo'],
+    tier: 'Diamond', division: 'II', points: '1250', role: 'Mid Lane', champs: ['Ahri', 'Orianna', 'Yasuo', '', ''], champHead: 'Mains',
     winrate: '58.4', games: '1240', kda: '4.2', mvp: '312',
-    show: { avatar: true, level: true, server: true, rank: true, role: true, champs: true, stats: true, tagline: true, watermark: true },
-    guide: true, bgMode: 'splash', preset: 'rift', splash: '', focus: 0.5, solid: '#1b2030', dim: 0.35, accent: '#8199f2'
+    roles: { 'Baron Lane': 'no', 'Jungle': 'norm', 'Mid Lane': 'main', 'Dragon Lane': 'sub', 'Support': '' },
+    tags: ['Ranked grinder', 'Voice chat OK', 'Looking for duo'],
+    discord: 'kaelith', xhandle: '', twitch: '', youtube: '', times: 'Evenings · Weekends', langs: 'IT · EN',
+    show: { avatar: true, level: true, server: true, rank: true, role: true, champs: true, stats: true, tagline: true, roles: true, tags: true, contacts: true, watermark: true },
+    guide: true, bgMode: 'splash', preset: 'rift', splash: '', skin: 0, bgX: 0.5, bgY: 0.35, bgZoom: 1, solid: '#1b2030', dim: 0.35, accent: '#8199f2'
   };
   const KEY = 'riftcard:v1';
   let S = structuredClone(DEFAULTS);
   try { const saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) S = { ...S, ...saved, show: { ...S.show, ...(saved.show || {}) } }; } catch (e) {}
   if (S.bgMode === 'image') S.bgMode = 'preset';
+  // Migrate older saves: 3 champion slots -> 5, splash focus -> bgX, single role -> per-lane roles.
+  while (S.champs.length < 5) S.champs.push('');
+  if (typeof S.focus === 'number') { S.bgX = S.focus; delete S.focus; }
+  S.roles = { ...DEFAULTS.roles, ...(S.roles || {}) };
+  if (!Array.isArray(S.tags)) S.tags = [];
+  function syncMainRole() { S.role = Object.keys(S.roles).find(k => S.roles[k] === 'main') || ''; }
+  syncMainRole();
   let avatarImg = null, bgImg = null;
   let CHAMPS = [], BY_NAME = new Map();
   const imgCache = new Map();
@@ -450,15 +540,26 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
     let e = imgCache.get(key);
     if (!e) {
       e = { img: new Image(), ok: false }; imgCache.set(key, e);
-      e.img.onload = () => { e.ok = true; render(); if (kind === 'splash') paintSplashThumb(); };
+      e.img.onload = () => { e.ok = true; render(); if (kind === 'splash' || kind === 'skins') paintSplashThumb(); };
       e.img.src = `${kind}/${slug}.webp`;
     }
     return e.ok ? e.img : null;
   }
   function splashSlug() { return S.splash || slugFor(S.champs[0]); }
+  function splashImg() {
+    const slug = splashSlug(); if (!slug) return null;
+    return S.skin > 0 ? champImg('skins', `${slug}/${S.skin}`) : champImg('splash', slug);
+  }
+  // Background art is placed by bgX/bgY (0..1 across the overflow) and bgZoom (1 = cover).
+  function bgGeom(img, W, H) {
+    const s = Math.max(W / img.width, H / img.height) * S.bgZoom, iw = img.width * s, ih = img.height * s;
+    return { x: (W - iw) * S.bgX, y: (H - ih) * S.bgY, w: iw, h: ih };
+  }
+  function drawPlaced(img, W, H) { const g = bgGeom(img, W, H); ctx.drawImage(img, g.x, g.y, g.w, g.h); }
 
   const cv = document.getElementById('card');
-  const ctx = cv.getContext('2d');
+  let ctx = cv.getContext('2d');
+  const scratch = document.createElement('canvas');
   const $ = (id) => document.getElementById(id);
   const status = $('status');
 
@@ -544,18 +645,17 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
 
   function drawBackground(W, H) {
     if (S.bgMode === 'splash') {
-      const img = champImg('splash', splashSlug());
+      const img = splashImg();
       if (img) {
         ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
-        const s = Math.max(W / img.width, H / img.height), iw = img.width * s, ih = img.height * s;
-        ctx.drawImage(img, (W - iw) * S.focus, (H - ih) * .35, iw, ih);
+        drawPlaced(img, W, H);
         ctx.fillStyle = `rgba(0,0,0,${S.dim})`; ctx.fillRect(0, 0, W, H);
         const g = ctx.createLinearGradient(0, H * .45, 0, H); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.45)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
         return;
       }
       PRESETS.rift.draw(ctx, W, H, S.accent); return;
     }
-    if (S.bgMode === 'image' && bgImg) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); drawCover(bgImg, 0, 0, W, H); ctx.fillStyle = `rgba(0,0,0,${S.dim})`; ctx.fillRect(0, 0, W, H); return; }
+    if (S.bgMode === 'image' && bgImg) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); drawPlaced(bgImg, W, H); ctx.fillStyle = `rgba(0,0,0,${S.dim})`; ctx.fillRect(0, 0, W, H); return; }
     if (S.bgMode === 'solid') { ctx.fillStyle = S.solid; ctx.fillRect(0, 0, W, H); const r = ctx.createRadialGradient(W, 0, 0, W, 0, Math.max(W, H)); r.addColorStop(0, rgba(S.accent, .25)); r.addColorStop(1, rgba(S.accent, 0)); ctx.fillStyle = r; ctx.fillRect(0, 0, W, H); return; }
     PRESETS[S.preset].draw(ctx, W, H, S.accent);
     if (S.dim > 0 && PRESETS[S.preset].ink === 'light') { ctx.fillStyle = `rgba(0,0,0,${S.dim * .5})`; ctx.fillRect(0, 0, W, H); }
@@ -656,7 +756,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
 
   function champsRow(x, top, maxW, sz, I, align = 'left') {
     const list = S.champs.filter(Boolean); if (!S.show.champs || !list.length) return top;
-    const h = sz * 2.1, pad = sz * .85, gap = sz * .5, lab = 'Mains';
+    const h = sz * 2.1, pad = sz * .85, gap = sz * .5, lab = S.champHead === 'Mains' ? 'Mains' : S.champHead === 'Best champions' ? 'Best' : 'Favorites';
     font(sz, 600); const lw = ctx.measureText(lab).width + gap * 1.5;
     const faces = list.map(n => champImg('champs', slugFor(n)));
     const ws = list.map((n, i) => { font(sz, 700); return ctx.measureText(n).width + pad * 2 + (faces[i] ? h * .62 : 0); });
@@ -679,7 +779,82 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
     const p = []; if (S.show.rank) p.push(rankLabel()); if (S.show.role && S.role) p.push(S.role); if (S.show.stats && S.winrate !== '') p.push(`${S.winrate}% WR`); return p.join('  ·  ');
   }
 
-  function watermark(W, H, I, P) { if (S.show.watermark) text('Made with Rift Card Studio', W - P, H - P * .45, Math.max(14, W / 90), 600, I.sub, 'right'); }
+  function watermark(W, H, I, P) { if (S.show.watermark) text(SITE, W - P, H - P * .45, Math.max(14, W / 90), 600, I.sub, 'right'); }
+
+  // ---------- team-up pieces ----------
+  const SHORT = { 'Baron Lane': 'Baron', 'Jungle': 'Jungle', 'Mid Lane': 'Mid', 'Dragon Lane': 'Dragon', 'Support': 'Support' };
+  function roleItems() {
+    const order = { main: 0, sub: 1, norm: 2, no: 3 };
+    return ROLES.filter(r => S.roles[r]).sort((a, b) => order[S.roles[a]] - order[S.roles[b]])
+      .map(r => ({ t: `${SHORT[r]} · ${ROLE_STATES.find(x => x[0] === S.roles[r])[1]}`, style: { main: 'fill', sub: 'outline', norm: 'plain', no: 'muted' }[S.roles[r]] }));
+  }
+  function tagItems() { return S.tags.slice(0, 6).map(t => ({ t, style: 'plain' })); }
+  // Wrapping row of pills. Returns the bottom y.
+  function pills(x, top, maxW, sz, I, items, align = 'left', maxLines = 2) {
+    if (!items.length) return top;
+    const h = sz * 2, pad = sz * .8, gap = sz * .45;
+    font(sz, 600);
+    const lines = [[]]; let lw = 0;
+    for (const it of items) {
+      const w = Math.min(ctx.measureText(it.t).width + pad * 2, maxW);
+      if (lw && lw + gap + w > maxW) { if (lines.length === maxLines) break; lines.push([]); lw = 0; }
+      lines[lines.length - 1].push({ ...it, w }); lw += (lw ? gap : 0) + w;
+    }
+    lines.forEach((line, li) => {
+      const total = line.reduce((a, b) => a + b.w, 0) + gap * (line.length - 1);
+      let cx = align === 'center' ? x - total / 2 : x; const y = top + li * (h + gap);
+      for (const it of line) {
+        const fillTxt = lum(S.accent) > .45 ? '#14110a' : '#ffffff';
+        if (it.style === 'fill') { ctx.fillStyle = S.accent; rr(cx, y, it.w, h, h / 2); ctx.fill(); }
+        else { ctx.fillStyle = I.chip; rr(cx, y, it.w, h, h / 2); ctx.fill(); }
+        if (it.style === 'outline') { ctx.strokeStyle = S.accent; ctx.lineWidth = Math.max(2, sz * .1); rr(cx + 1, y + 1, it.w - 2, h - 2, h / 2); ctx.stroke(); }
+        const col = it.style === 'fill' ? fillTxt : it.style === 'muted' ? I.sub : I.main;
+        text(it.t, cx + pad, y + h / 2 + sz * .36, sz, 600, col, 'left', it.w - pad * 2);
+        if (it.style === 'muted') { ctx.strokeStyle = I.sub; ctx.lineWidth = Math.max(1.5, sz * .07); ctx.beginPath(); ctx.moveTo(cx + pad * .7, y + h / 2); ctx.lineTo(cx + it.w - pad * .7, y + h / 2); ctx.stroke(); }
+        cx += it.w + gap;
+      }
+    });
+    return top + lines.length * (h + gap) - gap;
+  }
+  function sectionLabel(t, x, y, sz, I, align = 'left') { text(t, x, y + sz, sz, 700, accentInk(I), align); return y + sz * 1.7; }
+  function contactItems() {
+    const c = [];
+    if (S.discord) c.push(['Discord', S.discord]);
+    if (S.xhandle) c.push(['X', '@' + S.xhandle.replace(/^@/, '')]);
+    if (S.twitch) c.push(['Twitch', S.twitch]);
+    if (S.youtube) c.push(['YouTube', S.youtube]);
+    if (S.times) c.push(['Plays', S.times]);
+    if (S.langs) c.push(['Speaks', S.langs]);
+    return c;
+  }
+  // Label/value rows in one or two columns. Returns the bottom y.
+  function contactsBlock(x, top, w, sz, I, cols = 1) {
+    const items = contactItems(); if (!items.length) return top;
+    const cw = w / cols, rh = sz * 1.6;
+    font(sz, 600); const lw = Math.max(...items.map(([l]) => ctx.measureText(l).width)) + sz;
+    items.forEach(([l, v], i) => {
+      const cx = x + (i % cols) * cw, y = top + Math.floor(i / cols) * rh + sz;
+      text(l, cx, y, sz, 600, I.sub); text(v, cx + lw, y, sz, 600, I.main, 'left', cw - lw - sz);
+    });
+    return top + Math.ceil(items.length / cols) * rh;
+  }
+  // Champion portraits with names under them. Returns the bottom y.
+  function champFaces(x, top, maxW, r, I, align = 'left') {
+    const list = S.champs.filter(Boolean).slice(0, 5); if (!list.length) return top;
+    r = Math.min(r, maxW / (list.length * 2.55 - .55));
+    const gap = r * .55, step = r * 2 + gap, total = list.length * step - gap;
+    let cx = (align === 'center' ? x - total / 2 : x) + r;
+    for (const n of list) {
+      const img = champImg('champs', slugFor(n));
+      ctx.save(); ctx.beginPath(); ctx.arc(cx, top + r, r, 0, Math.PI * 2); ctx.clip();
+      if (img) drawCover(img, cx - r, top, r * 2, r * 2.27); else { ctx.fillStyle = I.chip; ctx.fillRect(cx - r, top, r * 2, r * 2); }
+      ctx.restore();
+      ctx.lineWidth = Math.max(2, r * .06); ctx.strokeStyle = rgba(S.accent, .9); ctx.beginPath(); ctx.arc(cx, top + r, r, 0, Math.PI * 2); ctx.stroke();
+      text(n, cx, top + r * 2 + r * .5, r * .34, 600, I.main, 'center', step - 4);
+      cx += step;
+    }
+    return top + r * 2 + r * .62;
+  }
 
   // ---------- X header safe zone ----------
   // X shows a 1500x500 header with the profile picture overlapping its bottom-left corner.
@@ -694,6 +869,22 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
     ctx.fillStyle = 'rgba(0,0,0,.7)'; rr(XAV.cx - w / 2, XAV.cy - XAV.r * .55, w, 34, 7); ctx.fill();
     ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(lab, XAV.cx, XAV.cy - XAV.r * .55 + 24);
     ctx.restore();
+  }
+
+  function teamupPortrait(W, H, I, P, m, sq) {
+    const u = Math.min(W, H / 1.25), cw = W - P * 2;
+    let x = P, y = P;
+    if (S.show.avatar) { const r = u * .075 * m; drawAvatar(P + r, y + r, r, I); x = P + r * 2 + u * .035; }
+    const rankW = S.show.rank ? u * .2 : 0;
+    let iy = identity(x, y - 4, 'left', W - P - x - rankW, u * .062 * m, I);
+    if (S.show.rank) { const r = u * .07 * m; drawEmblem(W - P - u * .1, y + r, r); text(rankLabel(), W - P - u * .1, y + r * 2 + u * .045, u * .03 * m, 700, I.main, 'center', u * .2, true); }
+    y = Math.max(iy, y + u * .2 * m) + u * (sq ? .025 : .05);
+    const lab = u * .026 * m, pz = u * .028 * m, gap = u * (sq ? .03 : .041) * m;
+    if (S.show.roles && roleItems().length) { y = sectionLabel('Roles', P, y, lab, I); y = pills(P, y, cw, pz, I, roleItems(), 'left', 2) + gap; }
+    if (S.show.champs && S.champs.some(Boolean)) { y = sectionLabel(S.champHead, P, y, lab, I); y = champFaces(P, y, cw, u * (sq ? .055 : .0607) * m, I) + gap * .8; }
+    if (S.show.tags && S.tags.length) { y = sectionLabel('Playstyle', P, y, lab, I); y = pills(P, y, cw, pz, I, tagItems(), 'left', 2) + gap; }
+    if (S.show.contacts && contactItems().length) { y = sectionLabel('Find me', P, y, lab, I); y = contactsBlock(P, y, cw, u * .03 * m, I, sq ? 2 : 1); }
+    return y;
   }
 
   // ---------- layouts ----------
@@ -737,6 +928,32 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
       }
       watermark(W, H, I, P);
     },
+    teamup(W, H, I) {
+      const P = Math.round(Math.min(W, H) * .1), wide = W / H > 2;
+      if (wide) {
+        // Banner: no picture (X already shows yours); left column stays above the X profile picture area.
+        const leftW = W * .5 - P;
+        let y = identity(P, P - 8, 'left', leftW, H * .12, I);
+        const line = [S.show.rank ? rankLabel() : '', S.show.stats && S.winrate !== '' ? `${S.winrate}% WR` : ''].filter(Boolean).join('  ·  ');
+        if (line) { y += H * .08; text(line, P, y, H * .06, 700, accentInk(I), 'left', leftW, true); y += H * .03; }
+        if (S.show.roles) y = pills(P, y, leftW, H * .03, I, roleItems(), 'left', 1) + H * .03;
+        if (S.show.tags) pills(P, y, leftW, H * .03, I, tagItems(), 'left', 1);
+        const rx = W * .55, rw = W - P - rx;
+        let ry = P - 8;
+        if (S.show.champs && S.champs.some(Boolean)) { ry = sectionLabel(S.champHead, rx, ry, H * .032, I); ry = champFaces(rx, ry, rw, H * .085, I) + H * .04; }
+        if (S.show.contacts) contactsBlock(rx, ry, rw, H * .032, I, 2);
+      } else {
+        // Portrait/square: lay out at a size, measure on a scratch canvas, shrink until it fits.
+        const sq = H < W * 1.1; let m = sq ? 1 : 1.22;
+        const real = ctx; scratch.width = W; scratch.height = H;
+        for (let i = 0; i < 6; i++) {
+          ctx = scratch.getContext('2d'); const end = teamupPortrait(W, H, I, P, m, sq); ctx = real;
+          if (end <= H - P * .7) break; m *= .92;
+        }
+        teamupPortrait(W, H, I, P, m, sq);
+      }
+      watermark(W, H, I, P);
+    },
     minimal(W, H, I) {
       const P = Math.round(Math.min(W, H) * .11), wide = W / H > 2;
       if (wide) {
@@ -771,7 +988,8 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
     $('dims').textContent = dims; $('fitfor').textContent = fit;
     const desc = `${S.name}${S.tag ? '#' + S.tag : ''}, ${rankLabel()}, ${S.role}`;
     cv.setAttribute('aria-label', `Card preview: ${desc}`);
-    const post = `${S.name}${S.tag ? '#' + S.tag : ''} | ${rankLabel()} ${S.role} on Wild Rift${S.champs.filter(Boolean).length ? '. Mains: ' + S.champs.filter(Boolean).join(', ') : ''}. #WildRift`;
+    const looking = S.tags.find(t => /^Looking for/.test(t));
+    const post = `${S.name}${S.tag ? '#' + S.tag : ''} | ${rankLabel()}${S.role ? ' ' + S.role : ''} on Wild Rift${S.champs.filter(Boolean).length ? '. ' + (S.champHead === 'Mains' ? 'Mains' : S.champHead) + ': ' + S.champs.filter(Boolean).join(', ') : ''}${looking ? '. ' + looking : ''}. #WildRift\n\nMake your card: https://${SITE}`;
     $('share').href = 'https://x.com/intent/post?text=' + encodeURIComponent(post);
     save();
   }
@@ -784,7 +1002,12 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
   let target = 0; // 0..2 = Main slot, 'bg' = background splash
 
   $('f-server').innerHTML = SERVERS.map(v => `<option>${v}</option>`).join('');
-  $('roles').innerHTML = ROLES.map(r => `<button type="button" value="${r}">${r.replace(' Lane', '')}</button>`).join('');
+  $('heads').innerHTML = HEADS.map(h => `<button type="button" value="${h}">${h.replace(' champions', '')}</button>`).join('');
+  $('roles-table').innerHTML = ROLES.map(r => `<div class="role-row"><span>${SHORT[r]}</span><div class="seg" role="group" aria-label="${r}">${ROLE_STATES.map(([k, l]) => `<button type="button" data-role="${r}" data-state="${k}">${l}</button>`).join('')}</div></div>`).join('');
+  function renderTags() {
+    const all = [...TAGS, ...S.tags.filter(t => !TAGS.includes(t))];
+    $('tagchips').innerHTML = all.map(t => `<button type="button" class="tagchip" data-tag="${t.replace(/"/g, '&quot;')}" aria-pressed="${S.tags.includes(t)}">${t.replace(/</g, '&lt;')}</button>`).join('');
+  }
   $('divs').innerHTML = ['IV', 'III', 'II', 'I'].map(d => `<button type="button" value="${d}">${d}</button>`).join('');
   $('tiers').innerHTML = TIERS.map(([t]) => `<button type="button" class="tier" data-tier="${t}" aria-label="${t}"><img src="ranks/${t.toLowerCase()}.webp" alt="" width="44" height="44" loading="lazy"><span>${t}</span></button>`).join('');
   $('toggles').innerHTML = SHOW.map(([k, l]) => `<label class="chk"><input type="checkbox" id="show-${k}" data-show="${k}">${l}</label>`).join('');
@@ -832,7 +1055,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
   const byslug = new Map();
   function champBySlug(s) { return byslug.get(s); }
   function renderSlots() {
-    const cells = [0, 1, 2].map(i => {
+    const cells = [0, 1, 2, 3, 4].map(i => {
       const n = S.champs[i] || '', s = slugFor(n);
       return `<button type="button" class="slot" data-slot="${i}" aria-pressed="${target === i}"><span class="face${s ? ' has' : ''}"${s ? ` style="background-image:url('champs/${s}.webp')"` : ''}></span><span class="k">Main ${i + 1}</span><span class="v">${n ? n.replace(/</g, '&lt;') : 'Empty'}</span></button>`;
     });
@@ -858,19 +1081,19 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
   $('cgrid').addEventListener('click', e => {
     const b = e.target.closest('.champ'); if (!b) return;
     const c = champBySlug(b.dataset.slug); if (!c) return;
-    if (target === 'bg') { crossfade(); S.splash = c.s; S.bgMode = 'splash'; }
+    if (target === 'bg') { crossfade(); S.splash = c.s; S.bgMode = 'splash'; S.skin = 0; }
     else {
       const other = S.champs.findIndex((n, i) => i !== target && slugFor(n) === c.s);
       if (other >= 0) S.champs[other] = '';
-      if (target === 0 && !S.splash && S.bgMode === 'splash') crossfade();
+      if (target === 0 && !S.splash) { if (S.bgMode === 'splash') crossfade(); S.skin = 0; }
       S.champs[target] = c.n;
-      if (target < 2) target++;
+      if (target < 4) target++;
     }
     afterChange();
   });
   $('clear-slot').addEventListener('click', () => {
     crossfade();
-    if (target === 'bg') S.splash = ''; else S.champs[target] = '';
+    if (target === 'bg') { S.splash = ''; S.skin = 0; } else { if (target === 0 && !S.splash) S.skin = 0; S.champs[target] = ''; }
     afterChange();
   });
 
@@ -896,7 +1119,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
   new ResizeObserver(fitPreview).observe(preview);
   addEventListener('resize', fitPreview);
   tilt.addEventListener('pointermove', e => {
-    if (!finePointer.matches || reduce.matches || e.pointerType !== 'mouse') return;
+    if (!finePointer.matches || reduce.matches || e.pointerType !== 'mouse' || pts.size) return;
     const r = tilt.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
     tilt.style.transition = 'transform 80ms linear';
     tilt.style.transform = `perspective(1200px) rotateX(${(-y * 6).toFixed(2)}deg) rotateY(${(x * 6).toFixed(2)}deg)`;
@@ -904,6 +1127,57 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
     tilt.classList.add('lit');
   });
   tilt.addEventListener('pointerleave', () => { tilt.style.transition = 'transform 300ms ease-out'; tilt.style.transform = ''; tilt.classList.remove('lit'); });
+
+  // ----- skins -----
+  let skinsFor = '';
+  function renderSkins() {
+    const slug = splashSlug(), c = slug && byslug.get(slug);
+    $('skin-wrap').hidden = !c;
+    if (!c) return;
+    $('skin-champ').textContent = c.n;
+    if (skinsFor !== slug) {
+      skinsFor = slug;
+      const names = c.k && c.k.length ? c.k : ['Default'];
+      $('skins').innerHTML = names.map((n, i) => `<button type="button" class="skin" data-skin="${i}"><img src="skins/${slug}/${i}-t.webp" alt="" loading="lazy" width="132" height="74"><span>${n.replace(/</g, '&lt;')}</span></button>`).join('');
+    }
+    $('skins').querySelectorAll('.skin').forEach(b => b.setAttribute('aria-pressed', String(S.bgMode === 'splash' && +b.dataset.skin === S.skin)));
+  }
+  $('skins').addEventListener('click', e => {
+    const b = e.target.closest('.skin'); if (!b) return;
+    crossfade(); S.skin = +b.dataset.skin; S.bgMode = 'splash'; afterChange();
+  });
+  $('reset-pos').addEventListener('click', () => { S.bgX = .5; S.bgY = .35; S.bgZoom = 1; syncControls(); render(); });
+
+  // ----- drag and zoom the background on the preview -----
+  function currentBgImg() { return S.bgMode === 'splash' ? splashImg() : S.bgMode === 'image' ? bgImg : null; }
+  const pts = new Map(); let pinch0 = 0, zoom0 = 1;
+  function canDrag() { return !!currentBgImg(); }
+  function nudge(dxScreen, dyScreen) {
+    const img = currentBgImg(); if (!img) return;
+    const k = cv.width / cv.getBoundingClientRect().width, g = bgGeom(img, cv.width, cv.height);
+    const sx = cv.width - g.w, sy = cv.height - g.h;
+    if (sx < -1) S.bgX = Math.min(1, Math.max(0, S.bgX + dxScreen * k / sx));
+    if (sy < -1) S.bgY = Math.min(1, Math.max(0, S.bgY + dyScreen * k / sy));
+  }
+  cv.addEventListener('pointerdown', e => {
+    if (!canDrag()) return;
+    cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    cv.classList.add('dragging'); tilt.style.transform = ''; tilt.classList.remove('lit');
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); zoom0 = S.bgZoom; }
+  });
+  cv.addEventListener('pointermove', e => {
+    const p = pts.get(e.pointerId); if (!p) return;
+    if (pts.size === 1) nudge(e.clientX - p.x, e.clientY - p.y);
+    p.x = e.clientX; p.y = e.clientY;
+    if (pts.size === 2 && pinch0) { const [a, b] = [...pts.values()]; S.bgZoom = Math.min(3, Math.max(1, zoom0 * Math.hypot(a.x - b.x, a.y - b.y) / pinch0)); }
+    render();
+  });
+  function endDrag(e) { pts.delete(e.pointerId); if (pts.size < 2) pinch0 = 0; if (!pts.size) { cv.classList.remove('dragging'); syncControls(); } }
+  cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+  cv.addEventListener('wheel', e => {
+    if (!canDrag()) return;
+    e.preventDefault(); S.bgZoom = Math.min(3, Math.max(1, S.bgZoom * Math.exp(-e.deltaY * .0015))); render(); clearTimeout(cv._wt); cv._wt = setTimeout(syncControls, 150);
+  }, { passive: false });
 
   // ----- sync -----
   function syncControls() {
@@ -921,11 +1195,15 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
     $('f-accent').value = S.accent; $('f-solid').value = S.solid;
     const hasDiv = tierInfo()[2]; $('div-wrap').hidden = !hasDiv; $('pts-wrap').hidden = hasDiv;
     $('clear-avatar').hidden = !avatarImg;
-    renderSlots();
+    document.querySelectorAll('[data-role]').forEach(b => b.setAttribute('aria-pressed', String(S.roles[b.dataset.role] === b.dataset.state)));
+    document.querySelectorAll('.tagchip').forEach(b => b.setAttribute('aria-pressed', String(S.tags.includes(b.dataset.tag))));
+    cv.classList.toggle('draggable', canDrag());
+    renderSlots(); renderSkins();
   }
   function afterChange() { syncControls(); paintSplashThumb(); render(); }
 
   rack.addEventListener('submit', e => e.preventDefault());
+  $('tag-custom').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('tag-add').click(); } });
   rack.addEventListener('input', e => {
     const t = e.target;
     if (t.dataset.k) S[t.dataset.k] = t.type === 'range' ? +t.value : t.value;
@@ -937,9 +1215,24 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
     render();
   });
   rack.addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b || b.closest('#slots, #cgrid') || b.id === 'clear-slot') return;
+    const b = e.target.closest('button'); if (!b || b.closest('#slots, #cgrid, #skins') || b.id === 'clear-slot' || b.id === 'reset-pos') return;
     const seg = b.closest('[data-seg]');
-    if (seg) {
+    if (b.dataset.role) {
+      const lane = b.dataset.role, st = b.dataset.state;
+      if (S.roles[lane] === st) S.roles[lane] = '';
+      else { if (st === 'main') Object.keys(S.roles).forEach(k => { if (S.roles[k] === 'main') S.roles[k] = 'sub'; }); S.roles[lane] = st; }
+      syncMainRole();
+    } else if (b.dataset.tag !== undefined) {
+      const t = b.dataset.tag, i = S.tags.indexOf(t);
+      if (i >= 0) S.tags.splice(i, 1); else if (S.tags.length >= 6) { say('You can pick up to 6 tags. Remove one first.', true); return; } else S.tags.push(t);
+      if (!TAGS.includes(t) && i >= 0) renderTags();
+    } else if (b.id === 'tag-add') {
+      const v = $('tag-custom').value.trim();
+      if (!v) return;
+      if (S.tags.length >= 6 && !S.tags.includes(v)) { say('You can pick up to 6 tags. Remove one first.', true); return; }
+      if (!S.tags.includes(v)) S.tags.push(v);
+      $('tag-custom').value = ''; renderTags();
+    } else if (seg) {
       if (seg.dataset.seg === 'format' || seg.dataset.seg === 'layout') crossfade();
       S[seg.dataset.seg] = b.value;
     } else if (b.classList.contains('tier')) {
@@ -1034,7 +1327,18 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
     buildGrid(); afterChange();
   }).catch(() => { $('champ-note').hidden = false; $('champ-note').textContent = 'The champion list could not load. Reload the page to try again.'; });
 
+  // ---------- in-app browser notice ----------
+  const inApp = /Twitter|FBAN|FBAV|Instagram|Line\/|TikTok|musical_ly|Snapchat|Discord|; wv\)/i.test(navigator.userAgent) || /[?&]inapp=1/.test(location.search);
+  let inAppDismissed = false; try { inAppDismissed = sessionStorage.getItem('riftcard:inapp') === '1'; } catch (e) {}
+  $('inapp').hidden = !inApp || inAppDismissed;
+  $('inapp-close').addEventListener('click', () => { $('inapp').hidden = true; try { sessionStorage.setItem('riftcard:inapp', '1'); } catch (e) {} });
+  $('inapp-copy').addEventListener('click', () => {
+    const url = 'https://' + SITE + '/';
+    try { navigator.clipboard.writeText(url).then(() => say('Link copied. Paste it in Safari or Chrome.'), () => say(url)); } catch (e) { say(url); }
+  });
+
   // ---------- boot ----------
+  renderTags();
   const _draw = draw;
   draw = function () { _draw(); fitPreview(); };
   syncControls(); paintThumbs(); paintSplashThumb(); draw();
