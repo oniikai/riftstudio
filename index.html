@@ -413,6 +413,10 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
           <span class="label">Choose a slot, then a champion</span>
           <div class="slots" id="slots" role="group" aria-label="Slots"></div>
         </div>
+        <div class="field-group" id="ctop-wrap" hidden>
+          <label class="f"><span id="ctop-label">Server leaderboard position</span><input type="number" id="f-ctop" min="1" inputmode="numeric" placeholder="e.g. 153"></label>
+          <span class="note" id="ctop-note"></span>
+        </div>
         <div class="search-row">
           <input type="search" id="champ-search" placeholder="Search champions" autocomplete="off" aria-label="Search champions">
           <button type="button" class="linkbtn" id="clear-slot">Clear slot</button>
@@ -524,7 +528,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
   const SERVERS = ['Europe', 'North America', 'Brazil', 'Latin America', 'Southeast Asia', 'Korea', 'Japan', 'Vietnam', 'Oceania', 'Middle East', 'Türkiye', 'Russia', 'Taiwan'];
   const ACCENTS = ['#8199f2', '#e2b24c', '#3dbb78', '#e3544f', '#b96ade', '#4fc1b2', '#f2f2ea'];
   const FORMATS = { banner: [1500, 500, '1500 × 500 px', 'Fits an X header, text kept clear of your profile picture'], card: [1080, 1350, '1080 × 1350 px', 'Fits an X or Instagram post'], square: [1080, 1080, '1080 × 1080 px', 'Fits a profile post'] };
-  const SHOW = [['avatar', 'Picture'], ['level', 'Level'], ['server', 'Server'], ['rank', 'Rank'], ['role', 'Role'], ['champs', 'Champions'], ['stats', 'Stats'], ['tagline', 'Tagline'], ['roles', 'Roles'], ['tags', 'Playstyle'], ['contacts', 'Contacts'], ['watermark', 'Site link']];
+  const SHOW = [['avatar', 'Picture'], ['level', 'Level'], ['server', 'Server'], ['rank', 'Rank'], ['role', 'Role'], ['champs', 'Champions'], ['stats', 'Stats'], ['tagline', 'Tagline'], ['roles', 'Roles'], ['tags', 'Playstyle'], ['contacts', 'Contacts'], ['ctop', 'Champion rank'], ['watermark', 'Site link']];
   const SITE = 'riftcardstudio.vercel.app';
   const ROLE_STATES = [['main', 'Main'], ['sub', 'Sub'], ['norm', 'Normals'], ['no', 'No']];
   const TAGS = ['Ranked grinder', 'Casual', 'Voice chat OK', 'Looking for duo', 'Looking for team', 'Shotcaller', 'Chill vibes', 'Tryhard', 'Learning', 'Can coach', 'Night owl', 'Weekend player', 'Streamer', 'Tournaments'];
@@ -533,12 +537,12 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
   const DEFAULTS = {
     format: 'banner', layout: 'classic',
     name: 'Kaelith', tag: 'WR01', server: 'Europe', level: '87', tagline: 'Mid or feed. Mostly mid.',
-    tier: 'Diamond', division: 'II', marks: '', lb: '', role: 'Mid Lane', champs: ['Ahri', 'Orianna', 'Yasuo', '', ''], champHead: 'Mains',
+    tier: 'Diamond', division: 'II', marks: '', lb: '', role: 'Mid Lane', champs: ['Ahri', 'Orianna', 'Yasuo', '', ''], champHead: 'Mains', champTop: { Ahri: '153' },
     winrate: '58.4', games: '1240', kda: '4.2', mvp: '312',
     roles: { 'Baron Lane': 'no', 'Jungle': 'norm', 'Mid Lane': 'main', 'Dragon Lane': 'sub', 'Support': '' },
     tags: ['Ranked grinder', 'Voice chat OK', 'Looking for duo'],
     discord: 'kaelith', xhandle: '', twitch: '', youtube: '', times: 'Evenings · Weekends', langs: 'IT · EN',
-    show: { avatar: true, level: true, server: true, rank: true, role: true, champs: true, stats: true, tagline: true, roles: true, tags: true, contacts: true, watermark: true },
+    show: { avatar: true, level: true, server: true, rank: true, role: true, champs: true, stats: true, tagline: true, roles: true, tags: true, contacts: true, ctop: true, watermark: true },
     guide: true, bgMode: 'splash', preset: 'rift', splash: '', skin: 0, bgX: 0.5, bgY: 0.35, bgZoom: 1, solid: '#1b2030', dim: 0.35, accent: '#8199f2'
   };
   const KEY = 'riftcard:v1';
@@ -550,6 +554,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
   if (typeof S.focus === 'number') { S.bgX = S.focus; delete S.focus; }
   S.roles = { ...DEFAULTS.roles, ...(S.roles || {}) };
   if (!Array.isArray(S.tags)) S.tags = [];
+  if (!S.champTop || typeof S.champTop !== 'object') S.champTop = {};
   if ('points' in S) delete S.points;
   if (!MARK_RANGES[S.tier]) S.marks = '';
   function syncMainRole() { S.role = Object.keys(S.roles).find(k => S.roles[k] === 'main') || ''; }
@@ -757,6 +762,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
   function statItems() {
     const it = [];
     if (S.show.role && S.role) it.push(['Role', S.role]);
+    const bt = bestTop(); if (bt) it.push(['Server top', `#${bt.t.pos} ${bt.n}`]);
     if (S.show.stats) {
       if (S.winrate !== '') it.push(['Win rate', `${S.winrate}%`]);
       if (S.games !== '') it.push(['Matches', num(S.games)]);
@@ -792,12 +798,43 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
     return top + Math.ceil(items.length / cols) * rh;
   }
 
+  // Champion leaderboard (server top). The badge bracket comes from the position.
+  const TOP_BRACKETS = [[10, '#F8D774', '#C38A22'], [50, '#F4A3E8', '#9B4FD6'], [100, '#93C5FF', '#3F6FE0'], [200, '#BFC8FF', '#6366E8']];
+  function champTop(name) {
+    if (!S.show.ctop) return null;
+    const pos = parseInt((S.champTop || {})[name], 10); if (!(pos >= 1)) return null;
+    const b = TOP_BRACKETS.find(x => pos <= x[0]);
+    return { pos, top: b ? b[0] : null, c1: b ? b[1] : '#AEB6C2', c2: b ? b[2] : '#5B6472' };
+  }
+  function topGrad(x0, y0, x1, y1, t) { const g = ctx.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, t.c1); g.addColorStop(1, t.c2); return g; }
+  // Crest with the bracket number (10/50/100/200), centered on cx,cy, s tall.
+  function drawTopBadge(cx, cy, s, t) {
+    if (!t || !t.top) return;
+    const w = s * .9, h = s, y0 = cy - h / 2;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(cx - w / 2, y0 + h * .14); ctx.lineTo(cx - w * .2, y0 + h * .14); ctx.lineTo(cx, y0); ctx.lineTo(cx + w * .2, y0 + h * .14); ctx.lineTo(cx + w / 2, y0 + h * .14);
+    ctx.lineTo(cx + w / 2, cy + h * .06); ctx.quadraticCurveTo(cx + w / 2, cy + h * .3, cx, cy + h / 2); ctx.quadraticCurveTo(cx - w / 2, cy + h * .3, cx - w / 2, cy + h * .06); ctx.closePath();
+    ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = s * .25; ctx.shadowOffsetY = s * .05;
+    ctx.fillStyle = topGrad(cx, y0, cx, y0 + h, t); ctx.fill();
+    ctx.shadowColor = 'transparent'; ctx.lineWidth = Math.max(1.5, s * .06); ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.stroke();
+    ctx.restore();
+    font(s * (t.top >= 100 ? .34 : .42), 700, true); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = s * .08; ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.strokeText(String(t.top), cx, cy + h * .04);
+    ctx.fillStyle = '#fff'; ctx.fillText(String(t.top), cx, cy + h * .04);
+  }
+  function bestTop() {
+    return S.champs.filter(Boolean).map(n => ({ n, t: champTop(n) })).filter(x => x.t).sort((a, b) => a.t.pos - b.t.pos)[0] || null;
+  }
+
   function champsRow(x, top, maxW, sz, I, align = 'left') {
     const list = S.champs.filter(Boolean); if (!S.show.champs || !list.length) return top;
     const h = sz * 2.1, pad = sz * .85, gap = sz * .5, lab = S.champHead === 'Mains' ? 'Mains' : S.champHead === 'Best champions' ? 'Best' : 'Favorites';
     font(sz, 600); const lw = ctx.measureText(lab).width + gap * 1.5;
     const faces = list.map(n => champImg('champs', slugFor(n)));
-    const ws = list.map((n, i) => { font(sz, 700); return ctx.measureText(n).width + pad * 2 + (faces[i] ? h * .62 : 0); });
+    const tops = list.map(n => champTop(n));
+    const pillW = i => { if (!tops[i]) return 0; font(sz * .78, 700, true); return ctx.measureText('#' + tops[i].pos).width + sz * 1.1 + sz * .45; };
+    const ws = list.map((n, i) => { font(sz, 700); return ctx.measureText(n).width + pad * 2 + (faces[i] ? h * .62 : 0) + pillW(i); });
     let total = lw, n = 0; for (const w of ws) { if (total + w + (n ? gap : 0) > maxW) break; total += w + (n ? gap : 0); n++; }
     let cx = align === 'center' ? x - total / 2 : x;
     text(lab, cx, top + h / 2 + sz * .36, sz, 600, I.sub); cx += lw;
@@ -807,6 +844,11 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
       let tx = cx + pad;
       if (faces[i]) { const fr = h / 2 - 4; ctx.save(); ctx.beginPath(); ctx.arc(cx + 4 + fr, top + h / 2, fr, 0, Math.PI * 2); ctx.clip(); drawCover(faces[i], cx + 4, top + 4, fr * 2, fr * 2.27); ctx.restore(); tx = cx + h * .62 + pad * .55; }
       text(list[i], tx, top + h / 2 + sz * .36, sz, 700, I.main);
+      if (tops[i]) {
+        const pw = pillW(i) - sz * .45, ph = h * .62, px = cx + ws[i] - pad * .55 - pw, py = top + (h - ph) / 2;
+        ctx.fillStyle = topGrad(px, py, px, py + ph, tops[i]); rr(px, py, pw, ph, ph / 2); ctx.fill();
+        text('#' + tops[i].pos, px + pw / 2, py + ph / 2 + sz * .28, sz * .78, 700, '#fff', 'center', undefined, true);
+      }
       cx += ws[i] + gap;
     }
     return top + h;
@@ -889,9 +931,14 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
       ctx.restore();
       ctx.lineWidth = Math.max(2, r * .06); ctx.strokeStyle = rgba(S.accent, .9); ctx.beginPath(); ctx.arc(cx, top + r, r, 0, Math.PI * 2); ctx.stroke();
       text(n, cx, top + r * 2 + r * .5, r * .34, 600, I.main, 'center', step - 4);
+      const t = champTop(n);
+      if (t) {
+        drawTopBadge(cx + r * .74, top + r * 1.5, r * 1.0, t);
+        text(`Server #${t.pos}`, cx, top + r * 2 + r * 1.02, r * .4, 700, t.c1, 'center', step - 4, true);
+      }
       cx += step;
     }
-    return top + r * 2 + r * .62;
+    return top + r * 2 + (list.some(n => champTop(n)) ? r * 1.15 : r * .62);
   }
 
   // ---------- X header safe zone ----------
@@ -1027,7 +1074,8 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
     const desc = `${S.name}${S.tag ? '#' + S.tag : ''}, ${rankLabel()}, ${S.role}`;
     cv.setAttribute('aria-label', `Card preview: ${desc}`);
     const looking = S.tags.find(t => /^Looking for/.test(t));
-    const post = `${S.name}${S.tag ? '#' + S.tag : ''} | ${rankLabel()}${S.role ? ' ' + S.role : ''} on Wild Rift${S.champs.filter(Boolean).length ? '. ' + (S.champHead === 'Mains' ? 'Mains' : S.champHead) + ': ' + S.champs.filter(Boolean).join(', ') : ''}${looking ? '. ' + looking : ''}. #WildRift\n\nMake your card: https://${SITE}`;
+    const bt = bestTop();
+    const post = `${S.name}${S.tag ? '#' + S.tag : ''} | ${rankLabel()}${S.role ? ' ' + S.role : ''} on Wild Rift${S.champs.filter(Boolean).length ? '. ' + (S.champHead === 'Mains' ? 'Mains' : S.champHead) + ': ' + S.champs.filter(Boolean).join(', ') : ''}${bt ? `. Server top #${bt.t.pos} ${bt.n}` : ''}${looking ? '. ' + looking : ''}. #WildRift\n\nMake your card: https://${SITE}`;
     $('share').href = 'https://x.com/intent/post?text=' + encodeURIComponent(post);
     save();
   }
@@ -1103,7 +1151,25 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
     const cur = target === 'bg' ? S.splash : slugFor(S.champs[target]);
     $('cgrid').querySelectorAll('.champ').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.slug === cur)));
     $('clear-slot').textContent = target === 'bg' ? 'Use Main 1 splash' : `Clear Main ${target + 1}`;
+    const cname = target === 'bg' ? '' : S.champs[target];
+    $('ctop-wrap').hidden = !cname;
+    if (cname) {
+      $('ctop-label').textContent = `Server leaderboard position for ${cname}`;
+      if (document.activeElement !== $('f-ctop')) $('f-ctop').value = S.champTop[cname] || '';
+      ctopNote(cname);
+    }
   }
+  function ctopNote(name) {
+    const t = champTop(name);
+    $('ctop-note').textContent = !t ? 'Top 10, 50, 100 or 200 on your server earns a badge on the card. Leave it empty if you are not ranked.'
+      : t.top ? `Shows the Top ${t.top} badge with #${t.pos}.` : `#${t.pos} shows on the card. A badge starts from #200.`;
+  }
+  $('f-ctop').addEventListener('input', e => {
+    const name = target === 'bg' ? '' : S.champs[target]; if (!name) return;
+    const v = e.target.value.trim();
+    if (v) S.champTop[name] = v; else delete S.champTop[name];
+    ctopNote(name); render();
+  });
   function buildGrid() {
     $('cgrid').innerHTML = CHAMPS.map(c => `<button type="button" class="champ" data-slug="${c.s}" data-name="${c.n.toLowerCase()}" aria-label="${c.n.replace(/"/g, '&quot;')}"><img src="champs/${c.s}.webp" alt="" loading="lazy" width="62" height="62"><span>${c.n}</span></button>`).join('');
   }
