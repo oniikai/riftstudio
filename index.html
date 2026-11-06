@@ -380,11 +380,10 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
           <span class="label">Division</span>
           <div class="seg" data-seg="division" id="divs" role="group" aria-label="Division"></div>
         </div>
-        <div class="field-group" id="marks-wrap">
-          <span class="label" id="marks-label">Marks in this division</span>
-          <div class="seg" data-seg="marks" id="marks-seg" role="group" aria-label="Marks in this division"></div>
+        <div class="field-group" id="total-wrap" hidden>
+          <label class="f">Marks<input type="number" id="f-marks" data-k="marks" min="1" max="100" inputmode="numeric"></label>
+          <span class="note">Master 1–30 · Grandmaster 31–60 · Challenger 61–100. The tier follows your marks.</span>
         </div>
-        <label class="f" id="total-wrap" hidden>Marks<input type="number" id="f-marks" data-k="marks" min="0" max="9999" inputmode="numeric"></label>
         <label class="f" id="lb-wrap" hidden>Leaderboard position (optional)<input type="number" id="f-lb" data-k="lb" min="1" max="9999" inputmode="numeric" placeholder="e.g. 12"></label>
         <div class="field-group">
           <span class="label">Season stats</span>
@@ -499,12 +498,15 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
 <script>
 (() => {
   const TIERS = [
-    // [name, color, has divisions IV-I, marks per division]. From Master up, players count total marks.
-    ['Iron', '#8a7b70', true, 2], ['Bronze', '#b8763d', true, 3], ['Silver', '#aebcc6', true, 3],
-    ['Gold', '#e2b24c', true, 4], ['Platinum', '#4fc1b2', true, 4], ['Emerald', '#3dbb78', true, 5],
-    ['Diamond', '#8199f2', true, 6], ['Master', '#b96ade', false, 30], ['Grandmaster', '#e3544f', false, 60],
-    ['Challenger', '#f3cd5f', false, 100], ['Sovereign', '#efe6c6', false, 0]
+    // [name, color, has divisions IV-I]
+    ['Iron', '#8a7b70', true], ['Bronze', '#b8763d', true], ['Silver', '#aebcc6', true],
+    ['Gold', '#e2b24c', true], ['Platinum', '#4fc1b2', true], ['Emerald', '#3dbb78', true],
+    ['Diamond', '#8199f2', true], ['Master', '#b96ade', false], ['Grandmaster', '#e3544f', false],
+    ['Challenger', '#f3cd5f', false], ['Sovereign', '#efe6c6', false]
   ];
+  // From Master up, Wild Rift counts one continuous mark total, and the total decides the tier.
+  const MARK_RANGES = { Master: [1, 30], Grandmaster: [31, 60], Challenger: [61, 100] };
+  function tierForMarks(m) { return Object.keys(MARK_RANGES).find(t => m >= MARK_RANGES[t][0] && m <= MARK_RANGES[t][1]); }
   const ROLES = ['Baron Lane', 'Jungle', 'Mid Lane', 'Dragon Lane', 'Support'];
   const SERVERS = ['Europe', 'North America', 'Brazil', 'Latin America', 'Southeast Asia', 'Korea', 'Japan', 'Vietnam', 'Oceania', 'Middle East', 'Türkiye', 'Russia', 'Taiwan'];
   const ACCENTS = ['#8199f2', '#e2b24c', '#3dbb78', '#e3544f', '#b96ade', '#4fc1b2', '#f2f2ea'];
@@ -518,7 +520,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
   const DEFAULTS = {
     format: 'banner', layout: 'classic',
     name: 'Kaelith', tag: 'WR01', server: 'Europe', level: '87', tagline: 'Mid or feed. Mostly mid.',
-    tier: 'Diamond', division: 'II', marks: '4', lb: '', role: 'Mid Lane', champs: ['Ahri', 'Orianna', 'Yasuo', '', ''], champHead: 'Mains',
+    tier: 'Diamond', division: 'II', marks: '', lb: '', role: 'Mid Lane', champs: ['Ahri', 'Orianna', 'Yasuo', '', ''], champHead: 'Mains',
     winrate: '58.4', games: '1240', kda: '4.2', mvp: '312',
     roles: { 'Baron Lane': 'no', 'Jungle': 'norm', 'Mid Lane': 'main', 'Dragon Lane': 'sub', 'Support': '' },
     tags: ['Ranked grinder', 'Voice chat OK', 'Looking for duo'],
@@ -535,7 +537,8 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
   if (typeof S.focus === 'number') { S.bgX = S.focus; delete S.focus; }
   S.roles = { ...DEFAULTS.roles, ...(S.roles || {}) };
   if (!Array.isArray(S.tags)) S.tags = [];
-  if ('points' in S) { delete S.points; S.marks = '0'; }
+  if ('points' in S) delete S.points;
+  if (!MARK_RANGES[S.tier]) S.marks = '';
   function syncMainRole() { S.role = Object.keys(S.roles).find(k => S.roles[k] === 'main') || ''; }
   syncMainRole();
   let avatarImg = null, bgImg = null;
@@ -584,20 +587,6 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
     if (div) return `${t} ${S.division}`;
     if (t === 'Sovereign') return S.lb ? `Sovereign · #${S.lb}` : 'Sovereign';
     return S.marks !== '' ? `${t} · ${num(S.marks)} marks` : t;
-  }
-  function rankText() { const [, , div, n] = tierInfo(); return div && S.marks !== '' ? `${rankLabel()} (${Math.min(+S.marks, n)}/${n} marks)` : rankLabel(); }
-  // Division marks (Iron to Diamond) drawn as small inverted triangles. Returns the bottom y.
-  function markPips(x, top, size, I, align = 'center') {
-    const [, , div, n] = tierInfo(); if (!div || S.marks === '') return top;
-    const filled = Math.max(0, Math.min(n, +S.marks || 0)), gap = size * .35, total = n * size + (n - 1) * gap;
-    let px = align === 'center' ? x - total / 2 : x;
-    for (let i = 0; i < n; i++) {
-      ctx.beginPath(); ctx.moveTo(px, top); ctx.lineTo(px + size, top); ctx.lineTo(px + size / 2, top + size * .82); ctx.closePath();
-      ctx.fillStyle = i < filled ? '#5ED2EE' : 'rgba(0,0,0,.35)'; ctx.fill();
-      ctx.lineWidth = Math.max(1.5, size * .12); ctx.strokeStyle = i < filled ? '#E8B04B' : I.sub; ctx.stroke();
-      px += size + gap;
-    }
-    return top + size * .82;
   }
   const DISPLAY = "'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif";
   function font(sz, wt, d) { ctx.font = `${wt} ${Math.round(sz)}px ${d ? DISPLAY : 'Inter, system-ui, sans-serif'}`; }
@@ -724,7 +713,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
     drawEmblem(cx, top + r, r);
     const y = top + r * 2.5;
     text(rankLabel(), cx, y, r * .38, 700, I.main, align, undefined, true);
-    return markPips(cx, y + r * .2, r * .2, I, align) + r * .12;
+    return y + r * .12;
   }
 
   function identity(x, top, align, maxW, size, I) {
@@ -904,7 +893,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
     if (S.show.avatar) { const r = u * .075 * m; drawAvatar(P + r, y + r, r, I); x = P + r * 2 + u * .035; }
     const rankW = S.show.rank ? u * .2 : 0;
     let iy = identity(x, y - 4, 'left', W - P - x - rankW, u * .062 * m, I);
-    if (S.show.rank) { const r = u * .07 * m; drawEmblem(W - P - u * .1, y + r, r); text(rankLabel(), W - P - u * .1, y + r * 2 + u * .045, u * .03 * m, 700, I.main, 'center', u * .2, true); markPips(W - P - u * .1, y + r * 2 + u * .065, u * .02 * m, I); }
+    if (S.show.rank) { const r = u * .07 * m; drawEmblem(W - P - u * .1, y + r, r); text(rankLabel(), W - P - u * .1, y + r * 2 + u * .045, u * .03 * m, 700, I.main, 'center', u * .2, true); }
     y = Math.max(iy, y + u * .2 * m) + u * (sq ? .025 : .05);
     const lab = u * .026 * m, pz = u * .028 * m, gap = u * (sq ? .03 : .041) * m;
     if (S.show.roles && roleItems().length) { y = sectionLabel('Roles', P, y, lab, I); y = pills(P, y, cw, pz, I, roleItems(), 'left', 2) + gap; }
@@ -943,12 +932,12 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
         let x = P;
         if (S.show.rank) { const r = H * .24; drawEmblem((P + SAFE_X - 24) / 2, H * .34, r); x = SAFE_X; }
         let y = identity(x, P - 6, 'left', W - P - x, H * .11, I);
-        if (S.show.rank) { y += H * .1; text(rankLabel(), x, y, H * .085, 700, accentInk(I), 'left', W - P - x, true); markPips(x, y + H * .03, H * .045, I, 'left'); }
+        if (S.show.rank) { y += H * .1; text(rankLabel(), x, y, H * .085, 700, accentInk(I), 'left', W - P - x, true); }
         statsRow(Math.max(x, SAFE_X), H - P - H * .2, W - P - Math.max(x, SAFE_X), H * .1, I);
       } else {
         const cx = W / 2, u = Math.min(W, H / 1.25), sq = H < W * 1.1; let y = P;
         y = identity(cx, y, 'center', W - P * 2, u * .075, I) + u * .04;
-        if (S.show.rank) { const r = u * .14; drawEmblem(cx, y + r, r); y += r * 2 + u * .085; text(rankLabel(), cx, y, u * .065, 700, I.main, 'center', undefined, true); y = markPips(cx, y + u * .025, u * .035, I) + u * .06; }
+        if (S.show.rank) { const r = u * .14; drawEmblem(cx, y + r, r); y += r * 2 + u * .085; text(rankLabel(), cx, y, u * .065, 700, I.main, 'center', undefined, true); y += u * .06; }
         const n = statItems().length;
         if (n) y = sq ? statsRow(cx, y, W - P * 2, u * .052, I, 'center') + u * .03 : statsGrid(P, y, W - P * 2, Math.min(n, 2), u * .07, I, 'center') + u * .02;
         champsRow(cx, y, W - P * 2, u * .026, I, 'center');
@@ -1016,7 +1005,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
     const desc = `${S.name}${S.tag ? '#' + S.tag : ''}, ${rankLabel()}, ${S.role}`;
     cv.setAttribute('aria-label', `Card preview: ${desc}`);
     const looking = S.tags.find(t => /^Looking for/.test(t));
-    const post = `${S.name}${S.tag ? '#' + S.tag : ''} | ${rankText()}${S.role ? ' ' + S.role : ''} on Wild Rift${S.champs.filter(Boolean).length ? '. ' + (S.champHead === 'Mains' ? 'Mains' : S.champHead) + ': ' + S.champs.filter(Boolean).join(', ') : ''}${looking ? '. ' + looking : ''}. #WildRift\n\nMake your card: https://${SITE}`;
+    const post = `${S.name}${S.tag ? '#' + S.tag : ''} | ${rankLabel()}${S.role ? ' ' + S.role : ''} on Wild Rift${S.champs.filter(Boolean).length ? '. ' + (S.champHead === 'Mains' ? 'Mains' : S.champHead) + ': ' + S.champs.filter(Boolean).join(', ') : ''}${looking ? '. ' + looking : ''}. #WildRift\n\nMake your card: https://${SITE}`;
     $('share').href = 'https://x.com/intent/post?text=' + encodeURIComponent(post);
     save();
   }
@@ -1220,15 +1209,9 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
     $('f-guide').checked = !!S.guide; $('guide-wrap').hidden = S.format !== 'banner';
     document.querySelectorAll('#accents .dot').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === S.accent)));
     $('f-accent').value = S.accent; $('f-solid').value = S.solid;
-    const [tn, , hasDiv, nm] = tierInfo();
-    $('div-wrap').hidden = !hasDiv; $('marks-wrap').hidden = !hasDiv;
-    $('total-wrap').hidden = hasDiv || tn === 'Sovereign'; $('lb-wrap').hidden = tn !== 'Sovereign';
-    if (hasDiv) {
-      const seg = $('marks-seg');
-      if (seg.children.length !== nm + 1) seg.innerHTML = Array.from({ length: nm + 1 }, (_, i) => `<button type="button" value="${i}">${i}</button>`).join('');
-      seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(String(S.marks) === b.value)));
-      $('marks-label').textContent = `Marks in ${tn} ${S.division} (out of ${nm})`;
-    }
+    const [tn, , hasDiv] = tierInfo();
+    $('div-wrap').hidden = !hasDiv;
+    $('total-wrap').hidden = !MARK_RANGES[tn]; $('lb-wrap').hidden = tn !== 'Sovereign';
     $('clear-avatar').hidden = !avatarImg;
     document.querySelectorAll('[data-role]').forEach(b => b.setAttribute('aria-pressed', String(S.roles[b.dataset.role] === b.dataset.state)));
     document.querySelectorAll('.tagchip').forEach(b => b.setAttribute('aria-pressed', String(S.tags.includes(b.dataset.tag))));
@@ -1241,7 +1224,10 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
   $('tag-custom').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('tag-add').click(); } });
   rack.addEventListener('input', e => {
     const t = e.target;
-    if (t.dataset.k) S[t.dataset.k] = t.type === 'range' ? +t.value : t.value;
+    if (t.dataset.k) {
+      S[t.dataset.k] = t.type === 'range' ? +t.value : t.value;
+      if (t.id === 'f-marks') { const tier = tierForMarks(+t.value); if (tier && tier !== S.tier) { S.tier = tier; syncControls(); } }
+    }
     else if (t.dataset.show) S.show[t.dataset.show] = t.checked;
     else if (t.id === 'f-accent') { S.accent = t.value; paintThumbs(); syncControls(); }
     else if (t.id === 'f-guide') S.guide = t.checked;
@@ -1271,9 +1257,9 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
       if (seg.dataset.seg === 'format' || seg.dataset.seg === 'layout') crossfade();
       S[seg.dataset.seg] = b.value;
     } else if (b.classList.contains('tier')) {
-      const was = tierInfo(); S.tier = b.dataset.tier; const now = tierInfo();
-      if (now[2] && (+S.marks > now[3] || !was[2])) S.marks = '0';
-      if (!now[2] && was[2]) S.marks = '';
+      S.tier = b.dataset.tier;
+      const rg = MARK_RANGES[S.tier], m = +S.marks;
+      if (!rg) S.marks = ''; else if (!(m >= rg[0] && m <= rg[1])) S.marks = String(rg[0]);
       b.classList.remove('shine'); void b.offsetWidth; b.classList.add('shine');
       b.addEventListener('animationend', () => b.classList.remove('shine'), { once: true });
     } else if (b.classList.contains('sw')) {
