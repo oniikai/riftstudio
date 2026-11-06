@@ -381,8 +381,8 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
           <div class="seg" data-seg="division" id="divs" role="group" aria-label="Division"></div>
         </div>
         <div class="field-group" id="total-wrap" hidden>
-          <label class="f">Marks<input type="number" id="f-marks" data-k="marks" min="1" max="100" inputmode="numeric"></label>
-          <span class="note">Master 1–30 · Grandmaster 31–60 · Challenger 61–100. The tier follows your marks.</span>
+          <label class="f">Marks<input type="number" id="f-marks" data-k="marks" min="1" inputmode="numeric"></label>
+          <span class="note">Master 1–30 · Grandmaster 31–60 · Challenger 61–100 · Sovereign 101+. The tier follows your marks.</span>
         </div>
         <label class="f" id="lb-wrap" hidden>Leaderboard position (optional)<input type="number" id="f-lb" data-k="lb" min="1" max="9999" inputmode="numeric" placeholder="e.g. 12"></label>
         <div class="field-group">
@@ -505,7 +505,8 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
     ['Challenger', '#f3cd5f', false], ['Sovereign', '#efe6c6', false]
   ];
   // From Master up, Wild Rift counts one continuous mark total, and the total decides the tier.
-  const MARK_RANGES = { Master: [1, 30], Grandmaster: [31, 60], Challenger: [61, 100] };
+  // Above 100 marks you are Sovereign: marks keep counting, plus a leaderboard position.
+  const MARK_RANGES = { Master: [1, 30], Grandmaster: [31, 60], Challenger: [61, 100], Sovereign: [101, Infinity] };
   function tierForMarks(m) { return Object.keys(MARK_RANGES).find(t => m >= MARK_RANGES[t][0] && m <= MARK_RANGES[t][1]); }
   const ROLES = ['Baron Lane', 'Jungle', 'Mid Lane', 'Dragon Lane', 'Support'];
   const SERVERS = ['Europe', 'North America', 'Brazil', 'Latin America', 'Southeast Asia', 'Korea', 'Japan', 'Vietnam', 'Oceania', 'Middle East', 'Türkiye', 'Russia', 'Taiwan'];
@@ -585,9 +586,17 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
   function rankLabel() {
     const [t, , div] = tierInfo();
     if (div) return `${t} ${S.division}`;
-    if (t === 'Sovereign') return S.lb ? `Sovereign · #${S.lb}` : 'Sovereign';
-    return S.marks !== '' ? `${t} · ${num(S.marks)} marks` : t;
+    return [t, rankDetail()].filter(Boolean).join(' · ');
   }
+  // The part after the tier name: marks and, for Sovereign, the leaderboard position.
+  function rankDetail() {
+    const [t, , div] = tierInfo(); if (div) return '';
+    const parts = [];
+    if (S.marks !== '') parts.push(`${num(S.marks)} marks`);
+    if (t === 'Sovereign' && S.lb) parts.push(`#${S.lb}`);
+    return parts.join(' · ');
+  }
+  function rankTitle() { const [t, , div] = tierInfo(); return div ? `${t} ${S.division}` : t; }
   const DISPLAY = "'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif";
   function font(sz, wt, d) { ctx.font = `${wt} ${Math.round(sz)}px ${d ? DISPLAY : 'Inter, system-ui, sans-serif'}`; }
   function ellipsize(t, maxW) { if (ctx.measureText(t).width <= maxW) return t; while (t.length > 1 && ctx.measureText(t + '…').width > maxW) t = t.slice(0, -1); return t + '…'; }
@@ -711,8 +720,9 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
   // Returns bottom y.
   function drawRankBlock(cx, top, r, I, align = 'center') {
     drawEmblem(cx, top + r, r);
-    const y = top + r * 2.5;
-    text(rankLabel(), cx, y, r * .38, 700, I.main, align, undefined, true);
+    let y = top + r * 2.5;
+    text(rankTitle(), cx, y, r * .38, 700, I.main, align, r * 3.2, true);
+    const d = rankDetail(); if (d) { y += r * .42; text(d, cx, y, r * .28, 600, I.sub, align, r * 3.2, true); }
     return y + r * .12;
   }
 
@@ -893,7 +903,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
     if (S.show.avatar) { const r = u * .075 * m; drawAvatar(P + r, y + r, r, I); x = P + r * 2 + u * .035; }
     const rankW = S.show.rank ? u * .2 : 0;
     let iy = identity(x, y - 4, 'left', W - P - x - rankW, u * .062 * m, I);
-    if (S.show.rank) { const r = u * .07 * m; drawEmblem(W - P - u * .1, y + r, r); text(rankLabel(), W - P - u * .1, y + r * 2 + u * .045, u * .03 * m, 700, I.main, 'center', u * .2, true); }
+    if (S.show.rank) { const r = u * .07 * m; drawEmblem(W - P - u * .1, y + r, r); text(rankTitle(), W - P - u * .1, y + r * 2 + u * .045, u * .03 * m, 700, I.main, 'center', u * .2, true); const d = rankDetail(); if (d) text(d, W - P - u * .1, y + r * 2 + u * .08 * m, u * .024 * m, 600, I.sub, 'center', u * .2, true); }
     y = Math.max(iy, y + u * .2 * m) + u * (sq ? .025 : .05);
     const lab = u * .026 * m, pz = u * .028 * m, gap = u * (sq ? .03 : .041) * m;
     if (S.show.roles && roleItems().length) { y = sectionLabel('Roles', P, y, lab, I); y = pills(P, y, cw, pz, I, roleItems(), 'left', 2) + gap; }
