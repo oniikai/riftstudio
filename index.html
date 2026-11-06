@@ -1,0 +1,1045 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rift Card Studio</title>
+<meta name="description" content="Free Wild Rift card maker. Build an X banner or profile card with your mains, rank emblem and champion splash, then download it or post it on X.">
+<meta property="og:title" content="Rift Card Studio">
+<meta property="og:description" content="Free Wild Rift card maker: X banners and profile cards with your mains, rank and champion splash.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0D1015">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: dark studio. Desktop: sticky card preview on the left, tabbed control rack on the right.
+   Phone: preview pinned to the top, tabs below, actions fixed to the bottom. Tokens per DESIGN.md v2. */
+:root {
+  --bg: #0D1015;
+  --surface: #151A21;
+  --surface-2: #1D232C;
+  --border: #2A313C;
+  --text: #EEF0F3;
+  --text-muted: #9AA3AF;
+  --primary: #E8B04B;
+  --primary-ink: #1A1204;
+  --success: #3DBB78;
+  --error: #E5534B;
+  --shadow-card: 0 20px 60px rgba(0, 0, 0, .45);
+  --r-sm: 6px; --r-md: 10px; --r-pill: 999px;
+  --font: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --display: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { background: var(--bg); }
+body { margin: 0; }
+img { max-width: 100%; }
+body {
+  color: var(--text);
+  font: 400 15px/1.5 var(--font);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+button, input, select { font: inherit; color: inherit; }
+.wrap { max-width: 1440px; margin: 0 auto; padding-block: 20px 48px; display: grid; gap: 24px; }
+
+/* top bar + hero */
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.brand { display: inline-flex; align-items: center; gap: 8px; font: 700 20px/1 var(--display); letter-spacing: .04em; text-transform: uppercase; }
+.brand svg { width: 24px; height: 24px; color: var(--primary); }
+.pill { font-size: 13px; color: var(--text-muted); border: 1px solid var(--border); border-radius: var(--r-pill); padding: 4px 12px; }
+.hero { display: grid; gap: 8px; }
+h1 {
+  margin: 0; font: 700 clamp(40px, 7vw, 72px)/.95 var(--display); letter-spacing: .02em;
+  text-transform: uppercase; text-wrap: balance;
+}
+h1 em { font-style: normal; color: var(--primary); }
+.lede { margin: 0; max-width: 60ch; font-size: 17px; color: var(--text-muted); text-wrap: pretty; }
+
+/* studio */
+.studio { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 24px; align-items: start; }
+.stage { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
+.preview {
+  position: relative; display: flex; justify-content: center; align-items: center;
+  padding: 32px; border-radius: var(--r-md); min-height: 200px; min-width: 0; overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 0%, #1A2030 0%, var(--surface) 60%);
+  border: 1px solid var(--border);
+}
+.tilt { position: relative; line-height: 0; border-radius: var(--r-sm); transform-style: preserve-3d; will-change: auto; }
+#card { display: block; border-radius: var(--r-sm); box-shadow: var(--shadow-card); }
+.ghost { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: var(--r-sm); pointer-events: none; opacity: 0; }
+.sheen {
+  position: absolute; inset: 0; border-radius: var(--r-sm); pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, .2), rgba(255, 255, 255, 0) 45%);
+  transition: opacity 200ms ease-out; mix-blend-mode: soft-light;
+}
+.tilt.lit .sheen { opacity: 1; }
+.zoom {
+  position: absolute; right: 12px; bottom: 12px; width: 40px; height: 40px; border-radius: var(--r-pill);
+  display: grid; place-items: center; border: 1px solid var(--border); background: rgba(13, 16, 21, .8); cursor: pointer;
+}
+.zoom svg { width: 18px; height: 18px; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.meta b { color: var(--text); font-weight: 600; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 20px;
+  border-radius: var(--r-sm); border: 1px solid var(--border); background: transparent; color: var(--text);
+  font-weight: 600; cursor: pointer; text-decoration: none; white-space: nowrap;
+  transition: filter 150ms ease-out, background-color 150ms ease-out;
+}
+.btn svg { width: 18px; height: 18px; flex: none; }
+.btn:hover { background: var(--surface-2); }
+.btn-primary { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
+.btn-primary:hover { background: var(--primary); filter: brightness(1.08); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn .ico-done { display: none; }
+.btn.done .ico-main { display: none; }
+.btn.done .ico-done { display: block; animation: pop 200ms ease-out; }
+@keyframes pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.btn-icon { width: 44px; padding: 0; }
+.hint { margin: 0; font-size: 13px; color: var(--text-muted); max-width: 70ch; }
+
+/* rack */
+.rack { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); display: grid; min-width: 0; }
+.rack-head { display: grid; gap: 12px; padding: 16px; border-bottom: 1px solid var(--border); }
+.tabs { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--border); }
+.tabs button {
+  height: 48px; border: 0; background: transparent; color: var(--text-muted); font-weight: 600; font-size: 14px; cursor: pointer;
+  box-shadow: inset 0 -2px 0 transparent;
+}
+.tabs button:hover { color: var(--text); }
+.tabs button[aria-selected=true] { color: var(--text); box-shadow: inset 0 -2px 0 var(--primary); }
+.panel { display: grid; gap: 20px; padding: 16px 16px 20px; }
+.field-group { display: grid; gap: 8px; }
+.label { font-size: 13px; color: var(--text-muted); font-weight: 500; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+label.f { display: grid; gap: 4px; font-size: 13px; color: var(--text-muted); font-weight: 500; min-width: 0; }
+input[type=text], input[type=number], input[type=search], select {
+  width: 100%; height: 44px; padding: 0 12px; border-radius: var(--r-sm);
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+  font-size: 15px; font-variant-numeric: tabular-nums;
+}
+input::placeholder { color: #6B7480; }
+
+.seg { display: flex; gap: 4px; padding: 4px; background: var(--surface-2); border-radius: var(--r-sm); flex-wrap: wrap; }
+.seg button {
+  flex: 1 1 0; min-width: 0; height: 36px; padding: 0 8px; border: 0; border-radius: 4px;
+  background: transparent; color: var(--text-muted); font-weight: 600; font-size: 14px; cursor: pointer;
+}
+.seg button:hover { color: var(--text); }
+.seg button[aria-pressed=true] { background: var(--bg); color: var(--text); box-shadow: inset 0 0 0 1px var(--border); }
+
+.tiers { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; }
+.tier {
+  position: relative; overflow: hidden; display: grid; justify-items: center; gap: 2px; padding: 6px 2px 6px;
+  border-radius: var(--r-sm); border: 1px solid transparent; background: var(--surface-2); cursor: pointer;
+}
+.tier img { width: 44px; height: 44px; object-fit: contain; }
+.tier span { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+.tier[aria-pressed=true] { border-color: var(--primary); background: #241F14; }
+.tier[aria-pressed=true] span { color: var(--text); }
+.tier.shine::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .45) 50%, transparent 70%);
+  transform: translateX(-100%); animation: sweep 600ms ease-out 1;
+}
+@keyframes sweep { to { transform: translateX(100%); } }
+
+.slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.slot {
+  display: grid; justify-items: center; gap: 4px; padding: 8px 4px; min-width: 0; border-radius: var(--r-sm);
+  border: 1px solid var(--border); background: var(--surface-2); cursor: pointer; text-align: center;
+}
+.slot .face { width: 48px; height: 48px; border-radius: var(--r-pill); background: var(--bg) center 20% / cover no-repeat; border: 1px dashed var(--border); }
+.slot .face.has { border-style: solid; }
+.slot .k { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+.slot .v { font-size: 13px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.slot[aria-pressed=true] { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+.search-row { display: flex; gap: 8px; align-items: center; }
+.search-row input { flex: 1; min-width: 0; }
+.cgrid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); grid-auto-rows: max-content; align-content: start; gap: 6px;
+  max-height: 360px; overflow-y: auto; padding: 2px; margin: -2px; overscroll-behavior: contain;
+}
+.champ { display: grid; gap: 4px; padding: 0 0 4px; border: 1px solid transparent; border-radius: var(--r-sm); background: var(--surface-2); cursor: pointer; overflow: hidden; }
+.champ img { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: center 20%; display: block; background: var(--bg); }
+.champ span { font-size: 11px; font-weight: 600; padding: 0 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
+.champ:hover { border-color: var(--border); }
+.champ[aria-pressed=true] { border-color: var(--primary); }
+.empty { margin: 0; font-size: 13px; color: var(--text-muted); }
+
+.toggles { display: flex; flex-wrap: wrap; gap: 6px; }
+.chk {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 12px; border-radius: var(--r-pill);
+  background: var(--surface-2); font-size: 13px; font-weight: 500; cursor: pointer;
+}
+.chk input { accent-color: var(--primary); width: 16px; height: 16px; margin: 0; }
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+.sw {
+  position: relative; aspect-ratio: 16 / 10; max-width: 100%; border-radius: var(--r-sm); border: 1px solid var(--border);
+  cursor: pointer; padding: 0; overflow: hidden; background: #000;
+}
+.sw canvas { width: 100%; height: 100%; display: block; }
+.sw span { position: absolute; left: 6px; bottom: 4px; font-size: 11px; font-weight: 600; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .8); }
+.sw[aria-pressed=true] { outline: 2px solid var(--primary); outline-offset: 2px; }
+.sw-upload { display: grid; place-items: center; background: var(--surface-2); color: var(--text-muted); font-size: 12px; font-weight: 600; border-style: dashed; }
+.sw-upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.accents { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.dot { width: 32px; height: 32px; border-radius: var(--r-pill); border: 2px solid transparent; cursor: pointer; padding: 0; }
+.dot[aria-pressed=true] { border-color: var(--text); box-shadow: 0 0 0 2px var(--surface) inset; }
+input[type=color] { width: 44px; height: 32px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface-2); padding: 2px; cursor: pointer; }
+input[type=range] { width: 100%; accent-color: var(--primary); height: 28px; }
+.file { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.file-btn { position: relative; overflow: hidden; }
+.file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.linkbtn { background: none; border: 0; color: var(--text-muted); font-size: 13px; text-decoration: underline; cursor: pointer; padding: 4px 0; }
+.linkbtn:hover { color: var(--text); }
+
+footer { font-size: 13px; color: var(--text-muted); display: grid; gap: 4px; max-width: 90ch; }
+
+/* toast + zoom dialog */
+.toast {
+  position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+  z-index: 40; display: flex; align-items: center; gap: 8px; max-width: min(92vw, 480px);
+  padding: 10px 16px; border-radius: var(--r-pill); background: #222A35; border: 1px solid var(--border);
+  font-size: 14px; font-weight: 500; box-shadow: 0 8px 30px rgba(0, 0, 0, .4);
+}
+.toast::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--success); flex: none; }
+.toast.err::before { background: var(--error); }
+dialog#zoom { border: 0; padding: 0; background: transparent; max-width: 96vw; max-height: 92dvh; }
+dialog#zoom::backdrop { background: rgba(5, 7, 10, .88); }
+dialog#zoom img { display: block; max-width: 96vw; max-height: 84dvh; border-radius: var(--r-sm); }
+dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface); }
+
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* phone + tablet */
+@media (max-width: 1079px) {
+  .wrap { padding-block: 12px 112px; gap: 16px; }
+  .studio { display: block; }
+  .stage {
+    position: sticky; top: 0; z-index: 10; gap: 0;
+    margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+    padding: calc(env(safe-area-inset-top, 0px) + 8px) max(16px, env(safe-area-inset-left, 0px)) 8px;
+    background: var(--bg); border-bottom: 1px solid var(--border);
+  }
+  .preview { padding: 12px; min-height: 0; background: var(--surface); }
+  .stage .meta, .stage .hint { display: none; }
+  .zoom { right: 4px; bottom: 4px; width: 32px; height: 32px; }
+  .lede { font-size: 15px; }
+  .rack { margin-top: 16px; }
+  .actions {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: 1fr auto auto; gap: 8px;
+    padding: 12px max(16px, env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+    background: rgba(13, 16, 21, .97); border-top: 1px solid var(--border);
+  }
+  .actions .btn-label-long { display: none; }
+  .toast { bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+  .seg button { height: 40px; }
+}
+@media (max-width: 420px) {
+  .row { grid-template-columns: 1fr; }
+  .tabs button { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <span class="brand"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7l9-5Zm0 4.3L6.7 9.2v5.6L12 17.7l5.3-2.9V9.2L12 6.3Z"/></svg>Rift Card Studio</span>
+    <span class="pill">Free fan tool · no sign-up</span>
+  </div>
+
+  <header class="hero">
+    <h1>Your Wild Rift card, <em>ready to post</em></h1>
+    <p class="lede">Pick your mains, your rank and a splash. Download a banner sized for your X header, or a card for your posts.</p>
+  </header>
+
+  <main class="studio">
+    <section class="stage" aria-label="Preview and export">
+      <div class="preview" id="preview">
+        <div class="tilt" id="tilt">
+          <canvas id="card" width="1500" height="500" role="img" aria-label="Card preview"></canvas>
+          <img class="ghost" id="ghost" alt="">
+          <div class="sheen" aria-hidden="true"></div>
+        </div>
+        <button class="zoom" id="zoom-btn" type="button" aria-label="View full size">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>
+        </button>
+      </div>
+      <div class="meta"><span><b id="dims">1500 × 500 px</b></span><span id="fitfor">Fits an X header</span><span>Example player loaded. Replace it with yours.</span></div>
+      <div class="actions">
+        <button class="btn btn-primary" id="download" type="button">
+          <svg class="ico-main" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>
+          <svg class="ico-done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+          Download PNG
+        </button>
+        <button class="btn" id="copy" type="button" aria-label="Copy image">
+          <svg class="ico-main" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+          <svg class="ico-done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+          <span class="btn-label-long">Copy image</span>
+        </button>
+        <a class="btn" id="share" href="https://x.com/intent/post" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8L17.8 3Zm-1.1 16.2h1.7L7.3 4.7H5.5l11.2 14.5Z"/></svg>
+          Post
+        </a>
+      </div>
+      <p class="hint">X can't attach an image from a link. Download or copy the PNG, then add it to the post that opens.</p>
+    </section>
+
+    <form class="rack" id="rack" aria-label="Card settings">
+      <div class="rack-head">
+        <div class="seg" data-seg="format" role="group" aria-label="Format">
+          <button type="button" value="banner">X banner</button>
+          <button type="button" value="card">Card</button>
+          <button type="button" value="square">Square</button>
+        </div>
+        <div class="seg" data-seg="layout" role="group" aria-label="Layout">
+          <button type="button" value="classic">Classic</button>
+          <button type="button" value="stats">Stat sheet</button>
+          <button type="button" value="minimal">Minimal</button>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Settings">
+        <button type="button" role="tab" id="tab-player" aria-controls="p-player">Player</button>
+        <button type="button" role="tab" id="tab-rank" aria-controls="p-rank">Rank</button>
+        <button type="button" role="tab" id="tab-mains" aria-controls="p-mains">Mains</button>
+        <button type="button" role="tab" id="tab-look" aria-controls="p-look">Look</button>
+      </div>
+
+      <div class="panel" role="tabpanel" id="p-player" aria-labelledby="tab-player">
+        <div class="row">
+          <label class="f">Riot ID name<input type="text" id="f-name" data-k="name" maxlength="24" autocomplete="off"></label>
+          <label class="f">Tag (without #)<input type="text" id="f-tag" data-k="tag" maxlength="6" autocomplete="off"></label>
+        </div>
+        <div class="row">
+          <label class="f">Server<select id="f-server" data-k="server"></select></label>
+          <label class="f">Account level<input type="number" id="f-level" data-k="level" min="1" max="999" inputmode="numeric"></label>
+        </div>
+        <label class="f">Tagline<input type="text" id="f-tagline" data-k="tagline" maxlength="60" autocomplete="off"></label>
+        <div class="field-group">
+          <span class="label">Profile picture</span>
+          <div class="file">
+            <span class="btn file-btn">Upload picture<input type="file" id="f-avatar" accept="image/*" aria-label="Upload profile picture"></span>
+            <button type="button" class="linkbtn" id="clear-avatar" hidden>Use Main 1 portrait</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" role="tabpanel" id="p-rank" aria-labelledby="tab-rank" hidden>
+        <div class="field-group">
+          <span class="label">Tier</span>
+          <div class="tiers" id="tiers" role="group" aria-label="Tier"></div>
+        </div>
+        <div class="field-group" id="div-wrap">
+          <span class="label">Division</span>
+          <div class="seg" data-seg="division" id="divs" role="group" aria-label="Division"></div>
+        </div>
+        <label class="f" id="pts-wrap" hidden>Rank points<input type="number" id="f-points" data-k="points" min="0" max="99999" inputmode="numeric"></label>
+        <div class="field-group">
+          <span class="label">Main role</span>
+          <div class="seg" data-seg="role" id="roles" role="group" aria-label="Main role"></div>
+        </div>
+        <div class="field-group">
+          <span class="label">Season stats</span>
+          <div class="row">
+            <label class="f">Win rate (%)<input type="number" id="f-wr" data-k="winrate" min="0" max="100" step="0.1" inputmode="decimal"></label>
+            <label class="f">Matches<input type="number" id="f-games" data-k="games" min="0" inputmode="numeric"></label>
+          </div>
+          <div class="row">
+            <label class="f">KDA<input type="number" id="f-kda" data-k="kda" min="0" step="0.1" inputmode="decimal"></label>
+            <label class="f">MVPs<input type="number" id="f-mvp" data-k="mvp" min="0" inputmode="numeric"></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" role="tabpanel" id="p-mains" aria-labelledby="tab-mains" hidden>
+        <div class="field-group">
+          <span class="label">Choose a slot, then a champion</span>
+          <div class="slots" id="slots" role="group" aria-label="Slots"></div>
+        </div>
+        <div class="search-row">
+          <input type="search" id="champ-search" placeholder="Search champions" autocomplete="off" aria-label="Search champions">
+          <button type="button" class="linkbtn" id="clear-slot">Clear slot</button>
+        </div>
+        <div class="cgrid" id="cgrid" role="group" aria-label="Champions"></div>
+        <p class="empty" id="champ-note" hidden>No champion matches that search.</p>
+      </div>
+
+      <div class="panel" role="tabpanel" id="p-look" aria-labelledby="tab-look" hidden>
+        <div class="field-group">
+          <span class="label">Background</span>
+          <div class="swatches" id="presets"></div>
+        </div>
+        <div class="row">
+          <label class="f">Splash position<input type="range" id="f-focus" data-k="focus" min="0" max="1" step="0.05"></label>
+          <label class="f">Darken<input type="range" id="f-dim" data-k="dim" min="0" max="0.85" step="0.05"></label>
+        </div>
+        <div class="field-group">
+          <span class="label">Card accent</span>
+          <div class="accents" id="accents">
+            <input type="color" id="f-accent" aria-label="Custom accent color">
+            <span class="label" style="margin-left:8px">Solid background</span>
+            <input type="color" id="f-solid" aria-label="Solid background color">
+          </div>
+        </div>
+        <div class="field-group">
+          <span class="label">Show on card</span>
+          <div class="toggles" id="toggles"></div>
+        </div>
+        <label class="chk" id="guide-wrap"><input type="checkbox" id="f-guide">Show where your X profile picture covers the banner</label>
+      </div>
+    </form>
+  </main>
+
+  <footer>
+    <span>Rift Card Studio is a free fan project created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.</span>
+    <span>Champion art and rank emblems © Riot Games. Images you upload stay in your browser.</span>
+  </footer>
+</div>
+
+<div class="toast" id="status" role="status" aria-live="polite" hidden></div>
+<dialog id="zoom" aria-label="Full size card">
+  <img id="zoom-img" alt="Full size card">
+  <button class="btn" type="button" id="zoom-close">Close</button>
+</dialog>
+
+<script>
+(() => {
+  const TIERS = [
+    ['Iron', '#8a7b70', true], ['Bronze', '#b8763d', true], ['Silver', '#aebcc6', true],
+    ['Gold', '#e2b24c', true], ['Platinum', '#4fc1b2', true], ['Emerald', '#3dbb78', true],
+    ['Diamond', '#8199f2', true], ['Master', '#b96ade', false], ['Grandmaster', '#e3544f', false],
+    ['Challenger', '#f3cd5f', false], ['Sovereign', '#efe6c6', false]
+  ];
+  const ROLES = ['Baron Lane', 'Jungle', 'Mid Lane', 'Dragon Lane', 'Support'];
+  const SERVERS = ['Europe', 'North America', 'Brazil', 'Latin America', 'Southeast Asia', 'Korea', 'Japan', 'Vietnam', 'Oceania', 'Middle East', 'Türkiye', 'Russia', 'Taiwan'];
+  const ACCENTS = ['#8199f2', '#e2b24c', '#3dbb78', '#e3544f', '#b96ade', '#4fc1b2', '#f2f2ea'];
+  const FORMATS = { banner: [1500, 500, '1500 × 500 px', 'Fits an X header, text kept clear of your profile picture'], card: [1080, 1350, '1080 × 1350 px', 'Fits an X or Instagram post'], square: [1080, 1080, '1080 × 1080 px', 'Fits a profile post'] };
+  const SHOW = [['avatar', 'Picture'], ['level', 'Level'], ['server', 'Server'], ['rank', 'Rank'], ['role', 'Role'], ['champs', 'Mains'], ['stats', 'Stats'], ['tagline', 'Tagline'], ['watermark', 'Credit']];
+
+  const DEFAULTS = {
+    format: 'banner', layout: 'classic',
+    name: 'Kaelith', tag: 'WR01', server: 'Europe', level: '87', tagline: 'Mid or feed. Mostly mid.',
+    tier: 'Diamond', division: 'II', points: '1250', role: 'Mid Lane', champs: ['Ahri', 'Orianna', 'Yasuo'],
+    winrate: '58.4', games: '1240', kda: '4.2', mvp: '312',
+    show: { avatar: true, level: true, server: true, rank: true, role: true, champs: true, stats: true, tagline: true, watermark: true },
+    guide: true, bgMode: 'splash', preset: 'rift', splash: '', focus: 0.5, solid: '#1b2030', dim: 0.35, accent: '#8199f2'
+  };
+  const KEY = 'riftcard:v1';
+  let S = structuredClone(DEFAULTS);
+  try { const saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) S = { ...S, ...saved, show: { ...S.show, ...(saved.show || {}) } }; } catch (e) {}
+  if (S.bgMode === 'image') S.bgMode = 'preset';
+  let avatarImg = null, bgImg = null;
+  let CHAMPS = [], BY_NAME = new Map();
+  const imgCache = new Map();
+  function slugFor(name) { const c = BY_NAME.get(String(name || '').trim().toLowerCase()); return c ? c.s : null; }
+  function champImg(kind, slug) {
+    if (!slug) return null;
+    const key = kind + '/' + slug;
+    let e = imgCache.get(key);
+    if (!e) {
+      e = { img: new Image(), ok: false }; imgCache.set(key, e);
+      e.img.onload = () => { e.ok = true; render(); if (kind === 'splash') paintSplashThumb(); };
+      e.img.src = `${kind}/${slug}.webp`;
+    }
+    return e.ok ? e.img : null;
+  }
+  function splashSlug() { return S.splash || slugFor(S.champs[0]); }
+
+  const cv = document.getElementById('card');
+  const ctx = cv.getContext('2d');
+  const $ = (id) => document.getElementById(id);
+  const status = $('status');
+
+  // ---------- helpers ----------
+  function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function hexRgb(h) { h = h.replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); const n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+  function rgba(h, a) { const [r, g, b] = hexRgb(h); return `rgba(${r},${g},${b},${a})`; }
+  function lum(h) { const [r, g, b] = hexRgb(h).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; }
+  function shade(h, amt) { const [r, g, b] = hexRgb(h).map(v => Math.max(0, Math.min(255, Math.round(amt < 0 ? v * (1 + amt) : v + (255 - v) * amt)))); return `rgb(${r},${g},${b})`; }
+  function tierInfo() { return TIERS.find(t => t[0] === S.tier) || TIERS[6]; }
+  function num(v) { const n = Number(v); return Number.isFinite(n) ? n.toLocaleString('en-US') : v; }
+  function rankLabel() { const [t, , div] = tierInfo(); if (div) return `${t} ${S.division}`; return S.points ? `${t} · ${num(S.points)} pts` : t; }
+  const DISPLAY = "'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif";
+  function font(sz, wt, d) { ctx.font = `${wt} ${Math.round(sz)}px ${d ? DISPLAY : 'Inter, system-ui, sans-serif'}`; }
+  function ellipsize(t, maxW) { if (ctx.measureText(t).width <= maxW) return t; while (t.length > 1 && ctx.measureText(t + '…').width > maxW) t = t.slice(0, -1); return t + '…'; }
+  function fitSize(t, maxW, sz, wt, min) { while (sz > min) { font(sz, wt); if (ctx.measureText(t).width <= maxW) break; sz -= 2; } font(sz, wt); return sz; }
+  function text(t, x, y, sz, wt, color, align = 'left', maxW, d) {
+    font(sz, wt, d); ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = 'alphabetic';
+    ctx.fillText(maxW ? ellipsize(t, maxW) : t, x, y);
+  }
+  function rr(x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }
+  function drawCover(img, x, y, w, h) {
+    const s = Math.max(w / img.width, h / img.height), iw = img.width * s, ih = img.height * s;
+    ctx.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih);
+  }
+  function hexPath(c, cx, cy, r, rot = Math.PI / 6) { c.beginPath(); for (let i = 0; i < 6; i++) { const a = rot + i * Math.PI / 3; c[i ? 'lineTo' : 'moveTo'](cx + r * Math.cos(a), cy + r * Math.sin(a)); } c.closePath(); }
+
+  // ---------- backgrounds (original, procedural) ----------
+  const PRESETS = {
+    rift: { label: 'Rift', ink: 'light', draw(c, W, H, ac) {
+      const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#0c101d'); g.addColorStop(1, '#1a2140'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+      const m = Math.max(W, H);
+      c.save(); c.strokeStyle = rgba(ac, .14); c.lineWidth = Math.min(W, H) * .28; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(-m * .1, H * 1.05); c.bezierCurveTo(W * .35, H * .7, W * .6, H * .35, W * 1.1, -H * .05); c.stroke(); c.restore();
+      c.strokeStyle = 'rgba(255,255,255,.045)'; c.lineWidth = 1; const s = m / 34;
+      for (let y = -s, row = 0; y < H + s; y += s * 1.5, row++) for (let x = (row % 2) * s * .866 - s; x < W + s; x += s * 1.732) { hexPath(c, x, y, s); c.stroke(); }
+      const r = c.createRadialGradient(W * .85, H * .1, 0, W * .85, H * .1, m * .55); r.addColorStop(0, rgba(ac, .35)); r.addColorStop(1, rgba(ac, 0)); c.fillStyle = r; c.fillRect(0, 0, W, H);
+    } },
+    nexus: { label: 'Nexus', ink: 'light', draw(c, W, H, ac) {
+      c.fillStyle = '#0a0a10'; c.fillRect(0, 0, W, H); const m = Math.max(W, H), cx = W * .78, cy = H * .45;
+      const r = c.createRadialGradient(cx, cy, 0, cx, cy, m * .62); r.addColorStop(0, rgba(ac, .6)); r.addColorStop(.45, rgba(ac, .14)); r.addColorStop(1, rgba(ac, 0)); c.fillStyle = r; c.fillRect(0, 0, W, H);
+      c.lineWidth = 1.5; for (let i = 1; i < 18; i++) { c.strokeStyle = `rgba(255,255,255,${.09 - i * .004})`; c.beginPath(); c.arc(cx, cy, i * m * .045, 0, Math.PI * 2); c.stroke(); }
+      c.save(); c.translate(cx, cy); c.rotate(Math.PI / 4); c.strokeStyle = rgba(ac, .7); c.lineWidth = 3; const d = m * .05; c.strokeRect(-d, -d, d * 2, d * 2); c.restore();
+    } },
+    lanes: { label: 'Lanes', ink: 'light', draw(c, W, H, ac) {
+      const g = c.createLinearGradient(0, H, W, 0); g.addColorStop(0, '#0d1714'); g.addColorStop(1, '#14231f'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+      const rand = rng(7); c.fillStyle = 'rgba(160,220,190,.07)';
+      for (let i = 0; i < 90; i++) { c.beginPath(); c.arc(rand() * W, rand() * H, 6 + rand() * 30, 0, Math.PI * 2); c.fill(); }
+      const s = Math.max(W, H) * .9, ox = W - s * .95, oy = H - s * .98, lw = Math.min(W, H) * .045;
+      c.save(); c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = lw; c.strokeStyle = rgba(ac, .28);
+      c.beginPath(); c.moveTo(ox + s * .1, oy + s * .9); c.lineTo(ox + s * .1, oy + s * .1); c.lineTo(ox + s * .9, oy + s * .1); c.stroke();
+      c.beginPath(); c.moveTo(ox + s * .1, oy + s * .9); c.lineTo(ox + s * .9, oy + s * .9); c.lineTo(ox + s * .9, oy + s * .1); c.stroke();
+      c.beginPath(); c.moveTo(ox + s * .14, oy + s * .86); c.lineTo(ox + s * .86, oy + s * .14); c.stroke();
+      c.strokeStyle = 'rgba(120,200,255,.12)'; c.lineWidth = lw * .7; c.beginPath(); c.moveTo(ox + s * .1, oy + s * .1); c.quadraticCurveTo(ox + s * .5, oy + s * .45, ox + s * .9, oy + s * .9); c.stroke(); c.restore();
+    } },
+    ember: { label: 'Ember', ink: 'light', draw(c, W, H) {
+      const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#150806'); g.addColorStop(1, '#5a1c0f'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+      const r = c.createRadialGradient(W * .7, H * 1.1, 0, W * .7, H * 1.1, Math.max(W, H) * .7); r.addColorStop(0, 'rgba(255,120,40,.55)'); r.addColorStop(1, 'rgba(255,120,40,0)'); c.fillStyle = r; c.fillRect(0, 0, W, H);
+      const rand = rng(21); for (let i = 0; i < 180; i++) { const y = rand() * H, a = .15 + rand() * .6 * (y / H); c.fillStyle = `rgba(255,${140 + rand() * 80 | 0},60,${a})`; c.beginPath(); c.arc(rand() * W, y, .8 + rand() * 2.6, 0, Math.PI * 2); c.fill(); }
+    } },
+    frost: { label: 'Frost', ink: 'light', draw(c, W, H) {
+      const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#07131d'); g.addColorStop(1, '#1f5878'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+      const rand = rng(3); c.lineCap = 'round';
+      for (let i = 0; i < 70; i++) { const x = rand() * W * 1.2, y = rand() * H, l = 40 + rand() * 220; c.strokeStyle = `rgba(210,240,255,${.03 + rand() * .07})`; c.lineWidth = 1 + rand() * 3; c.beginPath(); c.moveTo(x, y); c.lineTo(x - l, y + l * .45); c.stroke(); }
+      const r = c.createRadialGradient(W * .15, 0, 0, W * .15, 0, Math.max(W, H) * .6); r.addColorStop(0, 'rgba(190,235,255,.22)'); r.addColorStop(1, 'rgba(190,235,255,0)'); c.fillStyle = r; c.fillRect(0, 0, W, H);
+    } },
+    paper: { label: 'Paper', ink: 'dark', draw(c, W, H, ac) {
+      c.fillStyle = '#E4E4E4'; c.fillRect(0, 0, W, H); const m = Math.max(W, H);
+      c.strokeStyle = 'rgba(0,0,0,.06)'; c.lineWidth = 1; for (let x = 0; x < W; x += m / 40) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); }
+      c.fillStyle = rgba(ac, .9); hexPath(c, W * .92, H * .5, Math.min(W, H) * .55); c.fill();
+      c.fillStyle = '#E4E4E4'; hexPath(c, W * .92, H * .5, Math.min(W, H) * .42); c.fill();
+    } }
+  };
+
+  function ink() {
+    let dark = false;
+    if (S.bgMode === 'preset') dark = PRESETS[S.preset].ink === 'dark';
+    else if (S.bgMode === 'solid') dark = lum(S.solid) > .4;
+        return dark
+      ? { main: '#1C1C1C', sub: 'rgba(28,28,28,.64)', chip: 'rgba(0,0,0,.07)', line: 'rgba(0,0,0,.16)', dark: true }
+      : { main: '#F5F5EF', sub: 'rgba(245,245,239,.7)', chip: 'rgba(255,255,255,.1)', line: 'rgba(255,255,255,.2)', dark: false };
+  }
+
+  function drawBackground(W, H) {
+    if (S.bgMode === 'splash') {
+      const img = champImg('splash', splashSlug());
+      if (img) {
+        ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+        const s = Math.max(W / img.width, H / img.height), iw = img.width * s, ih = img.height * s;
+        ctx.drawImage(img, (W - iw) * S.focus, (H - ih) * .35, iw, ih);
+        ctx.fillStyle = `rgba(0,0,0,${S.dim})`; ctx.fillRect(0, 0, W, H);
+        const g = ctx.createLinearGradient(0, H * .45, 0, H); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.45)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        return;
+      }
+      PRESETS.rift.draw(ctx, W, H, S.accent); return;
+    }
+    if (S.bgMode === 'image' && bgImg) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); drawCover(bgImg, 0, 0, W, H); ctx.fillStyle = `rgba(0,0,0,${S.dim})`; ctx.fillRect(0, 0, W, H); return; }
+    if (S.bgMode === 'solid') { ctx.fillStyle = S.solid; ctx.fillRect(0, 0, W, H); const r = ctx.createRadialGradient(W, 0, 0, W, 0, Math.max(W, H)); r.addColorStop(0, rgba(S.accent, .25)); r.addColorStop(1, rgba(S.accent, 0)); ctx.fillStyle = r; ctx.fillRect(0, 0, W, H); return; }
+    PRESETS[S.preset].draw(ctx, W, H, S.accent);
+    if (S.dim > 0 && PRESETS[S.preset].ink === 'light') { ctx.fillStyle = `rgba(0,0,0,${S.dim * .5})`; ctx.fillRect(0, 0, W, H); }
+  }
+
+  // ---------- card pieces ----------
+  function drawAvatar(cx, cy, r, I) {
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
+    const face = avatarImg || champImg('champs', slugFor(S.champs[0]));
+    if (face) drawCover(face, cx - r, cy - r, r * 2, r * 2);
+    else {
+      const g = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r); g.addColorStop(0, shade(S.accent, .25)); g.addColorStop(1, shade(S.accent, -.45)); ctx.fillStyle = g; ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+      const ini = (S.name || '?').trim().slice(0, 2).toUpperCase();
+      font(r * .8, 800); ctx.fillStyle = lum(S.accent) > .5 ? '#111' : '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(ini, cx, cy + r * .04);
+    }
+    ctx.restore();
+    ctx.lineWidth = Math.max(3, r * .05); ctx.strokeStyle = I.main; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+  }
+
+  function drawEmblem(cx, cy, r) {
+    const [t, col, div] = tierInfo();
+    const img = champImg('ranks', t.toLowerCase());
+    if (img) {
+      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = r * .3; ctx.shadowOffsetY = r * .06;
+      ctx.drawImage(img, cx - r * 1.12, cy - r * 1.12, r * 2.24, r * 2.24); ctx.restore(); return;
+    }
+    const g = ctx.createLinearGradient(cx, cy - r, cx, cy + r); g.addColorStop(0, shade(col, .35)); g.addColorStop(1, shade(col, -.5));
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = r * .25; ctx.shadowOffsetY = r * .06;
+    ctx.fillStyle = g; hexPath(ctx, cx, cy, r, -Math.PI / 2); ctx.fill(); ctx.restore();
+    ctx.lineWidth = r * .045; ctx.strokeStyle = shade(col, .55); hexPath(ctx, cx, cy, r * .93, -Math.PI / 2); ctx.stroke();
+    ctx.fillStyle = 'rgba(0,0,0,.38)'; hexPath(ctx, cx, cy, r * .7, -Math.PI / 2); ctx.fill();
+    ctx.strokeStyle = shade(col, .2); ctx.lineWidth = r * .025; hexPath(ctx, cx, cy, r * .7, -Math.PI / 2); ctx.stroke();
+    const lab = div ? S.division : ({ Master: 'M', Grandmaster: 'GM', Challenger: 'C', Sovereign: 'S' })[t];
+    font(r * (lab.length > 1 ? .5 : .62), 800); ctx.fillStyle = shade(col, .6); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(lab, cx, cy + r * .03);
+  }
+
+  // Returns bottom y.
+  function drawRankBlock(cx, top, r, I, align = 'center') {
+    drawEmblem(cx, top + r, r);
+    const y = top + r * 2.5;
+    text(rankLabel(), cx, y, r * .38, 700, I.main, align, undefined, true);
+    return y + r * .12;
+  }
+
+  function identity(x, top, align, maxW, size, I) {
+    const name = S.name || 'Player', tag = S.tag ? '#' + S.tag : '';
+    let sz = size, nw, tw;
+    for (;;) { font(sz * 1.15, 700, true); nw = ctx.measureText(name).width; font(sz * .45, 600); tw = tag ? ctx.measureText(tag).width + sz * .18 : 0; if (nw + tw <= maxW || sz <= 28) break; sz -= 2; }
+    let y = top + sz * .82;
+    const total = Math.min(nw + tw, maxW);
+    const sx = align === 'center' ? x - total / 2 : align === 'right' ? x - total : x;
+    font(sz * 1.15, 700, true); ctx.fillStyle = I.main; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText(ellipsize(name, maxW - tw), sx, y);
+    if (tag) text(tag, sx + Math.min(nw, maxW - tw) + sz * .18, y, sz * .45, 600, I.sub);
+    const subSz = Math.max(18, size * .3);
+    const parts = []; if (S.show.server && S.server) parts.push(S.server); if (S.show.level && S.level) parts.push('Level ' + S.level);
+    if (parts.length) { y += subSz * 1.55; text(parts.join('  ·  '), x, y, subSz, 600, I.sub, align, maxW); }
+    if (S.show.tagline && S.tagline) { y += subSz * 1.5; text(S.tagline, x, y, subSz, 500, I.main, align, maxW); }
+    return y + subSz * .4;
+  }
+
+  function statItems() {
+    const it = [];
+    if (S.show.role && S.role) it.push(['Role', S.role]);
+    if (S.show.stats) {
+      if (S.winrate !== '') it.push(['Win rate', `${S.winrate}%`]);
+      if (S.games !== '') it.push(['Matches', num(S.games)]);
+      if (S.kda !== '') it.push(['KDA', S.kda]);
+      if (S.mvp !== '') it.push(['MVP', num(S.mvp)]);
+    }
+    return it;
+  }
+
+  function statsRow(x, top, maxW, vsz, I, align = 'left', items = statItems()) {
+    if (!items.length) return top;
+    const lsz = Math.max(16, vsz * .42), gap = vsz * 1.1, ws = [];
+    let total = 0;
+    for (const [l, v] of items) { font(lsz, 600); const a = ctx.measureText(l).width; font(vsz * 1.25, 700, true); const b = ctx.measureText(v).width; const w = Math.max(a, b); if (total + (ws.length ? gap : 0) + w > maxW) break; total += (ws.length ? gap : 0) + w; ws.push(w); }
+    let cx = align === 'center' ? x - total / 2 : x;
+    ws.forEach((w, i) => {
+      text(items[i][0], cx, top + lsz, lsz, 600, I.sub);
+      text(items[i][1], cx, top + lsz + vsz * 1.2, vsz * 1.25, 700, I.main, 'left', undefined, true);
+      cx += w + gap;
+    });
+    return top + lsz + vsz * 1.45;
+  }
+
+  function statsGrid(x, top, w, cols, vsz, I, align = 'left') {
+    const items = statItems(); if (!items.length) return top;
+    const lsz = Math.max(16, vsz * .36), cw = w / cols, rh = lsz + vsz * 2;
+    items.forEach(([l, v], i) => {
+      const c = i % cols, r = Math.floor(i / cols);
+      const cx = align === 'center' ? x + cw * c + cw / 2 : x + cw * c, y = top + r * rh;
+      text(l, cx, y + lsz, lsz, 600, I.sub, align, cw - 16);
+      text(v, cx, y + lsz + vsz * 1.15, vsz * 1.25, 700, I.main, align, cw - 16, true);
+    });
+    return top + Math.ceil(items.length / cols) * rh;
+  }
+
+  function champsRow(x, top, maxW, sz, I, align = 'left') {
+    const list = S.champs.filter(Boolean); if (!S.show.champs || !list.length) return top;
+    const h = sz * 2.1, pad = sz * .85, gap = sz * .5, lab = 'Mains';
+    font(sz, 600); const lw = ctx.measureText(lab).width + gap * 1.5;
+    const faces = list.map(n => champImg('champs', slugFor(n)));
+    const ws = list.map((n, i) => { font(sz, 700); return ctx.measureText(n).width + pad * 2 + (faces[i] ? h * .62 : 0); });
+    let total = lw, n = 0; for (const w of ws) { if (total + w + (n ? gap : 0) > maxW) break; total += w + (n ? gap : 0); n++; }
+    let cx = align === 'center' ? x - total / 2 : x;
+    text(lab, cx, top + h / 2 + sz * .36, sz, 600, I.sub); cx += lw;
+    for (let i = 0; i < n; i++) {
+      ctx.fillStyle = I.chip; rr(cx, top, ws[i], h, h / 2); ctx.fill();
+      ctx.strokeStyle = rgba(S.accent, .75); ctx.lineWidth = 2; rr(cx + 1, top + 1, ws[i] - 2, h - 2, h / 2); ctx.stroke();
+      let tx = cx + pad;
+      if (faces[i]) { const fr = h / 2 - 4; ctx.save(); ctx.beginPath(); ctx.arc(cx + 4 + fr, top + h / 2, fr, 0, Math.PI * 2); ctx.clip(); drawCover(faces[i], cx + 4, top + 4, fr * 2, fr * 2.27); ctx.restore(); tx = cx + h * .62 + pad * .55; }
+      text(list[i], tx, top + h / 2 + sz * .36, sz, 700, I.main);
+      cx += ws[i] + gap;
+    }
+    return top + h;
+  }
+
+  function accentInk(I) { return I.dark ? shade(S.accent, -.55) : S.accent; }
+  function summaryLine() {
+    const p = []; if (S.show.rank) p.push(rankLabel()); if (S.show.role && S.role) p.push(S.role); if (S.show.stats && S.winrate !== '') p.push(`${S.winrate}% WR`); return p.join('  ·  ');
+  }
+
+  function watermark(W, H, I, P) { if (S.show.watermark) text('Made with Rift Card Studio', W - P, H - P * .45, Math.max(14, W / 90), 600, I.sub, 'right'); }
+
+  // ---------- X header safe zone ----------
+  // X shows a 1500x500 header with the profile picture overlapping its bottom-left corner.
+  // Desktop: ~134px picture on a 600px-wide header (x2.5); mobile: ~80px on ~390px (x3.85).
+  // Both land inside this circle in banner pixels, so banner layouts keep text out of it.
+  const XAV = { cx: 210, cy: 500, r: 178 }, SAFE_X = 430;
+  function drawGuide(W, H) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.beginPath(); ctx.arc(XAV.cx, XAV.cy, XAV.r, 0, Math.PI * 2); ctx.fill();
+    ctx.setLineDash([12, 10]); ctx.lineWidth = 3; ctx.strokeStyle = '#ffffff'; ctx.stroke(); ctx.setLineDash([]);
+    font(20, 700); const lab = 'X profile picture'; const w = ctx.measureText(lab).width + 24;
+    ctx.fillStyle = 'rgba(0,0,0,.7)'; rr(XAV.cx - w / 2, XAV.cy - XAV.r * .55, w, 34, 7); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(lab, XAV.cx, XAV.cy - XAV.r * .55 + 24);
+    ctx.restore();
+  }
+
+  // ---------- layouts ----------
+  const LAYOUTS = {
+    classic(W, H, I) {
+      const P = Math.round(Math.min(W, H) * .11), wide = W / H > 2;
+      if (wide) {
+        let x = P; const avR = H * .2;
+        if (S.show.avatar) { drawAvatar(P + avR, P + avR, avR, I); x = P + avR * 2 + P * .6; }
+        const rankW = S.show.rank ? H * .5 : 0, maxW = W - P - rankW - x - 24;
+        let y = identity(x, P - 4, 'left', maxW, H * .16, I);
+        champsRow(x, y + H * .04, maxW, H * .036, I);
+        if (S.show.rank) drawRankBlock(W - P - H * .2, P - H * .02, H * .2, I);
+        statsRow(SAFE_X, H - P - H * .17, W - P - SAFE_X, H * .07, I);
+      } else {
+        const cx = W / 2, u = Math.min(W, H / 1.25), sq = H < W * 1.1; let y = P;
+        if (S.show.avatar) { const r = u * .12; drawAvatar(cx, y + r, r, I); y += r * 2 + u * .045; }
+        y = identity(cx, y, 'center', W - P * 2, u * .085, I) + u * .04;
+        if (S.show.rank) y = drawRankBlock(cx, y, u * .085, I) + u * .05;
+        const n = statItems().length;
+        if (n) y = sq ? statsRow(cx, y, W - P * 2, u * .05, I, 'center') + u * .03 : statsGrid(P, y, W - P * 2, Math.min(3, n), u * .045, I, 'center') + u * .02;
+        champsRow(cx, y, W - P * 2, u * .026, I, 'center');
+      }
+      watermark(W, H, I, P);
+    },
+    stats(W, H, I) {
+      const P = Math.round(Math.min(W, H) * .11), wide = W / H > 2;
+      if (wide) {
+        let x = P;
+        if (S.show.rank) { const r = H * .24; drawEmblem((P + SAFE_X - 24) / 2, H * .34, r); x = SAFE_X; }
+        let y = identity(x, P - 6, 'left', W - P - x, H * .11, I);
+        if (S.show.rank) { y += H * .1; text(rankLabel(), x, y, H * .085, 700, accentInk(I), 'left', W - P - x, true); }
+        statsRow(Math.max(x, SAFE_X), H - P - H * .2, W - P - Math.max(x, SAFE_X), H * .1, I);
+      } else {
+        const cx = W / 2, u = Math.min(W, H / 1.25), sq = H < W * 1.1; let y = P;
+        y = identity(cx, y, 'center', W - P * 2, u * .075, I) + u * .04;
+        if (S.show.rank) { const r = u * .14; drawEmblem(cx, y + r, r); y += r * 2 + u * .085; text(rankLabel(), cx, y, u * .065, 700, I.main, 'center', undefined, true); y += u * .06; }
+        const n = statItems().length;
+        if (n) y = sq ? statsRow(cx, y, W - P * 2, u * .052, I, 'center') + u * .03 : statsGrid(P, y, W - P * 2, Math.min(n, 2), u * .07, I, 'center') + u * .02;
+        champsRow(cx, y, W - P * 2, u * .026, I, 'center');
+      }
+      watermark(W, H, I, P);
+    },
+    minimal(W, H, I) {
+      const P = Math.round(Math.min(W, H) * .11), wide = W / H > 2;
+      if (wide) {
+        let x = P; const r = H * .13;
+        if (S.show.avatar) { drawAvatar(P + r, H * .34, r, I); x = P + r * 2 + P * .5; }
+        const y = identity(x, H * .13, 'left', W - P - x, H * .2, I);
+        const s = summaryLine(); if (s) text(s, x, y + H * .1, H * .05, 700, accentInk(I), 'left', W - P - x);
+      } else {
+        const cx = W / 2, u = Math.min(W, H / 1.25), sq = H < W * 1.1; let y = H * .38;
+        if (S.show.avatar) { const r = u * .1; drawAvatar(cx, y - r - u * .05, r, I); }
+        y = identity(cx, y, 'center', W - P * 2, u * .11, I) + u * .05;
+        const s = summaryLine(); if (s) { text(s, cx, y, u * .036, 700, accentInk(I), 'center', W - P * 2); y += u * .06; }
+        champsRow(cx, y, W - P * 2, u * .026, I, 'center');
+      }
+      watermark(W, H, I, P);
+    }
+  };
+
+  // ---------- render ----------
+  let queued = false;
+  function render() { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; draw(); }); }
+  let exporting = false;
+  function draw() {
+    const [W, H, dims, fit] = FORMATS[S.format];
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    ctx.clearRect(0, 0, W, H);
+    drawBackground(W, H);
+    const I = ink();
+    if (!I.dark) { const g = ctx.createLinearGradient(0, 0, W * .7, 0); g.addColorStop(0, 'rgba(0,0,0,.28)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+    LAYOUTS[S.layout](W, H, I);
+    if (S.format === 'banner' && S.guide && !exporting) drawGuide(W, H);
+    $('dims').textContent = dims; $('fitfor').textContent = fit;
+    const desc = `${S.name}${S.tag ? '#' + S.tag : ''}, ${rankLabel()}, ${S.role}`;
+    cv.setAttribute('aria-label', `Card preview: ${desc}`);
+    const post = `${S.name}${S.tag ? '#' + S.tag : ''} | ${rankLabel()} ${S.role} on Wild Rift${S.champs.filter(Boolean).length ? '. Mains: ' + S.champs.filter(Boolean).join(', ') : ''}. #WildRift`;
+    $('share').href = 'https://x.com/intent/post?text=' + encodeURIComponent(post);
+    save();
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ ...S, bgMode: S.bgMode === 'image' ? 'preset' : S.bgMode })); } catch (e) {} }
+
+  // ---------- controls ----------
+  const rack = $('rack');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
+  let target = 0; // 0..2 = Main slot, 'bg' = background splash
+
+  $('f-server').innerHTML = SERVERS.map(v => `<option>${v}</option>`).join('');
+  $('roles').innerHTML = ROLES.map(r => `<button type="button" value="${r}">${r.replace(' Lane', '')}</button>`).join('');
+  $('divs').innerHTML = ['IV', 'III', 'II', 'I'].map(d => `<button type="button" value="${d}">${d}</button>`).join('');
+  $('tiers').innerHTML = TIERS.map(([t]) => `<button type="button" class="tier" data-tier="${t}" aria-label="${t}"><img src="ranks/${t.toLowerCase()}.webp" alt="" width="44" height="44" loading="lazy"><span>${t}</span></button>`).join('');
+  $('toggles').innerHTML = SHOW.map(([k, l]) => `<label class="chk"><input type="checkbox" id="show-${k}" data-show="${k}">${l}</label>`).join('');
+  $('accents').insertAdjacentHTML('afterbegin', ACCENTS.map(c => `<button type="button" class="dot" data-c="${c}" style="background:${c}" aria-label="Accent ${c}"></button>`).join(''));
+
+  // ----- tabs -----
+  const tabs = [...document.querySelectorAll('[role=tab]')];
+  function selectTab(id, focus) {
+    tabs.forEach(t => {
+      const on = t.id === id;
+      t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1;
+      $(t.getAttribute('aria-controls')).hidden = !on;
+      if (on && focus) t.focus();
+    });
+    try { localStorage.setItem(KEY + ':tab', id); } catch (e) {}
+  }
+  tabs.forEach(t => t.addEventListener('click', () => selectTab(t.id)));
+  document.querySelector('[role=tablist]').addEventListener('keydown', e => {
+    const i = tabs.findIndex(t => t.getAttribute('aria-selected') === 'true');
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault(); const n = (i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length; selectTab(tabs[n].id, true);
+    }
+  });
+  let startTab = 'tab-player'; try { startTab = localStorage.getItem(KEY + ':tab') || startTab; } catch (e) {}
+  selectTab($(startTab) ? startTab : 'tab-player');
+
+  // ----- background swatches -----
+  const pWrap = $('presets');
+  function swatch(key, label) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'sw'; b.dataset.p = key; b.setAttribute('aria-label', label + ' background');
+    b.innerHTML = `<canvas width="168" height="105"></canvas><span>${label}</span>`; return b;
+  }
+  const splashBtn = swatch('splash', 'Splash'); pWrap.append(splashBtn);
+  const imageBtn = swatch('image', 'Yours'); imageBtn.hidden = true; pWrap.append(imageBtn);
+  Object.entries(PRESETS).forEach(([k, p]) => pWrap.append(swatch(k, p.label)));
+  const up = document.createElement('label'); up.className = 'sw sw-upload'; up.innerHTML = 'Upload<input type="file" id="f-bg" accept="image/*" aria-label="Upload background image">'; pWrap.append(up);
+  function paintCover(c, img) { const g = c.getContext('2d'), s = Math.max(c.width / img.width, c.height / img.height); g.drawImage(img, (c.width - img.width * s) / 2, (c.height - img.height * s) / 2, img.width * s, img.height * s); }
+  function paintThumbs() { pWrap.querySelectorAll('.sw[data-p]').forEach(b => { const c = b.querySelector('canvas'); if (c && PRESETS[b.dataset.p]) PRESETS[b.dataset.p].draw(c.getContext('2d'), c.width, c.height, S.accent); }); }
+  function paintSplashThumb() {
+    const c = splashBtn.querySelector('canvas'), img = champImg('splash', splashSlug());
+    if (img) paintCover(c, img); else PRESETS.rift.draw(c.getContext('2d'), c.width, c.height, S.accent);
+  }
+
+  // ----- mains: slots + champion grid -----
+  const byslug = new Map();
+  function champBySlug(s) { return byslug.get(s); }
+  function renderSlots() {
+    const cells = [0, 1, 2].map(i => {
+      const n = S.champs[i] || '', s = slugFor(n);
+      return `<button type="button" class="slot" data-slot="${i}" aria-pressed="${target === i}"><span class="face${s ? ' has' : ''}"${s ? ` style="background-image:url('champs/${s}.webp')"` : ''}></span><span class="k">Main ${i + 1}</span><span class="v">${n ? n.replace(/</g, '&lt;') : 'Empty'}</span></button>`;
+    });
+    const bs = splashSlug(), bc = bs && champBySlug(bs);
+    cells.push(`<button type="button" class="slot" data-slot="bg" aria-pressed="${target === 'bg'}"><span class="face${bs ? ' has' : ''}"${bs ? ` style="background-image:url('champs/${bs}.webp')"` : ''}></span><span class="k">Splash</span><span class="v">${S.splash ? (bc ? bc.n : 'Custom') : 'Same as Main 1'}</span></button>`);
+    $('slots').innerHTML = cells.join('');
+    const cur = target === 'bg' ? S.splash : slugFor(S.champs[target]);
+    $('cgrid').querySelectorAll('.champ').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.slug === cur)));
+    $('clear-slot').textContent = target === 'bg' ? 'Use Main 1 splash' : `Clear Main ${target + 1}`;
+  }
+  function buildGrid() {
+    $('cgrid').innerHTML = CHAMPS.map(c => `<button type="button" class="champ" data-slug="${c.s}" data-name="${c.n.toLowerCase()}" aria-label="${c.n.replace(/"/g, '&quot;')}"><img src="champs/${c.s}.webp" alt="" loading="lazy" width="62" height="62"><span>${c.n}</span></button>`).join('');
+  }
+  $('champ-search').addEventListener('input', e => {
+    const q = e.target.value.trim().toLowerCase(); let shown = 0;
+    $('cgrid').querySelectorAll('.champ').forEach(b => { const on = !q || b.dataset.name.includes(q); b.hidden = !on; if (on) shown++; });
+    $('champ-note').hidden = shown > 0;
+  });
+  $('slots').addEventListener('click', e => {
+    const b = e.target.closest('.slot'); if (!b) return;
+    target = b.dataset.slot === 'bg' ? 'bg' : +b.dataset.slot; renderSlots();
+  });
+  $('cgrid').addEventListener('click', e => {
+    const b = e.target.closest('.champ'); if (!b) return;
+    const c = champBySlug(b.dataset.slug); if (!c) return;
+    if (target === 'bg') { crossfade(); S.splash = c.s; S.bgMode = 'splash'; }
+    else {
+      const other = S.champs.findIndex((n, i) => i !== target && slugFor(n) === c.s);
+      if (other >= 0) S.champs[other] = '';
+      if (target === 0 && !S.splash && S.bgMode === 'splash') crossfade();
+      S.champs[target] = c.n;
+      if (target < 2) target++;
+    }
+    afterChange();
+  });
+  $('clear-slot').addEventListener('click', () => {
+    crossfade();
+    if (target === 'bg') S.splash = ''; else S.champs[target] = '';
+    afterChange();
+  });
+
+  // ----- crossfade (background, format and layout changes) -----
+  const ghost = $('ghost');
+  function crossfade() {
+    if (reduce.matches) return;
+    try { ghost.src = cv.toDataURL('image/jpeg', .72); } catch (e) { return; }
+    ghost.style.transition = 'none'; ghost.style.opacity = '1';
+    requestAnimationFrame(() => requestAnimationFrame(() => { ghost.style.transition = 'opacity 180ms ease-out'; ghost.style.opacity = '0'; }));
+  }
+
+  // ----- preview sizing + tilt -----
+  const preview = $('preview'), tilt = $('tilt');
+  function fitPreview() {
+    const cs = getComputedStyle(preview);
+    const availW = preview.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const mobile = innerWidth < 1080;
+    const maxH = mobile ? Math.max(150, innerHeight * .3) : Math.max(260, innerHeight * .62);
+    const s = Math.min(availW / cv.width, maxH / cv.height, 1);
+    cv.style.width = Math.floor(cv.width * s) + 'px'; cv.style.height = Math.floor(cv.height * s) + 'px';
+  }
+  new ResizeObserver(fitPreview).observe(preview);
+  addEventListener('resize', fitPreview);
+  tilt.addEventListener('pointermove', e => {
+    if (!finePointer.matches || reduce.matches || e.pointerType !== 'mouse') return;
+    const r = tilt.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    tilt.style.transition = 'transform 80ms linear';
+    tilt.style.transform = `perspective(1200px) rotateX(${(-y * 6).toFixed(2)}deg) rotateY(${(x * 6).toFixed(2)}deg)`;
+    tilt.style.setProperty('--mx', ((x + .5) * 100).toFixed(1) + '%'); tilt.style.setProperty('--my', ((y + .5) * 100).toFixed(1) + '%');
+    tilt.classList.add('lit');
+  });
+  tilt.addEventListener('pointerleave', () => { tilt.style.transition = 'transform 300ms ease-out'; tilt.style.transform = ''; tilt.classList.remove('lit'); });
+
+  // ----- sync -----
+  function syncControls() {
+    document.querySelectorAll('[data-k]').forEach(el => { if (el.value !== String(S[el.dataset.k])) el.value = S[el.dataset.k]; });
+    document.querySelectorAll('[data-seg]').forEach(g => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(S[g.dataset.seg] === b.value))));
+    document.querySelectorAll('.tier').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tier === S.tier)));
+    document.querySelectorAll('[data-show]').forEach(el => { el.checked = !!S.show[el.dataset.show]; });
+    pWrap.querySelectorAll('.sw[data-p]').forEach(b => {
+      const p = b.dataset.p;
+      b.setAttribute('aria-pressed', String((S.bgMode === 'preset' && p === S.preset) || (S.bgMode === p && (p === 'image' || p === 'splash'))));
+    });
+    imageBtn.hidden = !bgImg;
+    $('f-guide').checked = !!S.guide; $('guide-wrap').hidden = S.format !== 'banner';
+    document.querySelectorAll('#accents .dot').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === S.accent)));
+    $('f-accent').value = S.accent; $('f-solid').value = S.solid;
+    const hasDiv = tierInfo()[2]; $('div-wrap').hidden = !hasDiv; $('pts-wrap').hidden = hasDiv;
+    $('clear-avatar').hidden = !avatarImg;
+    renderSlots();
+  }
+  function afterChange() { syncControls(); paintSplashThumb(); render(); }
+
+  rack.addEventListener('submit', e => e.preventDefault());
+  rack.addEventListener('input', e => {
+    const t = e.target;
+    if (t.dataset.k) S[t.dataset.k] = t.type === 'range' ? +t.value : t.value;
+    else if (t.dataset.show) S.show[t.dataset.show] = t.checked;
+    else if (t.id === 'f-accent') { S.accent = t.value; paintThumbs(); syncControls(); }
+    else if (t.id === 'f-guide') S.guide = t.checked;
+    else if (t.id === 'f-solid') { crossfade(); S.solid = t.value; S.bgMode = 'solid'; syncControls(); }
+    else return;
+    render();
+  });
+  rack.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || b.closest('#slots, #cgrid') || b.id === 'clear-slot') return;
+    const seg = b.closest('[data-seg]');
+    if (seg) {
+      if (seg.dataset.seg === 'format' || seg.dataset.seg === 'layout') crossfade();
+      S[seg.dataset.seg] = b.value;
+    } else if (b.classList.contains('tier')) {
+      S.tier = b.dataset.tier;
+      b.classList.remove('shine'); void b.offsetWidth; b.classList.add('shine');
+      b.addEventListener('animationend', () => b.classList.remove('shine'), { once: true });
+    } else if (b.classList.contains('sw')) {
+      crossfade();
+      const p = b.dataset.p;
+      if (p === 'image') { if (bgImg) S.bgMode = 'image'; } else if (p === 'splash') S.bgMode = 'splash'; else { S.bgMode = 'preset'; S.preset = p; }
+    } else if (b.classList.contains('dot')) { S.accent = b.dataset.c; paintThumbs(); }
+    else if (b.id === 'clear-avatar') { avatarImg = null; $('f-avatar').value = ''; }
+    else return;
+    syncControls(); render();
+  });
+
+  function loadImage(file) {
+    return new Promise((res, rej) => {
+      if (!file || !file.type.startsWith('image/')) return rej(new Error('type'));
+      const img = new Image(); img.onload = () => res(img); img.onerror = () => rej(new Error('read')); img.src = URL.createObjectURL(file);
+    });
+  }
+  $('f-avatar').addEventListener('change', async e => {
+    try { avatarImg = await loadImage(e.target.files[0]); S.show.avatar = true; say('Profile picture added.'); }
+    catch { say('That file is not an image we can read. Try a PNG or JPG.', true); }
+    syncControls(); render();
+  });
+  $('f-bg').addEventListener('change', async e => {
+    try {
+      bgImg = await loadImage(e.target.files[0]); crossfade(); S.bgMode = 'image'; if (S.dim < .2) S.dim = .35;
+      paintCover(imageBtn.querySelector('canvas'), bgImg); say('Background added.');
+    } catch { say('That file is not an image we can read. Try a PNG or JPG.', true); }
+    syncControls(); render();
+  });
+
+  // ---------- export ----------
+  let toastTimer;
+  function say(m, err) {
+    clearTimeout(toastTimer); status.textContent = m; status.classList.toggle('err', !!err); status.hidden = !m;
+    if (m) toastTimer = setTimeout(() => { status.hidden = true; }, 2600);
+  }
+  function flash(btn) { btn.classList.add('done'); setTimeout(() => btn.classList.remove('done'), 1600); }
+  const fileName = () => `riftcard-${(S.name || 'player').replace(/[^\w-]+/g, '').toLowerCase() || 'player'}-${S.format}.png`;
+  // toBlob snapshots the canvas when called, so the guide can be redrawn right after.
+  const blob = () => new Promise((res, rej) => { exporting = true; draw(); cv.toBlob(b => b ? res(b) : rej(new Error('blob')), 'image/png'); exporting = false; draw(); });
+  const inViewer = !!(window.claude && window.claude.use);
+  const dlPromise = inViewer ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null);
+
+  $('download').addEventListener('click', async () => {
+    const btn = $('download'); btn.disabled = true;
+    try {
+      const b = await blob();
+      const dl = await dlPromise;
+      if (dl) {
+        try { await dl.save({ filename: fileName(), data: b }); say('Saved ' + fileName() + '.'); flash(btn); }
+        catch (err) {
+          const code = err && err.code;
+          say(code === 'declined' ? 'Download cancelled.' : code === 'rate_limited' ? 'A save prompt is already open. Finish it, then try again.' : 'Downloads are not available here. Use Copy image instead.', code !== 'declined');
+        }
+      } else if (inViewer) {
+        say('Downloads are not available here. Use Copy image instead.', true);
+      } else {
+        const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = fileName(); document.body.append(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000); say('Saved ' + fileName() + '.'); flash(btn);
+      }
+    } catch { say('Could not create the image. If you used your own background, try a different file.', true); }
+    btn.disabled = false;
+  });
+
+  $('copy').addEventListener('click', () => {
+    const btn = $('copy');
+    try {
+      if (!window.ClipboardItem || !navigator.clipboard?.write) throw new Error('nope');
+      navigator.clipboard.write([new ClipboardItem({ 'image/png': blob() })])
+        .then(() => { say('Image copied. Paste it into your post on X.'); flash(btn); })
+        .catch(() => say('Your browser blocked copying images. Use Download PNG instead.', true));
+    } catch { say('Your browser blocked copying images. Use Download PNG instead.', true); }
+  });
+
+  const zoom = $('zoom');
+  $('zoom-btn').addEventListener('click', async () => {
+    try { const b = await blob(); const img = $('zoom-img'); if (img.src.startsWith('blob:')) URL.revokeObjectURL(img.src); img.src = URL.createObjectURL(b); zoom.showModal(); }
+    catch { say('Could not open the full-size view.', true); }
+  });
+  $('zoom-close').addEventListener('click', () => zoom.close());
+  zoom.addEventListener('click', e => { if (e.target === zoom) zoom.close(); });
+
+  // ---------- champions ----------
+  fetch('champions.json').then(r => r.ok ? r.json() : Promise.reject()).then(list => {
+    CHAMPS = list; BY_NAME = new Map(list.map(c => [c.n.toLowerCase(), c])); list.forEach(c => byslug.set(c.s, c));
+    $('champ-search').placeholder = `Search ${list.length} champions`;
+    buildGrid(); afterChange();
+  }).catch(() => { $('champ-note').hidden = false; $('champ-note').textContent = 'The champion list could not load. Reload the page to try again.'; });
+
+  // ---------- boot ----------
+  const _draw = draw;
+  draw = function () { _draw(); fitPreview(); };
+  syncControls(); paintThumbs(); paintSplashThumb(); draw();
+  if (document.fonts) Promise.all(['700 80px "Barlow Condensed"', '600 20px Inter', '500 20px Inter', '700 20px Inter'].map(f => document.fonts.load(f))).then(() => draw()).catch(() => {});
+})();
+</script>
+</body>
+</html>
