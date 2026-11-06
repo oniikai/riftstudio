@@ -6,7 +6,7 @@
 <title>Rift Card Studio</title>
 <meta name="description" content="Free Wild Rift card maker. Build an X banner or profile card with your mains, rank emblem and champion splash, then download it or post it on X.">
 <meta property="og:title" content="Rift Card Studio">
-<meta property="og:description" content="Free Wild Rift card maker: X banners and profile cards with your mains, rank and champion splash.">
+<meta property="og:description" content="Free Wild Rift card maker: X banners and profile cards with your rank, mains and any skin.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://riftcardstudio.vercel.app/">
 <link rel="canonical" href="https://riftcardstudio.vercel.app/">
@@ -1087,7 +1087,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--surface
     cv.setAttribute('aria-label', `Card preview: ${desc}`);
     const looking = S.tags.find(t => /^Looking for/.test(t));
     const bt = bestTop();
-    const post = `${S.name}${S.tag ? '#' + S.tag : ''} | ${rankLabel()}${S.role ? ' ' + S.role : ''} on Wild Rift${S.champs.filter(Boolean).length ? '. ' + (S.champHead === 'Mains' ? 'Mains' : S.champHead) + ': ' + S.champs.filter(Boolean).join(', ') : ''}${bt ? `. Server top #${bt.t.pos} ${bt.n}` : ''}${looking ? '. ' + looking : ''}. #WildRift\n\nMake your card: https://${SITE}`;
+    const post = `${S.name}${S.tag ? '#' + S.tag : ''} | ${rankLabel()}${S.role ? ' ' + S.role : ''} on Wild Rift${S.champs.filter(Boolean).length ? '. ' + (S.champHead === 'Mains' ? 'Mains' : S.champHead) + ': ' + S.champs.filter(Boolean).join(', ') : ''}${bt ? `. Server top #${bt.t.pos} ${bt.n}` : ''}${looking ? '. ' + looking : ''}. #WildRift\n\nMake your card: https://${SITE}/?ref=card`;
     $('share').href = 'https://x.com/intent/post?text=' + encodeURIComponent(post);
     save();
   }
