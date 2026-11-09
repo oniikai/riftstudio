@@ -88,6 +88,14 @@ Decorations are original drawings; no logos of Riot skin lines or esports teams.
 On the X banner, theme decorations stay out of the profile-picture area too.
 Samples live in `themes/` (regenerate after changing a theme); `/themes` shows them.
 
+## Background effects
+
+The background is the champion splash (any skin), your own image or a solid color. Effects
+run on the image only, before the theme overlay and the text, so the card stays readable:
+None, Duotone, Dither (4×4 Bayer, two tones from the accent), Halftone, Glitch (RGB split and
+shifted slices), Pixel and CRT (scanlines and vignette), each with a Strength slider. The
+placed and processed image is cached, so only moving the art or changing the effect redraws it.
+
 ## Card canvas
 
 - Sizes: banner 1500×500 (X header), card 1080×1350, square 1080×1080.
