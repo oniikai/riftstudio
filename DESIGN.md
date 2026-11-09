@@ -79,7 +79,7 @@ Decorations are original drawings; no logos of Riot skin lines or esports teams.
 | K/DA | Bodoni Moda (name only, pale pink with a hot-pink outer glow), Barlow Condensed | `#FF2D7A` | Black-to-crimson grade, magenta haze, film grain, dark vignette (after the Firestarter poster) |
 | True Damage | Archivo Expanded Black | `#D9FF1A` | Acid lime on black, film grain, hazard-stripe strip on the top edge, circuit traces with nodes, chevrons and an outlined "WR—year" capsule tag, lime corner wedge; RGB-split username (after the TD 2026 art) |
 | Red Dynasty | Teko | `#FF2B4A` | Red grade, diagonal slashes, white frame, five gold stars |
-| Finals | Anton | `#5B7BFF` | Steel grade, blue stage glow from below, chrome pointed arch, editorial corner labels and hairline |
+| Finals | Anton | `#5B7BFF` | Electric-blue duotone art on near-black, blue stage glow from below, liquid-chrome blades meeting in a point (fading out before the text), editorial corner labels and hairline; Chrome text by default |
 
 On the X banner, theme decorations stay out of the profile-picture area too.
 Samples live in `themes/` (regenerate after changing a theme); `/themes` shows them.
