@@ -27,7 +27,7 @@
 <link rel="preload" href="/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter-latin-5.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/barlow-condensed-latin-3.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/fonts/fonts.css?v=6">
+<link rel="stylesheet" href="/fonts/fonts.css?v=7">
 <style>
 /* Rift Card Studio, design v5 (DESIGN.md). Championship-stage direction: near-black, one electric blue,
    tan-gold for small editorial labels, heavy condensed display type, chrome hairlines and a blue stage glow. */
@@ -878,7 +878,12 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
       name: 'K/DA', blurb: 'Crimson and hot pink with film grain and a glowing serif name, like a pop-idol comeback poster.',
       accent: '#FF2D7A', display: "'Barlow Condensed', 'Arial Narrow', sans-serif", displayScale: 1.04, upper: true,
       // username only: high-contrast serif, pale pink with a hot-pink outer glow
-      nameFont: "500 {s}px 'Bodoni Moda', 'Didot', Georgia, serif", nameScale: .92, nameFill: '#FFE3EC', nameGlow: '#FF2D7A',
+      nameFont: "500 {s}px 'Bodoni Moda', 'Didot', Georgia, serif", nameScale: .92,
+      drawName(nm, x, y, h) {
+        ctx.shadowColor = '#FF2D7A'; ctx.fillStyle = '#FF2D7A';
+        ctx.globalAlpha = .9; [h * .9, h * .5, h * .25].forEach(b => { ctx.shadowBlur = b; ctx.fillText(nm, x, y); }); ctx.globalAlpha = 1;
+        ctx.shadowBlur = h * .08; ctx.shadowColor = 'rgba(255,45,122,.9)'; ctx.fillStyle = '#FFE3EC'; ctx.fillText(nm, x, y);
+      },
       ink: { main: '#F8ECE6', sub: 'rgba(255,90,140,.95)', chip: 'rgba(40,0,14,.55)', line: 'rgba(255,255,255,.18)', dark: false },
       suggest: ['kaisa', "K/DA Heatbringer Kai'sa"],
       overlay(W, H) {
@@ -898,35 +903,56 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
       }
     },
     truedamage: {
-      name: 'True Damage', blurb: 'Black and gold with neon-lime tape, halftone and a holo edge. Hip-hop energy.',
-      textFx: 'gold', accent: '#C6FF3D', display: "'Bungee', 'Arial Black', sans-serif", displayScale: .8,
-      ink: { main: '#FFFFFF', sub: 'rgba(255,255,255,.75)', chip: 'rgba(0,0,0,.6)', line: 'rgba(255,255,255,.2)', dark: false },
+      name: 'True Damage', blurb: 'Acid lime on black with hazard stripes, circuit lines and a glitched name. Hip-hop energy.',
+      accent: '#D9FF1A', display: "'Archivo Expanded', 'Arial Black', sans-serif", displayScale: .64, upper: true,
+      ink: { main: '#FFFFFF', sub: '#D9FF1A', chip: 'rgba(0,0,0,.62)', line: 'rgba(217,255,26,.35)', dark: false },
       suggest: ['ekko', 'True Damage Ekko'],
+      // RGB-split name, like the glitched title on the album cover
+      drawName(nm, x, y, h) {
+        const o = Math.max(2, h * .035);
+        ctx.globalCompositeOperation = 'screen';
+        ctx.fillStyle = 'rgba(255,40,60,.85)'; ctx.fillText(nm, x - o, y);
+        ctx.fillStyle = 'rgba(40,220,255,.85)'; ctx.fillText(nm, x + o, y + o * .3);
+        ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = '#FFFFFF'; ctx.fillText(nm, x, y);
+      },
       overlay(W, H) {
-        grade('rgb(178,176,166)');
-        const m = Math.min(W, H), step = m * .028;
-        ctx.save(); ctx.fillStyle = 'rgba(231,184,74,.22)';
-        for (let y = 0; y < H * .55; y += step) for (let x = W * .55; x < W; x += step) {
-          const k = ((x - W * .55) / (W * .45)) * (1 - y / (H * .55)); if (k <= .05) continue;
-          ctx.beginPath(); ctx.arc(x, y, step * .32 * k, 0, Math.PI * 2); ctx.fill();
-        }
-        ctx.restore();
+        grade('rgb(185,190,170)');
         bottomShade(W, H, .55);
+        ctx.save(); ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = .4; ctx.fillStyle = ctx.createPattern(grainTile(), 'repeat'); ctx.fillRect(0, 0, W, H); ctx.restore();
+        const m = Math.min(W, H), ban = S.format === 'banner', L = '#D9FF1A';
+        // circuit traces: right-angle runs with round nodes, drawn behind the text
+        ctx.save(); ctx.strokeStyle = 'rgba(217,255,26,.5)'; ctx.fillStyle = 'rgba(217,255,26,.7)'; ctx.lineWidth = Math.max(1.5, m * .003); ctx.lineJoin = 'round';
+        const node = (x, y) => { ctx.beginPath(); ctx.arc(x, y, Math.max(3, m * .007), 0, Math.PI * 2); ctx.fill(); };
+        const runs = ban
+          ? [[[W * .8, H * .03], [W * .8, H * .13], [W * .7, H * .13], [W * .67, H * .24]], [[W * .55, H * .6], [W * .74, H * .6], [W * .77, H * .52]]]
+          : [[[W, H * .6], [W * .9, H * .6], [W * .86, H * .66], [W * .86, H * .8]], [[W, H * .7], [W * .94, H * .7], [W * .94, H * .86], [W * .78, H * .86]]];
+        runs.forEach(r => { ctx.beginPath(); r.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](x, y)); ctx.stroke(); node(...r[r.length - 1]); });
+        ctx.restore();
+        // a chunky lime wedge bleeding off a corner (not the banner's profile-picture corner)
+        if (!ban) { ctx.fillStyle = L; ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(0, H - m * .07); ctx.lineTo(m * .05, H - m * .07); ctx.lineTo(m * .14, H); ctx.closePath(); ctx.fill(); }
       },
       frame(W, H) {
-        const m = Math.min(W, H), t = m * .012;
-        ctx.save(); ctx.fillStyle = '#E7B84A'; ctx.fillRect(0, 0, W, t); ctx.fillRect(W - t, 0, t, H); ctx.restore();
-        // lime tape across the top-right corner
-        ctx.save(); ctx.translate(W, 0); ctx.rotate(Math.PI / 4);
-        const bw = m * .055, off = m * .085;
-        ctx.fillStyle = '#C6FF3D'; ctx.fillRect(-m, off, m * 2, bw);
-        ctx.fillStyle = 'rgba(0,0,0,.85)';
-        for (let x = -m; x < m; x += bw * .9) { ctx.beginPath(); ctx.moveTo(x, off + bw * .25); ctx.lineTo(x + bw * .3, off + bw * .5); ctx.lineTo(x, off + bw * .75); ctx.lineTo(x + bw * .12, off + bw * .5); ctx.closePath(); ctx.fill(); }
+        const m = Math.min(W, H), ban = S.format === 'banner', L = '#D9FF1A';
+        // hazard stripes along the top edge
+        const x0 = ban ? W * .56 : W * .5, x1 = ban ? W * .8 : W, sh = m * (ban ? .03 : .028);
+        ctx.save(); ctx.beginPath(); ctx.rect(x0, 0, x1 - x0, sh); ctx.clip();
+        ctx.fillStyle = '#0A0A0A'; ctx.fillRect(x0, 0, x1 - x0, sh); ctx.fillStyle = L;
+        for (let x = x0 - sh; x < x1 + sh; x += sh * 1.4) { ctx.beginPath(); ctx.moveTo(x, sh); ctx.lineTo(x + sh * .7, sh); ctx.lineTo(x + sh * 1.4, 0); ctx.lineTo(x + sh * .7, 0); ctx.closePath(); ctx.fill(); }
         ctx.restore();
-        // holographic edge along the bottom
-        const g = ctx.createLinearGradient(0, 0, W, 0);
-        ['#7CF7FF', '#C6FF3D', '#FFE36B', '#FF8AE2', '#9B8CFF'].forEach((c, i, a) => g.addColorStop(i / (a.length - 1), c));
-        ctx.fillStyle = g; ctx.fillRect(S.format === 'banner' ? 430 : 0, H - t * .7, W, t * .7);
+        if (ban) return;
+        // outlined capsule tag and chevrons, top right
+        const fs = m * .024, ty = sh + m * .045;
+        ctx.save(); ctx.font = `800 ${Math.round(fs)}px Inter, system-ui, sans-serif`; ctx.textBaseline = 'middle';
+        const a = 'WR', b = String(new Date().getFullYear()), pad = fs * .55, aw = ctx.measureText(a).width + pad * 2, bw = ctx.measureText(b).width + pad * 2, gap = fs * 1.1, ph = fs * 1.7;
+        let x = W - m * .04 - (aw + gap + bw);
+        ctx.strokeStyle = L; ctx.fillStyle = L; ctx.lineWidth = Math.max(2, m * .0035);
+        rr(x, ty - ph / 2, aw, ph, ph / 2); ctx.stroke(); ctx.textAlign = 'center'; ctx.fillText(a, x + aw / 2, ty + fs * .04);
+        ctx.beginPath(); ctx.moveTo(x + aw, ty); ctx.lineTo(x + aw + gap, ty); ctx.stroke();
+        rr(x + aw + gap, ty - ph / 2, bw, ph, ph / 2); ctx.stroke(); ctx.fillText(b, x + aw + gap + bw / 2, ty + fs * .04);
+        // chevrons
+        const cs = fs * .55; let cx = x - cs * 6.5;
+        for (let i = 0; i < 4; i++, cx += cs * 1.3) { ctx.beginPath(); ctx.moveTo(cx, ty - cs); ctx.lineTo(cx + cs * .7, ty); ctx.lineTo(cx, ty + cs); ctx.lineTo(cx + cs * .45, ty + cs); ctx.lineTo(cx + cs * 1.15, ty); ctx.lineTo(cx + cs * .45, ty - cs); ctx.closePath(); ctx.fill(); }
+        ctx.restore();
       }
     },
     dynasty: {
@@ -1126,12 +1152,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     const sx = align === 'center' ? x - total / 2 : align === 'right' ? x - total : x;
     nameFont(); ctx.fillStyle = I.main; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
     const nm = ellipsize(name, maxW - tw);
-    if (T.nameGlow && S.textFx === 'flat') {
-      const h = sz * 1.15;
-      ctx.save(); ctx.shadowColor = T.nameGlow; ctx.fillStyle = T.nameGlow;
-      ctx.globalAlpha = .9; [h * .9, h * .5, h * .25].forEach(b => { ctx.shadowBlur = b; ctx.fillText(nm, sx, y); }); ctx.globalAlpha = 1;
-      ctx.shadowBlur = h * .08; ctx.shadowColor = 'rgba(255,45,122,.9)'; ctx.fillStyle = T.nameFill || I.main; ctx.fillText(nm, sx, y); ctx.restore();
-    } else paintText(nm, sx, y);
+    if (T.drawName && S.textFx === 'flat') { ctx.save(); T.drawName(nm, sx, y, sz * 1.15, I); ctx.restore(); } else paintText(nm, sx, y);
     if (tag) text(tag, sx + Math.min(nw, maxW - tw) + sz * .18, y, sz * .45, 600, I.sub);
     const subSz = Math.max(18, size * .3);
     const parts = []; if (S.show.server && S.server) parts.push(S.server); if (S.show.level && S.level) parts.push('Level ' + S.level);
@@ -1920,7 +1941,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   const _draw = draw;
   draw = function () { _draw(); fitPreview(); };
   syncControls(); paintThumbs(); paintSplashThumb(); draw();
-  if (document.fonts) Promise.all(['700 80px "Barlow Condensed"', '600 20px Inter', '500 20px Inter', '700 20px Inter', '400 40px Bungee', '600 40px Teko', '400 40px Anton', "500 40px 'Bodoni Moda'"].map(f => document.fonts.load(f))).then(() => { paintTfx(); draw(); }).catch(() => {});
+  if (document.fonts) Promise.all(['700 80px "Barlow Condensed"', '600 20px Inter', '500 20px Inter', '700 20px Inter', '600 40px Teko', '400 40px Anton', "500 40px 'Bodoni Moda'", "900 40px 'Archivo Expanded'"].map(f => document.fonts.load(f))).then(() => { paintTfx(); draw(); }).catch(() => {});
 })();
 </script>
 </body>
