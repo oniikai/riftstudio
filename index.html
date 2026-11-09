@@ -224,6 +224,11 @@ a.note { text-decoration: underline; text-underline-offset: 3px; justify-self: s
 .sw[aria-pressed=true] { outline: 2px solid var(--accent); outline-offset: 2px; }
 .sw-upload { display: grid; place-items: center; background: var(--panel-2); color: var(--muted); font-size: 12px; font-weight: 600; border-style: dashed; }
 .sw-upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.tfx { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.tfxb { display: grid; gap: 4px; padding: 0 0 6px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel-2); cursor: pointer; overflow: hidden; }
+.tfxb canvas { width: 100%; height: auto; display: block; }
+.tfxb span { font-size: 12px; font-weight: 600; }
+.tfxb[aria-pressed=true] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .accents { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .dot { width: 32px; height: 32px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0; }
 .dot[aria-pressed=true] { border-color: var(--text); box-shadow: 0 0 0 2px var(--panel) inset; }
@@ -515,6 +520,11 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
           <div class="swatches" id="effects" role="group" aria-label="Effect"></div>
           <label class="f" id="fx-amt-wrap">Strength<input type="range" id="f-fxamt" data-k="fxAmt" min="0.1" max="1" step="0.05"></label>
         </div>
+        <div class="field-group">
+          <span class="label">Text style</span>
+          <div class="tfx" id="textfx" role="group" aria-label="Text style"></div>
+          <span class="note">Applies to the big lettering: name, rank and stat numbers.</span>
+        </div>
         <label class="f">Splash champion<select id="f-splash"><option value="">Same as Main 1</option></select></label>
         <div class="field-group" id="skin-wrap">
           <span class="label">Skin for <b id="skin-champ"></b></span>
@@ -596,7 +606,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     tags: ['Ranked grinder', 'Voice chat OK', 'Looking for duo'],
     discord: 'kaelith', xhandle: '', twitch: '', youtube: '', times: 'Evenings · Weekends', langs: 'IT · EN',
     show: { avatar: true, level: true, server: true, rank: true, role: true, champs: true, stats: true, tagline: true, roles: true, tags: true, contacts: true, ctop: true, watermark: true },
-    guide: true, bgMode: 'splash', preset: 'rift', splash: '', skin: 0, bgX: 0.5, bgY: 0.35, bgZoom: 1, solid: '#1b2030', dim: 0.35, accent: '#8199f2', theme: 'classic', fx: 'none', fxAmt: 0.8
+    guide: true, bgMode: 'splash', preset: 'rift', splash: '', skin: 0, bgX: 0.5, bgY: 0.35, bgZoom: 1, solid: '#1b2030', dim: 0.35, accent: '#8199f2', theme: 'classic', fx: 'none', fxAmt: 0.8, textFx: 'flat'
   };
   const KEY = 'riftcard:v1';
   const FX_IDS = ['none', 'duotone', 'dither', 'halftone', 'glitch', 'pixel', 'crt'];
@@ -604,6 +614,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   try { const saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) S = { ...S, ...saved, show: { ...S.show, ...(saved.show || {}) } }; } catch (e) {}
   if (S.bgMode === 'image' || S.bgMode === 'preset') S.bgMode = 'splash';
   if (!FX_IDS.includes(S.fx)) S.fx = 'none';
+  if (!['flat', 'chrome', 'gold', 'iri', 'neon', 'holo'].includes(S.textFx)) S.textFx = 'flat';
   // Migrate older saves: 3 champion slots -> 5, splash focus -> bgX, single role -> per-lane roles.
   while (S.champs.length < 5) S.champs.push('');
   if (typeof S.focus === 'number') { S.bgX = S.focus; delete S.focus; }
@@ -760,7 +771,52 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   function text(t, x, y, sz, wt, color, align = 'left', maxW, d) {
     font(sz, wt, d); ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = 'alphabetic';
     if (d && theme().upper) t = t.toUpperCase();
-    ctx.fillText(maxW ? ellipsize(t, maxW) : t, x, y);
+    t = maxW ? ellipsize(t, maxW) : t;
+    if (d && color === ink().main) paintText(t, x, y); else ctx.fillText(t, x, y);
+  }
+  // ---------- text styles: metal, iridescent chrome, neon and holo, drawn with gradients and glows ----------
+  // Metal = horizontal bands of light and dark (a reflected horizon), a dark rim and a soft drop shadow.
+  const TEXT_FX = {
+    flat: { name: 'Flat' },
+    chrome: { name: 'Chrome', bands: ['#FFFFFF', '#E4E9EF', '#9AA3AE', '#2A2F37', '#59626D', '#D9E0E7', '#FFFFFF', '#AEB7C1'], rim: '#0B0D11' },
+    gold: { name: 'Gold', bands: ['#FFF8DC', '#F5D98C', '#C79A3B', '#5A3A0C', '#8F6420', '#F1D07A', '#FFF1C2', '#C69540'], rim: '#1E1204' },
+    iri: { name: 'Iridescent', bands: ['#FFFFFF', '#FFD6F4', '#B79CFF', '#2B1F4A', '#5FD8FF', '#FFE3F6', '#FFFFFF', '#C7B6FF'], rim: '#140B24', glow: 'rgba(255,140,230,.45)' },
+    neon: { name: 'Neon' },
+    holo: { name: 'Holo' }
+  };
+  const BAND_STOPS = [0, .3, .47, .5, .56, .72, .86, 1];
+  function paintText(t, x, y) {
+    const st = S.textFx;
+    if (st === 'flat' || !TEXT_FX[st]) { ctx.fillText(t, x, y); return; }
+    const m = ctx.measureText(t), asc = m.actualBoundingBoxAscent || 20, desc = m.actualBoundingBoxDescent || 0, h = asc + desc;
+    const x0 = x - (m.actualBoundingBoxLeft || 0), x1 = x + (m.actualBoundingBoxRight || m.width);
+    ctx.save();
+    if (st === 'neon') {
+      const c = S.accent;
+      ctx.shadowColor = c; ctx.fillStyle = c;
+      [h * .9, h * .45, h * .18].forEach(b => { ctx.shadowBlur = b; ctx.fillText(t, x, y); });
+      ctx.shadowBlur = h * .08; ctx.shadowColor = '#FFFFFF'; ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.fillText(t, x, y);
+      ctx.restore(); return;
+    }
+    // rim + drop shadow first, then the gradient face
+    ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = h * .12; ctx.shadowOffsetY = h * .05;
+    const lw = Math.max(1.5, h * .06);
+    ctx.lineJoin = 'round'; ctx.lineWidth = lw; ctx.strokeStyle = (TEXT_FX[st].rim || '#000'); ctx.strokeText(t, x, y);
+    ctx.shadowColor = 'transparent';
+    let g;
+    if (st === 'holo') {
+      g = ctx.createLinearGradient(x0, 0, x1, 0);
+      ['#7CF7FF', '#B8FF9E', '#FFF07A', '#FF9AD5', '#A99BFF', '#7CF7FF'].forEach((c, i, a) => g.addColorStop(i / (a.length - 1), c));
+    } else {
+      g = ctx.createLinearGradient(0, y - asc, 0, y + desc);
+      TEXT_FX[st].bands.forEach((c, i) => g.addColorStop(BAND_STOPS[i], c));
+      if (TEXT_FX[st].glow) { ctx.shadowColor = TEXT_FX[st].glow; ctx.shadowBlur = h * .35; }
+    }
+    ctx.fillStyle = g; ctx.fillText(t, x, y);
+    // thin specular edge along the top
+    ctx.shadowColor = 'transparent'; ctx.globalAlpha = .55; ctx.lineWidth = Math.max(1, h * .015); ctx.strokeStyle = 'rgba(255,255,255,.9)';
+    ctx.save(); ctx.beginPath(); ctx.rect(x0 - 4, y - asc - 4, x1 - x0 + 8, h * .35); ctx.clip(); ctx.strokeText(t, x, y); ctx.restore();
+    ctx.restore();
   }
   function rr(x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }
   function drawCover(img, x, y, w, h) {
@@ -799,7 +855,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     classic: { name: 'Classic', blurb: 'The clean default. Lets the splash do the talking.' },
     kda: {
       name: 'K/DA', blurb: 'Black, violet and gold with stage lights and sparkles, like a pop-idol concert.',
-      accent: '#E2B6FF', display: "'Syncopate', 'Arial Black', sans-serif", displayScale: .72, upper: true,
+      textFx: 'iri', accent: '#E2B6FF', display: "'Syncopate', 'Arial Black', sans-serif", displayScale: .72, upper: true,
       ink: { main: '#FFF6FD', sub: 'rgba(255,226,246,.78)', chip: 'rgba(28,8,44,.6)', line: 'rgba(255,255,255,.2)', dark: false },
       suggest: ['ahri', 'K/DA All Out Ahri'],
       overlay(W, H) {
@@ -827,7 +883,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     },
     truedamage: {
       name: 'True Damage', blurb: 'Black and gold with neon-lime tape, halftone and a holo edge. Hip-hop energy.',
-      accent: '#C6FF3D', display: "'Bungee', 'Arial Black', sans-serif", displayScale: .8,
+      textFx: 'gold', accent: '#C6FF3D', display: "'Bungee', 'Arial Black', sans-serif", displayScale: .8,
       ink: { main: '#FFFFFF', sub: 'rgba(255,255,255,.75)', chip: 'rgba(0,0,0,.6)', line: 'rgba(255,255,255,.2)', dark: false },
       suggest: ['ekko', 'True Damage Ekko'],
       overlay(W, H) {
@@ -886,7 +942,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     },
     finals: {
       name: 'Finals', blurb: 'Black and electric blue with chrome arcs and big condensed type. Championship-stage energy.',
-      accent: '#5B7BFF', display: "'Anton', Impact, 'Arial Narrow', sans-serif", displayScale: .92, upper: true,
+      textFx: 'chrome', accent: '#5B7BFF', display: "'Anton', Impact, 'Arial Narrow', sans-serif", displayScale: .92, upper: true,
       ink: { main: '#FFFFFF', sub: 'rgba(225,230,255,.76)', chip: 'rgba(0,8,40,.62)', line: 'rgba(255,255,255,.2)', dark: false },
       suggest: ['riven', 'Sentinel Riven'],
       overlay(W, H) {
@@ -1051,7 +1107,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     let y = top + sz * .82;
     const total = Math.min(nw + tw, maxW);
     const sx = align === 'center' ? x - total / 2 : align === 'right' ? x - total : x;
-    font(sz * 1.15, 700, true); ctx.fillStyle = I.main; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText(ellipsize(name, maxW - tw), sx, y);
+    font(sz * 1.15, 700, true); ctx.fillStyle = I.main; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; paintText(ellipsize(name, maxW - tw), sx, y);
     if (tag) text(tag, sx + Math.min(nw, maxW - tw) + sz * .18, y, sz * .45, 600, I.sub);
     const subSz = Math.max(18, size * .3);
     const parts = []; if (S.show.server && S.server) parts.push(S.server); if (S.show.level && S.level) parts.push('Level ' + S.level);
@@ -1449,6 +1505,20 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   const splashBtn = swatch('splash', 'Splash'); pWrap.append(splashBtn);
   const imageBtn = swatch('image', 'Yours'); imageBtn.hidden = true; pWrap.append(imageBtn);
   const solidBtn = swatch('solid', 'Solid'); pWrap.append(solidBtn);
+  const tfxWrap = $('textfx');
+  Object.entries(TEXT_FX).forEach(([id, t]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tfxb'; b.dataset.tfx = id; b.setAttribute('aria-label', t.name + ' text'); b.innerHTML = `<canvas width="200" height="90"></canvas><span>${t.name}</span>`; tfxWrap.append(b); });
+  tfxWrap.addEventListener('click', e => { const b = e.target.closest('.tfxb'); if (!b) return; S.textFx = b.dataset.tfx; afterChange(); });
+  function paintTfx() {
+    const real = ctx, keep = S.textFx;
+    tfxWrap.querySelectorAll('.tfxb').forEach(b => {
+      const c = b.querySelector('canvas'); ctx = c.getContext('2d'); ctx.clearRect(0, 0, c.width, c.height);
+      ctx.fillStyle = '#0B0D12'; ctx.fillRect(0, 0, c.width, c.height);
+      S.textFx = b.dataset.tfx; font(64, 700, true); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#F5F5EF';
+      paintText('MVP', 100, 70);
+      b.setAttribute('aria-pressed', String(keep === b.dataset.tfx));
+    });
+    S.textFx = keep; ctx = real;
+  }
   const fxWrap = $('effects');
   FX_IDS.forEach(id => { const b = swatch(id, FX[id].name); b.classList.add('fxsw'); b.dataset.fx = id; delete b.dataset.p; b.setAttribute('aria-label', FX[id].name + ' effect'); fxWrap.append(b); });
   function paintFxThumbs() {
@@ -1464,6 +1534,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   function paintThumbs() {
     const sc = solidBtn.querySelector('canvas').getContext('2d'); sc.fillStyle = S.solid; sc.fillRect(0, 0, 168, 105);
     paintFxThumbs();
+    paintTfx();
     pWrap.querySelectorAll('.sw[data-p]').forEach(b => { const c = b.querySelector('canvas'); if (c && PRESETS[b.dataset.p]) PRESETS[b.dataset.p].draw(c.getContext('2d'), c.width, c.height, S.accent); }); }
   function paintSplashThumb() {
     const c = splashBtn.querySelector('canvas'), img = champImg('splash', splashSlug());
@@ -1572,7 +1643,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   }
   function setTheme(id, withSkin) {
     if (!THEMES[id]) return;
-    crossfade(); S.theme = id; if (THEMES[id].accent) S.accent = THEMES[id].accent;
+    crossfade(); S.theme = id; if (THEMES[id].accent) S.accent = THEMES[id].accent; S.textFx = THEMES[id].textFx || 'flat';
     if (withSkin) applySuggest(THEMES[id]);
     paintThumbs(); afterChange();
   }
@@ -1664,7 +1735,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     $('fx-amt-wrap').hidden = S.fx === 'none';
     if ($('f-splash').options.length > 1) $('f-splash').value = S.splash || '';
   }
-  function afterChange() { syncControls(); paintSplashThumb(); render(); }
+  function afterChange() { syncControls(); paintSplashThumb(); paintTfx(); render(); }
 
   rack.addEventListener('submit', e => e.preventDefault());
   $('tag-custom').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('tag-add').click(); } });
@@ -1815,7 +1886,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   const _draw = draw;
   draw = function () { _draw(); fitPreview(); };
   syncControls(); paintThumbs(); paintSplashThumb(); draw();
-  if (document.fonts) Promise.all(['700 80px "Barlow Condensed"', '600 20px Inter', '500 20px Inter', '700 20px Inter', '700 40px Syncopate', '400 40px Bungee', '600 40px Teko', '400 40px Anton'].map(f => document.fonts.load(f))).then(() => draw()).catch(() => {});
+  if (document.fonts) Promise.all(['700 80px "Barlow Condensed"', '600 20px Inter', '500 20px Inter', '700 20px Inter', '700 40px Syncopate', '400 40px Bungee', '600 40px Teko', '400 40px Anton'].map(f => document.fonts.load(f))).then(() => { paintTfx(); draw(); }).catch(() => {});
 })();
 </script>
 </body>

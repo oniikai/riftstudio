@@ -92,6 +92,14 @@ None, Duotone, Dither (4×4 Bayer, two tones from the accent), Halftone, Glitch 
 shifted slices), Pixel and CRT (scanlines and vignette), each with a Strength slider. The
 placed and processed image is cached, so only moving the art or changing the effect redraws it.
 
+## Text styles
+
+The big lettering (name, rank, stat numbers) can be Flat, Chrome, Gold, Iridescent, Neon or Holo.
+Metal styles are drawn with a vertical gradient of light and dark bands (a reflected horizon), a dark
+rim, a soft drop shadow and a thin highlight on the top edge. Neon is stacked glows in the accent
+color around a white core; Holo is a rainbow sweep. Themes set a default (Finals: Chrome,
+K/DA: Iridescent, True Damage: Gold) and the Look tab can change it.
+
 ## Card canvas
 
 - Sizes: banner 1500×500 (X header), card 1080×1350, square 1080×1080.
