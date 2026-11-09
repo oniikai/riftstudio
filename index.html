@@ -1111,6 +1111,15 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     ctx.restore();
   }
 
+  // Draw a portrait layout at scale m on a scratch canvas, shrink until it ends above the bottom margin.
+  function fitDraw(H, P, m, fn) {
+    const real = ctx; scratch.width = cv.width; scratch.height = cv.height;
+    for (let i = 0; i < 8; i++) {
+      ctx = scratch.getContext('2d'); const end = fn(m); ctx = real;
+      if (end <= H - P * .75) break; m *= .92;
+    }
+    fn(m);
+  }
   function teamupPortrait(W, H, I, P, m, sq) {
     const u = Math.min(W, H / 1.25), cw = W - P * 2;
     let x = P, y = P;
@@ -1140,13 +1149,16 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
         if (S.show.rank) drawRankBlock(W - P - H * .2, P - H * .02, H * .2, I);
         statsRow(SAFE_X, H - P - H * .17, W - P - SAFE_X, H * .07, I);
       } else {
-        const cx = W / 2, u = Math.min(W, H / 1.25), sq = H < W * 1.1; let y = P;
-        if (S.show.avatar) { const r = u * .12; drawAvatar(cx, y + r, r, I); y += r * 2 + u * .045; }
-        y = identity(cx, y, 'center', W - P * 2, u * .085, I) + u * .04;
-        if (S.show.rank) y = drawRankBlock(cx, y, u * .085, I) + u * .05;
-        const n = statItems().length;
-        if (n) y = sq ? statsRow(cx, y, W - P * 2, u * .05, I, 'center') + u * .03 : statsGrid(P, y, W - P * 2, Math.min(3, n), u * .045, I, 'center') + u * .02;
-        champsRow(cx, y, W - P * 2, u * .026, I, 'center');
+        const cx = W / 2, sq = H < W * 1.1;
+        fitDraw(H, P, 1, m => {
+          const u = Math.min(W, H / 1.25) * m; let y = P;
+          if (S.show.avatar) { const r = u * .12; drawAvatar(cx, y + r, r, I); y += r * 2 + u * .045; }
+          y = identity(cx, y, 'center', W - P * 2, u * .085, I) + u * .04;
+          if (S.show.rank) y = drawRankBlock(cx, y, u * .085, I) + u * .05;
+          const n = statItems().length;
+          if (n) y = sq ? statsRow(cx, y, W - P * 2, u * .05, I, 'center') + u * .03 : statsGrid(P, y, W - P * 2, Math.min(3, n), u * .045, I, 'center') + u * .02;
+          return champsRow(cx, y, W - P * 2, u * .026, I, 'center');
+        });
       }
       watermark(W, H, I, P);
     },
@@ -1159,12 +1171,15 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
         if (S.show.rank) { y += H * .1; text(rankLabel(), x, y, H * .085, 700, accentInk(I), 'left', W - P - x, true); }
         statsRow(Math.max(x, SAFE_X), H - P - H * .2, W - P - Math.max(x, SAFE_X), H * .1, I);
       } else {
-        const cx = W / 2, u = Math.min(W, H / 1.25), sq = H < W * 1.1; let y = P;
-        y = identity(cx, y, 'center', W - P * 2, u * .075, I) + u * .04;
-        if (S.show.rank) { const r = u * .14; drawEmblem(cx, y + r, r); y += r * 2 + u * .085; text(rankLabel(), cx, y, u * .065, 700, I.main, 'center', undefined, true); y += u * .06; }
-        const n = statItems().length;
-        if (n) y = sq ? statsRow(cx, y, W - P * 2, u * .052, I, 'center') + u * .03 : statsGrid(P, y, W - P * 2, Math.min(n, 2), u * .07, I, 'center') + u * .02;
-        champsRow(cx, y, W - P * 2, u * .026, I, 'center');
+        const cx = W / 2, sq = H < W * 1.1;
+        fitDraw(H, P, 1, m => {
+          const u = Math.min(W, H / 1.25) * m; let y = P;
+          y = identity(cx, y, 'center', W - P * 2, u * .075, I) + u * .04;
+          if (S.show.rank) { const r = u * .14; drawEmblem(cx, y + r, r); y += r * 2 + u * .085; text(rankLabel(), cx, y, u * .065, 700, I.main, 'center', undefined, true); y += u * .06; }
+          const n = statItems().length;
+          if (n) y = sq ? statsRow(cx, y, W - P * 2, u * .052, I, 'center') + u * .03 : statsGrid(P, y, W - P * 2, Math.min(n, 2), u * .07, I, 'center') + u * .02;
+          return champsRow(cx, y, W - P * 2, u * .026, I, 'center');
+        });
       }
       watermark(W, H, I, P);
     },
@@ -1202,11 +1217,14 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
         const y = identity(x, H * .13, 'left', W - P - x, H * .2, I);
         const s = summaryLine(); if (s) text(s, x, y + H * .1, H * .05, 700, accentInk(I), 'left', W - P - x);
       } else {
-        const cx = W / 2, u = Math.min(W, H / 1.25), sq = H < W * 1.1; let y = H * .38;
-        if (S.show.avatar) { const r = u * .1; drawAvatar(cx, y - r - u * .05, r, I); }
-        y = identity(cx, y, 'center', W - P * 2, u * .11, I) + u * .05;
-        const s = summaryLine(); if (s) { text(s, cx, y, u * .036, 700, accentInk(I), 'center', W - P * 2); y += u * .06; }
-        champsRow(cx, y, W - P * 2, u * .026, I, 'center');
+        const cx = W / 2;
+        fitDraw(H, P, 1, m => {
+          const u = Math.min(W, H / 1.25) * m; let y = H * .38;
+          if (S.show.avatar) { const r = u * .1; drawAvatar(cx, y - r - u * .05, r, I); }
+          y = identity(cx, y, 'center', W - P * 2, u * .11, I) + u * .05;
+          const s = summaryLine(); if (s) { text(s, cx, y, u * .036, 700, accentInk(I), 'center', W - P * 2); y += u * .06; }
+          return champsRow(cx, y, W - P * 2, u * .026, I, 'center');
+        });
       }
       watermark(W, H, I, P);
     }
