@@ -749,6 +749,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   function fitSize(t, maxW, sz, wt, min) { while (sz > min) { font(sz, wt); if (ctx.measureText(t).width <= maxW) break; sz -= 2; } font(sz, wt); return sz; }
   function text(t, x, y, sz, wt, color, align = 'left', maxW, d) {
     font(sz, wt, d); ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = 'alphabetic';
+    if (d && theme().upper) t = t.toUpperCase();
     ctx.fillText(maxW ? ellipsize(t, maxW) : t, x, y);
   }
   function rr(x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }
@@ -788,7 +789,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     classic: { name: 'Classic', blurb: 'The clean default. Lets the splash do the talking.' },
     kda: {
       name: 'K/DA', blurb: 'Black, violet and gold with stage lights and sparkles, like a pop-idol concert.',
-      accent: '#E2B6FF', display: "'Syncopate', 'Arial Black', sans-serif", displayScale: .72,
+      accent: '#E2B6FF', display: "'Syncopate', 'Arial Black', sans-serif", displayScale: .72, upper: true,
       ink: { main: '#FFF6FD', sub: 'rgba(255,226,246,.78)', chip: 'rgba(28,8,44,.6)', line: 'rgba(255,255,255,.2)', dark: false },
       suggest: ['ahri', 'K/DA All Out Ahri'],
       overlay(W, H) {
@@ -801,16 +802,17 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
         });
         ctx.restore();
         bottomShade(W, H, .6);
+        const m = Math.min(W, H);
+        const rand = rng(5);
+        for (let i = 0; i < 14; i++) {
+          const x = W * (.42 + rand() * .3), y = H * (.06 + rand() * .42), sz = m * (.006 + rand() * .016);
+          star4(x, y, sz, i % 3 ? 'rgba(255,240,200,.85)' : '#E9C46A');
+        }
       },
       frame(W, H) {
         const m = Math.min(W, H), ins = m * .035;
         ctx.save(); ctx.strokeStyle = 'rgba(233,196,106,.55)'; ctx.lineWidth = Math.max(1.5, m * .002); ctx.strokeRect(ins, ins, W - ins * 2, H - ins * 2); ctx.restore();
         brackets(W, H, ins, m * .07, Math.max(3, m * .006), '#E9C46A');
-        const rand = rng(5);
-        for (let i = 0; i < 14; i++) {
-          const x = W * (.45 + rand() * .52), y = H * (.05 + rand() * .45), sz = m * (.006 + rand() * .016);
-          star4(x, y, sz, i % 3 ? 'rgba(255,240,200,.85)' : '#E9C46A');
-        }
       }
     },
     truedamage: {
@@ -936,7 +938,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
       const img = splashImg();
       if (img) {
         drawImageBg(img, W, H);
-        ctx.fillStyle = `rgba(0,0,0,${S.dim})`; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = `rgba(0,0,0,${Math.min(.9, S.dim + (S.fx !== 'none' ? .15 : 0))})`; ctx.fillRect(0, 0, W, H);
         const g = ctx.createLinearGradient(0, H * .45, 0, H); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.45)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
         return;
       }
@@ -989,7 +991,8 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   }
 
   function identity(x, top, align, maxW, size, I) {
-    const name = S.name || 'Player', tag = S.tag ? '#' + S.tag : '';
+    let name = S.name || 'Player'; if (theme().upper) name = name.toUpperCase();
+    const tag = S.tag ? '#' + S.tag : '';
     let sz = size, nw, tw;
     for (;;) { font(sz * 1.15, 700, true); nw = ctx.measureText(name).width; font(sz * .45, 600); tw = tag ? ctx.measureText(tag).width + sz * .18 : 0; if (nw + tw <= maxW || sz <= 28) break; sz -= 2; }
     let y = top + sz * .82;
@@ -1179,7 +1182,9 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
       const t = champTop(n);
       if (t) {
         drawTopBadge(cx + r * .74, top + r * 1.5, r * 1.0, t);
-        text(`Server #${t.pos}`, cx, top + r * 2 + r * 1.02, r * .4, 700, t.c1, 'center', step - 4, true);
+        const lab = `Server #${t.pos}`; let fs = r * .4; font(fs, 700, true);
+        while (fs > 8 && ctx.measureText(theme().upper ? lab.toUpperCase() : lab).width > step - 4) { fs -= 1; font(fs, 700, true); }
+        text(lab, cx, top + r * 2 + r * 1.02, fs, 700, t.c1, 'center', undefined, true);
       }
       cx += step;
     }
@@ -1203,12 +1208,14 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
 
   // Draw a portrait layout at scale m on a scratch canvas, shrink until it ends above the bottom margin.
   function fitDraw(H, P, m, fn) {
-    const real = ctx; scratch.width = cv.width; scratch.height = cv.height;
+    const real = ctx; scratch.width = cv.width; scratch.height = cv.height; let end = 0;
     for (let i = 0; i < 8; i++) {
-      ctx = scratch.getContext('2d'); const end = fn(m); ctx = real;
+      ctx = scratch.getContext('2d'); end = fn(m); ctx = real;
       if (end <= H - P * .75) break; m *= .92;
     }
-    fn(m);
+    // Spread leftover space: move the block down by half of it, so short cards don't end in a void.
+    const dy = Math.max(0, (H - P * .75 - end) * .5);
+    ctx.save(); ctx.translate(0, dy); fn(m); ctx.restore();
   }
   function teamupPortrait(W, H, I, P, m, sq) {
     const u = Math.min(W, H / 1.25), cw = W - P * 2;
@@ -1216,7 +1223,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     if (S.show.avatar) { const r = u * .075 * m; drawAvatar(P + r, y + r, r, I); x = P + r * 2 + u * .035; }
     const rankW = S.show.rank ? u * .2 : 0;
     let iy = identity(x, y - 4, 'left', W - P - x - rankW, u * .062 * m, I);
-    if (S.show.rank) { const r = u * .07 * m; drawEmblem(W - P - u * .1, y + r, r); text(rankTitle(), W - P - u * .1, y + r * 2 + u * .045, u * .03 * m, 700, I.main, 'center', u * .2, true); const d = rankDetail(); if (d) text(d, W - P - u * .1, y + r * 2 + u * .08 * m, u * .024 * m, 600, I.sub, 'center', u * .2, true); }
+    if (S.show.rank) { const r = u * .07 * m; drawEmblem(W - P - u * .1, y + r, r); text(rankTitle(), W - P - u * .1, y + r * 2 + u * .07 * m, u * .03 * m, 700, I.main, 'center', u * .2, true); const d = rankDetail(); if (d) text(d, W - P - u * .1, y + r * 2 + u * .105 * m, u * .024 * m, 600, I.sub, 'center', u * .2, true); }
     y = Math.max(iy, y + u * .2 * m) + u * (sq ? .025 : .05);
     const lab = u * .026 * m, pz = u * .028 * m, gap = u * (sq ? .03 : .041) * m;
     if (S.show.roles && roleItems().length) { y = sectionLabel('Roles', P, y, lab, I); y = pills(P, y, cw, pz, I, roleItems(), 'left', 2) + gap; }
@@ -1246,8 +1253,8 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
           y = identity(cx, y, 'center', W - P * 2, u * .085, I) + u * .04;
           if (S.show.rank) y = drawRankBlock(cx, y, u * .085, I) + u * .05;
           const n = statItems().length;
-          if (n) y = sq ? statsRow(cx, y, W - P * 2, u * .05, I, 'center') + u * .03 : statsGrid(P, y, W - P * 2, Math.min(3, n), u * .045, I, 'center') + u * .02;
-          return champsRow(cx, y, W - P * 2, u * .026, I, 'center');
+          if (n) y = statsGrid(P, y, W - P * 2, Math.min(3, n), u * (sq ? .042 : .045), I, 'center') + u * .02;
+          return champFaces(cx, y, W - P * 2, u * .05, I, 'center');
         });
       }
       watermark(W, H, I, P);
@@ -1267,8 +1274,8 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
           y = identity(cx, y, 'center', W - P * 2, u * .075, I) + u * .04;
           if (S.show.rank) { const r = u * .14; drawEmblem(cx, y + r, r); y += r * 2 + u * .085; text(rankLabel(), cx, y, u * .065, 700, I.main, 'center', undefined, true); y += u * .06; }
           const n = statItems().length;
-          if (n) y = sq ? statsRow(cx, y, W - P * 2, u * .052, I, 'center') + u * .03 : statsGrid(P, y, W - P * 2, Math.min(n, 2), u * .07, I, 'center') + u * .02;
-          return champsRow(cx, y, W - P * 2, u * .026, I, 'center');
+          if (n) y = statsGrid(P, y, W - P * 2, Math.min(n, sq ? 3 : 2), u * (sq ? .052 : .07), I, 'center') + u * .02;
+          return champFaces(cx, y, W - P * 2, u * .05, I, 'center');
         });
       }
       watermark(W, H, I, P);
@@ -1289,13 +1296,8 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
         if (S.show.contacts) contactsBlock(rx, ry, rw, H * .032, I, 2);
       } else {
         // Portrait/square: lay out at a size, measure on a scratch canvas, shrink until it fits.
-        const sq = H < W * 1.1; let m = sq ? 1 : 1.22;
-        const real = ctx; scratch.width = W; scratch.height = H;
-        for (let i = 0; i < 6; i++) {
-          ctx = scratch.getContext('2d'); const end = teamupPortrait(W, H, I, P, m, sq); ctx = real;
-          if (end <= H - P * .7) break; m *= .92;
-        }
-        teamupPortrait(W, H, I, P, m, sq);
+        const sq = H < W * 1.1;
+        fitDraw(H, P, sq ? 1 : 1.22, m => teamupPortrait(W, H, I, P, m, sq));
       }
       watermark(W, H, I, P);
     },
@@ -1313,7 +1315,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
           if (S.show.avatar) { const r = u * .1; drawAvatar(cx, y - r - u * .05, r, I); }
           y = identity(cx, y, 'center', W - P * 2, u * .11, I) + u * .05;
           const s = summaryLine(); if (s) { text(s, cx, y, u * .036, 700, accentInk(I), 'center', W - P * 2); y += u * .06; }
-          return champsRow(cx, y, W - P * 2, u * .026, I, 'center');
+          return champFaces(cx, y, W - P * 2, u * .05, I, 'center');
         });
       }
       watermark(W, H, I, P);
