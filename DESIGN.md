@@ -1,47 +1,42 @@
-# Rift Card Studio: design system v4
+# Rift Card Studio: design system v5
 
-Direction: the look of an esports site (references: lolesports.com and wildriftalpha.com).
-A cool charcoal page, flat panels with hairline dividers, one cyan accent, champion art as the
-hero, big bold headlines and small tracked uppercase labels. Clear and functional first; the
-champion art brings the color.
+Direction: a championship stage (reference: the Worlds 2025 identity on Behance). Near-black,
+one electric blue, tan-gold for small editorial labels, heavy condensed display type in capitals,
+chrome hairlines and a blue glow rising from below. Champion art still brings most of the color.
+We borrow the style only: no Worlds logo, trophy or Riot event branding.
 
 ## Color
 
-One accent only. Cyan marks what is selected and the main action; everything else is white
-and grey on charcoal. Tier colors and skin art belong to the card, never to the UI.
-
 | Token | Value | Role |
 |---|---|---|
-| `--bg` | `#0B1015` | Page background (cool charcoal) |
-| `--panel` | `#121A21` | Panels: preview stage, controls, notices |
-| `--panel-2` | `#18222A` | Inputs, segmented tracks, tiles |
-| `--line` | `#243039` | 1px borders and dividers |
-| `--text` | `#E8EEF2` | Text (16.3:1 on bg) |
-| `--muted` | `#8E9BA6` | Secondary text and labels (6.7:1 on bg) |
-| `--accent` | `#1FC8DB` | Primary button, selected segment, active tab, selected tiles, links (9.4:1 on bg) |
-| `--accent-ink` | `#03181C` | Text on the accent (9:1) |
-| `--accent-soft` | `rgba(31,200,219,.12)` | Fill behind selected tiles |
-| `--ok` / `--err` | `#3DD68C` / `#FF6B6B` | Toast status dots |
+| `--bg` | `#08090B` | Page background, with a blue radial glow at the top |
+| `--panel` | `#0F1115` | Controls panel, notices |
+| `--panel-2` | `#161920` | Inputs, segmented tracks, tiles |
+| `--line` | `#262A33` | 1px borders and dividers |
+| `--text` | `#ECEDEF` | Text |
+| `--muted` | `#9A9EA8` | Secondary text and labels |
+| `--accent` | `#1E44FF` | Fills only: primary button, selected segment, active tab line, selected tiles (white text on it 6.3:1). Lifted from the reference's `#002CFD` so it also reads as an outline on black (3.2:1) |
+| `--accent-ink` | `#FFFFFF` | Text on the accent |
+| `--link` | `#8FA4FF` | Links and link buttons (blue text on black needs this lighter tint) |
+| `--gold` | `#CBAD90` | Small uppercase section and meta labels only |
+| deep blue | `#001471` / `#002CFD` | Glows and gradients (preview stage, page top, Finals theme) |
 
 ## Type
 
-One family, **Inter** (self-hosted, SIL OFL). The card canvas keeps Barlow Condensed for names
-and stats, because cards need narrow letters.
-
 | Role | Setting |
 |---|---|
-| Hero headline | 40–76px, weight 700, tracking -0.035em, line-height 1 |
-| Page titles (legal) | 36–56px, weight 700, tracking -0.03em |
-| Body | 15–17px, weight 400/500, line-height 1.5 |
-| Section labels | 12px, weight 600, uppercase, tracking 0.12em |
-| Field labels, tabs | 13–14px, weight 500/600, sentence case |
+| Display: logo, tabs, primary button, legal titles | **Anton** (SIL OFL, free stand-in for Compacta), uppercase |
+| Body, fields, secondary buttons | **Inter** 400/500/600 |
+| Section and meta labels | Inter 11px, weight 600, uppercase, tracking 0.14em, gold |
 | Numbers | `tabular-nums` |
+
+The card canvas keeps Barlow Condensed by default; each theme can set its own display font.
 
 ## Shape and depth
 
-- Radius 4px everywhere (2px on the card itself). No pills, no big rounded cards.
-- Panels are flat: `--panel` fill plus a 1px `--line` border. No panel shadows.
-- Two shadows only: under the card preview, and a soft cyan glow under the primary button.
+- Radius 2px everywhere: sharp, like the reference.
+- Panels are flat: fill plus a 1px line. The preview stage is black with a blue glow from below.
+- Glow only on the primary button and the stage; no other shadows.
 
 ## Layout
 
@@ -52,18 +47,18 @@ and stats, because cards need narrow letters.
 - Controls: five tabs, one job each. Card (format, layout, what shows), Player (ID, rank, stats),
   Champions (5 slots, leaderboard), Teammates (roles, playstyle, contacts), Look (background,
   splash champion, skin, position, accent). The background is chosen only in Look.
-- One cyan primary per screen: Download.
+- One blue primary per screen: Download.
 - Phone: description and contact link hidden, preview pinned at the top, action bar fixed at the bottom.
 
 ## Components
 
-- **Primary button** (Download): cyan fill, dark text, weight 700, cyan glow.
+- **Primary button** (Download): blue fill, white Anton capitals, blue glow.
 - **Secondary button**: transparent, 1px line border; hover fills `--panel-2`.
-- **Tabs**: 14px sentence case; the active tab gets a 2px cyan underline.
-- **Segmented controls**: joined cells with hairline dividers; the selected cell is cyan with dark text.
+- **Tabs**: Anton capitals; the active tab gets a 2px blue underline.
+- **Segmented controls**: joined cells with hairline dividers; the selected cell is blue with white text.
 - **Tiles** (tiers, slots, champions, skins, tags): `--panel-2` with a line border; selected =
-  cyan border plus `--accent-soft` fill.
-- **Inputs**: `--panel-2`, line border, cyan border on focus.
+  blue border plus `--accent-soft` fill.
+- **Inputs**: `--panel-2`, line border, blue border on focus.
 - **Field labels**: short uppercase label; any explanation goes in a normal-case note below.
 
 ## Motion
@@ -84,6 +79,7 @@ Decorations are original drawings; no logos of Riot skin lines or esports teams.
 | K/DA | Syncopate | `#E2B6FF` | Violet grade, stage light beams, gold frame, brackets and sparkles |
 | True Damage | Bungee | `#C6FF3D` | Halftone dots, gold bars, lime tape corner, holographic bottom edge |
 | Red Dynasty | Teko | `#FF2B4A` | Red grade, diagonal slashes, white frame, five gold stars |
+| Finals | Anton | `#5B7BFF` | Steel grade, blue stage glow from below, chrome pointed arch, editorial corner labels and hairline |
 
 On the X banner, theme decorations stay out of the profile-picture area too.
 Samples live in `themes/` (regenerate after changing a theme); `/themes` shows them.

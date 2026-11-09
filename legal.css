@@ -1,31 +1,33 @@
 /* Shared styles for the legal pages. Tokens match DESIGN.md. */
 :root {
-  --bg: #0B1015; --surface: #121A21; --border: #243039;
-  --text: #E8EEF2; --text-muted: #8E9BA6; --primary: #1FC8DB;
+  --bg: #08090B; --surface: #0F1115; --border: #262A33;
+  --text: #ECEDEF; --text-muted: #9A9EA8; --primary: #1E44FF; --link: #8FA4FF; --gold: #CBAD90;
+  --display: 'Anton', 'Arial Narrow', sans-serif;
   --font: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-html, body { background: var(--bg); }
+html { background: var(--bg); }
 body {
+  background: radial-gradient(1000px 420px at 50% -160px, rgba(0, 44, 253, .3), rgba(0, 20, 113, .1) 55%, transparent 75%) no-repeat, var(--bg);
   margin: 0; color: var(--text); font: 400 16px/1.65 var(--font);
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
 .doc { max-width: 720px; margin: 0 auto; padding-block: 24px 64px; }
 .topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 40px; }
-.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-weight: 700; font-size: 18px; letter-spacing: -.01em; }
-.brand svg { width: 24px; height: 24px; color: var(--primary); }
-.back { color: var(--text-muted); font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; text-decoration: none; }
-h1 { margin: 0 0 8px; font-size: clamp(36px, 6vw, 56px); line-height: 1.05; font-weight: 700; letter-spacing: -.03em; text-wrap: balance; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font: 400 24px/1 var(--display); text-transform: uppercase; }
+.brand svg { width: 22px; height: 22px; color: var(--text); }
+.back { color: var(--gold); font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; text-decoration: none; }
+h1 { margin: 0 0 8px; font: 400 clamp(44px, 8vw, 80px)/.95 var(--display); text-transform: uppercase; letter-spacing: 0; text-wrap: balance; }
 .updated { margin: 0 0 32px; color: var(--text-muted); font-size: 14px; }
-h2 { margin: 40px 0 8px; font-size: 22px; line-height: 1.25; font-weight: 700; letter-spacing: -.01em; }
+h2 { margin: 40px 0 8px; font: 400 26px/1.1 var(--display); text-transform: uppercase; letter-spacing: .01em; }
 p, li { color: #CBD3D9; max-width: 68ch; }
 ul { padding-left: 20px; }
 li + li { margin-top: 6px; }
-a { color: var(--primary); text-underline-offset: 3px; }
-a:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 2px; }
-.summary { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--primary); border-radius: 4px; padding: 16px 20px; }
+a { color: var(--link); text-underline-offset: 3px; }
+a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 2px; }
+.summary { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--primary); border-radius: 2px; padding: 16px 20px; }
 .summary p { margin: 0; }
 footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 14px; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 8px 20px; }
 footer a { color: var(--text-muted); }
