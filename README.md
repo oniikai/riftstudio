@@ -4,7 +4,7 @@ A free, fan-made card maker for **Wild Rift** players. Build an X (Twitter) head
 profile card with your Riot ID, rank emblem, main role, favorite champions and a champion splash
 as the background, then download the PNG or post it on X.
 
-Everything runs in the browser. Nothing is sent to a server, and images you upload stay on your device.
+Everything runs in the browser. Your card details and images are never sent to a server. Visits are counted with Vercel Web Analytics (cookieless, totals only).
 
 ## Features
 
