@@ -777,6 +777,8 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     return parts.join(' · ');
   }
   function rankTitle() { const [t, , div] = tierInfo(); return div ? `${t} ${S.division}` : t; }
+  // X caches link previews per URL for about a week. Bump this when og.jpg changes so shared links show the new image.
+  const SHARE_REF = 'v5';
   const DISPLAY = "'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif";
   function font(sz, wt, d) { ctx.font = `${wt} ${Math.round(d ? sz * (theme().displayScale || 1) : sz)}px ${d ? (theme().display || DISPLAY) : 'Inter, system-ui, sans-serif'}`; }
   function ellipsize(t, maxW) { if (ctx.measureText(t).width <= maxW) return t; while (t.length > 1 && ctx.measureText(t + '…').width > maxW) t = t.slice(0, -1); return t + '…'; }
@@ -1530,7 +1532,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     cv.setAttribute('aria-label', `Card preview: ${desc}`);
     const looking = S.tags.find(t => /^Looking for/.test(t));
     const bt = bestTop();
-    const post = `${S.name}${S.tag ? '#' + S.tag : ''} | ${rankLabel()}${S.role ? ' ' + S.role : ''} on Wild Rift${S.champs.filter(Boolean).length ? '. ' + (S.champHead === 'Mains' ? 'Mains' : S.champHead) + ': ' + S.champs.filter(Boolean).join(', ') : ''}${bt ? `. Server top #${bt.t.pos} ${bt.n}` : ''}${looking ? '. ' + looking : ''}. #WildRift\n\nMake your card: https://${SITE}/?ref=card`;
+    const post = `${S.name}${S.tag ? '#' + S.tag : ''} | ${rankLabel()}${S.role ? ' ' + S.role : ''} on Wild Rift${S.champs.filter(Boolean).length ? '. ' + (S.champHead === 'Mains' ? 'Mains' : S.champHead) + ': ' + S.champs.filter(Boolean).join(', ') : ''}${bt ? `. Server top #${bt.t.pos} ${bt.n}` : ''}${looking ? '. ' + looking : ''}. #WildRift\n\nMake your card: https://${SITE}/?ref=${SHARE_REF}`;
     $('share').href = 'https://x.com/intent/post?text=' + encodeURIComponent(post);
     save();
   }
