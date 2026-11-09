@@ -30,7 +30,7 @@ Everything runs in the browser. Nothing is sent to a server, and images you uplo
 | `skins/<champion>/` | Other skins (`<n>.webp`) and thumbnails for every skin (`<n>-t.webp`) |
 | `ranks/` | Rank emblems (webp) |
 | `terms.html`, `privacy.html`, `legal.css` | Terms of Use (with copyright and credits) and Privacy Policy |
-| `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-512.png`, `site.webmanifest` | Site icons (the gold hexagon logo) |
+| `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-512.png`, `site.webmanifest` | Site icons (white hexagon on electric blue) |
 | `themes.html`, `themes/` | Themes page and the sample images used there and in the theme picker |
 | `og.jpg` | Link preview image for X, Discord and other sites |
 | `fonts/` | Self-hosted Inter, Barlow Condensed, Anton and the theme fonts (licenses included) |
