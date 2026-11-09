@@ -29,7 +29,7 @@
 <link rel="stylesheet" href="/fonts/fonts.css">
 <style>
 /* Rift Card Studio, design v4 (DESIGN.md). Esports-site direction: cool charcoal, one cyan accent,
-   champion art as the hero, flat panels with hairline dividers, small tracked uppercase labels. */
+   the editor is the first screen, flat panels with hairline dividers, small tracked uppercase section labels. */
 :root {
   --bg: #0B1015;
   --panel: #121A21;
@@ -57,9 +57,9 @@ body {
 img { max-width: 100%; }
 button, input, select { font: inherit; color: inherit; }
 a { color: var(--accent); text-underline-offset: 3px; }
-.wrap { max-width: 1400px; margin: 0 auto; padding-block: 0 48px; display: grid; gap: 32px; }
+.wrap { max-width: 1400px; margin: 0 auto; padding-block: 0 48px; display: grid; gap: 24px; }
 /* Small tracked uppercase labels, as on esports sites. */
-.kicker, .label, .tabs button, .nav a, .foot-links a {
+.label, .sect, .foot-links a {
   font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
 }
 
@@ -71,33 +71,17 @@ a { color: var(--accent); text-underline-offset: 3px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-weight: 700; font-size: 18px; letter-spacing: -.01em; }
 .brand svg { width: 24px; height: 24px; color: var(--accent); }
 .brand b { color: var(--accent); font-weight: 700; }
-.nav-links { display: flex; gap: 28px; align-items: center; }
-.nav a { color: var(--muted); text-decoration: none; }
-.nav a.brand { color: var(--text); font-size: 18px; letter-spacing: -.01em; text-transform: none; }
+.tagline-h { margin: 0; flex: 1; font-size: 14px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+.nav-contact { color: var(--muted); font-size: 13px; text-decoration: none; }
+.nav-contact:hover { color: var(--text); }
 .nav a:hover { color: var(--text); }
-
-/* hero: champion art on the right, fading into the page */
-.hero { position: relative; display: grid; align-content: center; gap: 16px; min-height: 340px; padding-block: 40px 24px; isolation: isolate; }
-.hero-art {
-  position: absolute; z-index: -1; top: 0; bottom: 0; right: calc(-1 * max(20px, env(safe-area-inset-right, 0px))); width: min(62%, 900px);
-  background: var(--bg) center 25% / cover no-repeat;
-  -webkit-mask-image: radial-gradient(ellipse 70% 75% at 62% 45%, #000 35%, transparent 80%);
-  mask-image: radial-gradient(ellipse 70% 75% at 62% 45%, #000 35%, transparent 80%);
-  opacity: .7; animation: art-in 900ms ease-out both;
-}
-@keyframes art-in { from { opacity: 0; transform: translateX(24px); } to { opacity: .7; transform: none; } }
-.kicker { margin: 0; color: var(--accent); display: flex; align-items: center; gap: 12px; }
-.kicker::before { content: ""; width: 28px; height: 1px; background: var(--accent); }
-h1 { margin: 0; max-width: 14ch; font-size: clamp(40px, 6vw, 76px); line-height: 1; font-weight: 700; letter-spacing: -.035em; text-wrap: balance; }
-.lede { margin: 0; max-width: 46ch; font-size: 17px; color: var(--muted); text-wrap: pretty; }
-.hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
 
 /* studio */
 .studio { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 24px; align-items: start; }
 .stage { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
 .preview {
-  position: relative; display: flex; justify-content: center; align-items: center;
-  padding: 32px; min-height: 200px; min-width: 0; overflow: hidden;
+  position: relative; display: flex; justify-content: center; align-items: center; justify-self: center;
+  padding: 16px; min-width: 0; max-width: 100%; overflow: hidden;
   background: var(--panel); border: 1px solid var(--line); border-radius: var(--r);
 }
 .tilt { position: relative; line-height: 0; transform-style: preserve-3d; }
@@ -114,6 +98,7 @@ h1 { margin: 0; max-width: 14ch; font-size: clamp(40px, 6vw, 76px); line-height:
   display: grid; place-items: center; border: 1px solid var(--line); background: rgba(11, 16, 21, .85); cursor: pointer;
 }
 .zoom svg { width: 18px; height: 18px; }
+.stage > .meta, .stage > .actions, .stage > .hint { justify-self: center; }
 .meta { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .meta b { color: var(--text); font-weight: 600; }
 
@@ -140,7 +125,7 @@ h1 { margin: 0; max-width: 14ch; font-size: clamp(40px, 6vw, 76px); line-height:
 .rack-head { display: grid; gap: 10px; padding: 16px; border-bottom: 1px solid var(--line); }
 .tabs { display: grid; grid-template-columns: repeat(5, 1fr); border-bottom: 1px solid var(--line); }
 .tabs button {
-  height: 50px; border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 11px;
+  height: 48px; border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 14px; font-weight: 600;
   box-shadow: inset 0 -2px 0 transparent; transition: color 150ms ease-out;
 }
 .tabs button:hover { color: var(--text); }
@@ -148,9 +133,9 @@ h1 { margin: 0; max-width: 14ch; font-size: clamp(40px, 6vw, 76px); line-height:
 .panel { display: grid; gap: 22px; padding: 20px 16px 22px; }
 .field-group { display: grid; gap: 8px; }
 .label { color: var(--muted); }
+.sect { color: var(--text); padding-top: 18px; border-top: 1px solid var(--line); }
 .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-label.f { display: grid; gap: 8px; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); min-width: 0; }
-label.f input, label.f select { letter-spacing: 0; text-transform: none; }
+label.f { display: grid; gap: 6px; font-size: 13px; font-weight: 500; color: var(--muted); min-width: 0; }
 input[type=text], input[type=number], input[type=search], select {
   width: 100%; height: 44px; padding: 0 12px; border-radius: var(--r);
   border: 1px solid var(--line); background: var(--panel-2); color: var(--text);
@@ -184,12 +169,12 @@ input::placeholder { color: #66737E; }
 }
 @keyframes sweep { to { transform: translateX(100%); } }
 
-.slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.slots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .slot {
   display: grid; justify-items: center; gap: 4px; padding: 10px 4px 8px; min-width: 0; border-radius: var(--r);
   border: 1px solid var(--line); background: var(--panel-2); cursor: pointer; text-align: center;
 }
-.slot .face { width: 48px; height: 48px; border-radius: 50%; background: var(--bg) center 20% / cover no-repeat; border: 1px dashed var(--line); }
+.slot .face { width: 44px; height: 44px; border-radius: 50%; background: var(--bg) center 20% / cover no-repeat; border: 1px dashed var(--line); }
 .slot .face.has { border: 2px solid var(--line); }
 .slot .k { font-size: 10px; color: var(--muted); font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
 .slot .v { font-size: 13px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -285,12 +270,10 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
 
 /* phone + tablet */
 @media (max-width: 1079px) {
+  .tagline-h, .nav-contact { display: none; }
+  .preview { justify-self: stretch; }
   .wrap { padding-block: 0 112px; gap: 20px; }
   .nav { min-height: 56px; }
-  .nav-links { display: none; }
-  .hero { min-height: 0; padding-block: 28px 8px; }
-  .hero-art { width: 100%; opacity: .35; animation: none; -webkit-mask-image: linear-gradient(0deg, transparent 0%, #000 60%); mask-image: linear-gradient(0deg, transparent 0%, #000 60%); }
-  .hero-actions { display: none; }
   .studio { display: block; }
   .stage {
     position: sticky; top: 0; z-index: 10; gap: 0;
@@ -301,7 +284,6 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   .preview { padding: 12px; min-height: 0; }
   .stage .meta, .stage .hint { display: none; }
   .zoom { right: 4px; bottom: 4px; width: 32px; height: 32px; }
-  .lede { font-size: 15px; }
   .rack { margin-top: 16px; }
   .actions {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: 1fr auto auto; gap: 10px;
@@ -315,7 +297,6 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
 @media (max-width: 420px) {
   .row { grid-template-columns: 1fr; }
   .seg button { font-size: 13px; padding: 0 4px; }
-  .tabs button { letter-spacing: .06em; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
@@ -326,11 +307,8 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
 <div class="wrap">
   <nav class="nav" aria-label="Main">
     <a class="brand" href="/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7l9-5Zm0 4.3L6.7 9.2v5.6L12 17.7l5.3-2.9V9.2L12 6.3Z"/></svg><span>Rift Card <b>Studio</b></span></a>
-    <div class="nav-links">
-      <a href="#studio">Make a card</a>
-      <a href="/terms#copyright">Credits</a>
-      <a href="https://x.com/oniikai_wr" target="_blank" rel="noopener">@oniikai_wr</a>
-    </div>
+    <h1 class="tagline-h">Free Wild Rift card maker for X banners and profile cards</h1>
+    <a class="nav-contact" href="https://x.com/oniikai_wr" target="_blank" rel="noopener">Ideas? DM @oniikai_wr</a>
   </nav>
 
   <div class="inapp" id="inapp" role="note" hidden>
@@ -339,16 +317,6 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     <button class="linkbtn" type="button" id="inapp-close">Dismiss</button>
   </div>
 
-  <header class="hero">
-    <div class="hero-art" id="hero-art" aria-hidden="true"></div>
-    <p class="kicker">Free Wild Rift card maker</p>
-    <h1>Show the Rift who you main.</h1>
-    <p class="lede">Your rank, your champions and any skin, on an X banner or a card for your posts and Discord.</p>
-    <div class="hero-actions">
-      <a class="btn btn-primary" href="#studio">Make your card</a>
-      <a class="btn" href="#studio" id="go-teamup">Make a team-up card</a>
-    </div>
-  </header>
 
   <main class="studio" id="studio">
     <section class="stage" aria-label="Preview and export">
@@ -383,26 +351,37 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     </section>
 
     <form class="rack" id="rack" aria-label="Card settings">
-      <div class="rack-head">
+      <div class="tabs" role="tablist" aria-label="Settings">
+        <button type="button" role="tab" id="tab-card" aria-controls="p-card">Card</button>
+        <button type="button" role="tab" id="tab-player" aria-controls="p-player">Player</button>
+        <button type="button" role="tab" id="tab-mains" aria-controls="p-mains">Champions</button>
+        <button type="button" role="tab" id="tab-team" aria-controls="p-team">Teammates</button>
+        <button type="button" role="tab" id="tab-look" aria-controls="p-look">Look</button>
+      </div>
+
+      <div class="panel" role="tabpanel" id="p-card" aria-labelledby="tab-card" hidden>
+        <div class="field-group">
+          <span class="label">Format</span>
         <div class="seg" data-seg="format" role="group" aria-label="Format">
           <button type="button" value="banner">X banner</button>
           <button type="button" value="card">Card</button>
           <button type="button" value="square">Square</button>
         </div>
+        <label class="chk" id="guide-wrap"><input type="checkbox" id="f-guide">Show where your X profile picture covers the banner</label>
+        </div>
+        <div class="field-group">
+          <span class="label">Layout</span>
         <div class="seg" data-seg="layout" role="group" aria-label="Layout">
           <button type="button" value="classic">Classic</button>
           <button type="button" value="stats">Stat sheet</button>
           <button type="button" value="minimal">Minimal</button>
           <button type="button" value="teamup">Team-up</button>
         </div>
-      </div>
-
-      <div class="tabs" role="tablist" aria-label="Settings">
-        <button type="button" role="tab" id="tab-player" aria-controls="p-player">Player</button>
-        <button type="button" role="tab" id="tab-rank" aria-controls="p-rank">Rank</button>
-        <button type="button" role="tab" id="tab-mains" aria-controls="p-mains">Champs</button>
-        <button type="button" role="tab" id="tab-team" aria-controls="p-team">Team-up</button>
-        <button type="button" role="tab" id="tab-look" aria-controls="p-look">Look</button>
+        </div>
+        <div class="field-group">
+          <span class="label">Show on card</span>
+          <div class="toggles" id="toggles"></div>
+        </div>
       </div>
 
       <div class="panel" role="tabpanel" id="p-player" aria-labelledby="tab-player">
@@ -422,11 +401,8 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
             <button type="button" class="linkbtn" id="clear-avatar" hidden>Use Main 1 portrait</button>
           </div>
         </div>
-      </div>
-
-      <div class="panel" role="tabpanel" id="p-rank" aria-labelledby="tab-rank" hidden>
+        <span class="sect">Rank</span>
         <div class="field-group">
-          <span class="label">Tier</span>
           <div class="tiers" id="tiers" role="group" aria-label="Tier"></div>
         </div>
         <div class="field-group" id="div-wrap">
@@ -450,6 +426,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
           </div>
         </div>
       </div>
+
 
       <div class="panel" role="tabpanel" id="p-mains" aria-labelledby="tab-mains" hidden>
         <div class="field-group">
@@ -510,6 +487,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
           <span class="label">Background</span>
           <div class="swatches" id="presets"></div>
         </div>
+        <label class="f">Splash champion<select id="f-splash"><option value="">Same as Main 1</option></select></label>
         <div class="field-group" id="skin-wrap">
           <span class="label">Skin for <b id="skin-champ"></b></span>
           <div class="skins" id="skins" role="group" aria-label="Skins"></div>
@@ -535,11 +513,6 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
             <input type="color" id="f-solid" aria-label="Solid background color">
           </div>
         </div>
-        <div class="field-group">
-          <span class="label">Show on card</span>
-          <div class="toggles" id="toggles"></div>
-        </div>
-        <label class="chk" id="guide-wrap"><input type="checkbox" id="f-guide">Show where your X profile picture covers the banner</label>
       </div>
     </form>
   </main>
@@ -1136,7 +1109,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   const rack = $('rack');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
-  let target = 0; // 0..2 = Main slot, 'bg' = background splash
+  let target = 0; // champion slot 0..4
 
   $('f-server').innerHTML = SERVERS.map(v => `<option>${v}</option>`).join('');
   $('heads').innerHTML = HEADS.map(h => `<button type="button" value="${h}">${h.replace(' champions', '')}</button>`).join('');
@@ -1168,8 +1141,8 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
       e.preventDefault(); const n = (i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length; selectTab(tabs[n].id, true);
     }
   });
-  let startTab = 'tab-player'; try { startTab = localStorage.getItem(KEY + ':tab') || startTab; } catch (e) {}
-  selectTab($(startTab) ? startTab : 'tab-player');
+  let startTab = 'tab-card'; try { startTab = localStorage.getItem(KEY + ':tab') || startTab; } catch (e) {}
+  selectTab($(startTab) ? startTab : 'tab-card');
 
   // ----- background swatches -----
   const pWrap = $('presets');
@@ -1196,13 +1169,11 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
       const n = S.champs[i] || '', s = slugFor(n);
       return `<button type="button" class="slot" data-slot="${i}" aria-pressed="${target === i}"><span class="face${s ? ' has' : ''}"${s ? ` style="background-image:url('champs/${s}.webp')"` : ''}></span><span class="k">Main ${i + 1}</span><span class="v">${n ? n.replace(/</g, '&lt;') : 'Empty'}</span></button>`;
     });
-    const bs = splashSlug(), bc = bs && champBySlug(bs);
-    cells.push(`<button type="button" class="slot" data-slot="bg" aria-pressed="${target === 'bg'}"><span class="face${bs ? ' has' : ''}"${bs ? ` style="background-image:url('champs/${bs}.webp')"` : ''}></span><span class="k">Splash</span><span class="v">${S.splash ? (bc ? bc.n : 'Custom') : 'Same as Main 1'}</span></button>`);
     $('slots').innerHTML = cells.join('');
-    const cur = target === 'bg' ? S.splash : slugFor(S.champs[target]);
+    const cur = slugFor(S.champs[target]);
     $('cgrid').querySelectorAll('.champ').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.slug === cur)));
-    $('clear-slot').textContent = target === 'bg' ? 'Use Main 1 splash' : `Clear Main ${target + 1}`;
-    const cname = target === 'bg' ? '' : S.champs[target];
+    $('clear-slot').textContent = `Clear Main ${target + 1}`;
+    const cname = S.champs[target];
     $('ctop-wrap').hidden = !cname;
     if (cname) {
       $('ctop-label').textContent = `Server leaderboard position for ${cname}`;
@@ -1216,7 +1187,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
       : t.top ? `Shows the Top ${t.top} badge with #${t.pos}.` : `#${t.pos} shows on the card. A badge starts from #200.`;
   }
   $('f-ctop').addEventListener('input', e => {
-    const name = target === 'bg' ? '' : S.champs[target]; if (!name) return;
+    const name = S.champs[target]; if (!name) return;
     const v = e.target.value.trim();
     if (v) S.champTop[name] = v; else delete S.champTop[name];
     ctopNote(name); render();
@@ -1231,13 +1202,12 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   });
   $('slots').addEventListener('click', e => {
     const b = e.target.closest('.slot'); if (!b) return;
-    target = b.dataset.slot === 'bg' ? 'bg' : +b.dataset.slot; renderSlots();
+    target = +b.dataset.slot; renderSlots();
   });
   $('cgrid').addEventListener('click', e => {
     const b = e.target.closest('.champ'); if (!b) return;
     const c = champBySlug(b.dataset.slug); if (!c) return;
-    if (target === 'bg') { crossfade(); S.splash = c.s; S.bgMode = 'splash'; S.skin = 0; }
-    else {
+    {
       const other = S.champs.findIndex((n, i) => i !== target && slugFor(n) === c.s);
       if (other >= 0) S.champs[other] = '';
       if (target === 0 && !S.splash) { if (S.bgMode === 'splash') crossfade(); S.skin = 0; }
@@ -1248,7 +1218,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   });
   $('clear-slot').addEventListener('click', () => {
     crossfade();
-    if (target === 'bg') { S.splash = ''; S.skin = 0; } else { if (target === 0 && !S.splash) S.skin = 0; S.champs[target] = ''; }
+    if (target === 0 && !S.splash) S.skin = 0; S.champs[target] = '';
     afterChange();
   });
 
@@ -1264,14 +1234,14 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   // ----- preview sizing + tilt -----
   const preview = $('preview'), tilt = $('tilt');
   function fitPreview() {
-    const cs = getComputedStyle(preview);
-    const availW = preview.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const cs = getComputedStyle(preview), host = preview.parentElement;
+    const availW = host.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2;
     const mobile = innerWidth < 1080;
-    const maxH = mobile ? Math.max(150, innerHeight * .3) : Math.max(260, innerHeight * .62);
+    const maxH = mobile ? Math.max(150, innerHeight * .3) : Math.max(300, innerHeight - 340);
     const s = Math.min(availW / cv.width, maxH / cv.height, 1);
     cv.style.width = Math.floor(cv.width * s) + 'px'; cv.style.height = Math.floor(cv.height * s) + 'px';
   }
-  new ResizeObserver(fitPreview).observe(preview);
+  new ResizeObserver(fitPreview).observe(preview.parentElement);
   addEventListener('resize', fitPreview);
   tilt.addEventListener('pointermove', e => {
     if (!finePointer.matches || reduce.matches || e.pointerType !== 'mouse' || pts.size) return;
@@ -1282,15 +1252,6 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     tilt.classList.add('lit');
   });
   tilt.addEventListener('pointerleave', () => { tilt.style.transition = 'transform 300ms ease-out'; tilt.style.transform = ''; tilt.classList.remove('lit'); });
-
-  // ----- hero art follows the card's splash -----
-  let heroSrc = '';
-  function heroArt() {
-    const slug = splashSlug() || 'ahri';
-    const src = S.skin > 0 && S.bgMode === 'splash' ? `skins/${slug}/${S.skin}.webp` : `splash/${slug}.webp`;
-    if (src !== heroSrc) { heroSrc = src; $('hero-art').style.backgroundImage = `url("${src}")`; }
-  }
-  $('go-teamup').addEventListener('click', () => { S.layout = 'teamup'; if (S.format === 'banner') S.format = 'card'; selectTab('tab-team'); syncControls(); render(); });
 
   // ----- skins -----
   let skinsFor = '';
@@ -1310,6 +1271,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     const b = e.target.closest('.skin'); if (!b) return;
     crossfade(); S.skin = +b.dataset.skin; S.bgMode = 'splash'; afterChange();
   });
+  $('f-splash').addEventListener('change', e => { crossfade(); S.splash = e.target.value; S.skin = 0; S.bgMode = 'splash'; afterChange(); });
   $('reset-pos').addEventListener('click', () => { S.bgX = .5; S.bgY = .35; S.bgZoom = 1; syncControls(); render(); });
 
   // ----- drag and zoom the background on the preview -----
@@ -1364,7 +1326,8 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     document.querySelectorAll('[data-role]').forEach(b => b.setAttribute('aria-pressed', String(S.roles[b.dataset.role] === b.dataset.state)));
     document.querySelectorAll('.tagchip').forEach(b => b.setAttribute('aria-pressed', String(S.tags.includes(b.dataset.tag))));
     cv.classList.toggle('draggable', canDrag());
-    renderSlots(); renderSkins(); heroArt();
+    renderSlots(); renderSkins();
+    if ($('f-splash').options.length > 1) $('f-splash').value = S.splash || '';
   }
   function afterChange() { syncControls(); paintSplashThumb(); render(); }
 
@@ -1495,6 +1458,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   fetch('champions.json').then(r => r.ok ? r.json() : Promise.reject()).then(list => {
     CHAMPS = list; BY_NAME = new Map(list.map(c => [c.n.toLowerCase(), c])); list.forEach(c => byslug.set(c.s, c));
     $('champ-search').placeholder = `Search ${list.length} champions`;
+    $('f-splash').insertAdjacentHTML('beforeend', list.map(c => `<option value="${c.s}">${c.n}</option>`).join(''));
     buildGrid(); afterChange();
   }).catch(() => { $('champ-note').hidden = false; $('champ-note').textContent = 'The champion list could not load. Reload the page to try again.'; });
 

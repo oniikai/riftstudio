@@ -33,7 +33,8 @@ and stats, because cards need narrow letters.
 | Hero headline | 40–76px, weight 700, tracking -0.035em, line-height 1 |
 | Page titles (legal) | 36–56px, weight 700, tracking -0.03em |
 | Body | 15–17px, weight 400/500, line-height 1.5 |
-| Labels, tabs, nav, kicker | 11–12px, weight 600, uppercase, tracking 0.12em |
+| Section labels | 12px, weight 600, uppercase, tracking 0.12em |
+| Field labels, tabs | 13–14px, weight 500/600, sentence case |
 | Numbers | `tabular-nums` |
 
 ## Shape and depth
@@ -44,18 +45,21 @@ and stats, because cards need narrow letters.
 
 ## Layout
 
-- Nav bar: logo left ("Rift Card" white, "Studio" cyan), tracked uppercase links right, hairline below.
-- Hero: kicker (cyan line + uppercase text), headline, lede, two buttons; on the right the
-  current splash (Main 1 or the chosen skin) fades into the page. It changes with the card.
-- Studio: sticky preview left, 420px controls right. Left-aligned throughout.
-- Phone: nav links hidden, the hero art sits behind the text at low opacity, preview pinned at
-  the top, action bar fixed at the bottom.
+- The editor is the first screen. No hero: a slim top bar holds the logo, a one-line
+  description (the page's h1, small and grey) and the "Ideas? DM @oniikai_wr" link.
+- Studio: the stage hugs the card at its real shape (no empty box around portrait cards), with
+  the size note and Download / Copy / Post centered under it. Controls panel 420px on the right.
+- Controls: five tabs, one job each. Card (format, layout, what shows), Player (ID, rank, stats),
+  Champions (5 slots, leaderboard), Teammates (roles, playstyle, contacts), Look (background,
+  splash champion, skin, position, accent). The background is chosen only in Look.
+- One cyan primary per screen: Download.
+- Phone: description and contact link hidden, preview pinned at the top, action bar fixed at the bottom.
 
 ## Components
 
-- **Primary button** (Make your card, Download): cyan fill, dark text, weight 700, cyan glow.
+- **Primary button** (Download): cyan fill, dark text, weight 700, cyan glow.
 - **Secondary button**: transparent, 1px line border; hover fills `--panel-2`.
-- **Tabs**: uppercase tracked text; the active tab gets a 2px cyan underline.
+- **Tabs**: 14px sentence case; the active tab gets a 2px cyan underline.
 - **Segmented controls**: joined cells with hairline dividers; the selected cell is cyan with dark text.
 - **Tiles** (tiers, slots, champions, skins, tags): `--panel-2` with a line border; selected =
   cyan border plus `--accent-soft` fill.
@@ -64,8 +68,7 @@ and stats, because cards need narrow letters.
 
 ## Motion
 
-- On load, the hero art fades and slides in once (900ms).
-- User-triggered only otherwise: card tilt (desktop mouse), crossfade on background/format
+- User-triggered only: card tilt (desktop mouse), crossfade on background/format
   change, a shine when a tier is picked, a check mark after Download/Copy.
 - All of it is off under `prefers-reduced-motion`.
 
