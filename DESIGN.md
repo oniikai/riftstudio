@@ -79,7 +79,7 @@ Decorations are original drawings; no logos of Riot skin lines or esports teams.
 | K/DA | Bodoni Moda (name only, pale pink with a hot-pink outer glow), Barlow Condensed | `#FF2D7A` | Black-to-crimson grade, magenta haze, film grain, dark vignette (after the Firestarter poster) |
 | True Damage | Archivo Expanded Black | `#D9FF1A` | Acid lime on black, film grain, hazard-stripe strip on the top edge, circuit traces with nodes, chevrons and an outlined "WR—year" capsule tag, lime corner wedge; RGB-split username (after the TD 2026 art) |
 | Red Dynasty | Teko | `#FF2B4A` | Red grade, diagonal slashes, white frame, five gold stars |
-| Finals | Anton | `#5B7BFF` | Electric-blue duotone art on near-black, blue stage glow from below, liquid-chrome blades meeting in a point (fading out before the text), editorial corner labels and hairline; Chrome text by default |
+| Finals | Anton | `#5B7BFF` | Electric-blue duotone art on near-black, blue stage glow from below, liquid-chrome blades meeting in a point (fading out before the text), editorial corner labels and hairline; flat white type (the chrome lives in the blades) |
 
 On the X banner, theme decorations stay out of the profile-picture area too.
 Samples live in `themes/` (regenerate after changing a theme); `/themes` shows them.
@@ -97,7 +97,7 @@ placed and processed image is cached, so only moving the art or changing the eff
 The big lettering (name, rank, stat numbers) can be Flat, Chrome, Gold, Iridescent, Neon or Holo.
 Metal styles are drawn with a vertical gradient of light and dark bands (a reflected horizon), a dark
 rim, a soft drop shadow and a thin highlight on the top edge. Neon is stacked glows in the accent
-color around a white core; Holo is a rainbow sweep. Themes set a default (Finals: Chrome; K/DA and True Damage keep Flat so their own username treatment shows) and the Look tab can change it.
+color around a white core; Holo is a rainbow sweep. Every theme defaults to Flat: Finals keeps the metal in its chrome blades, and K/DA and True Damage draw their own username treatment and the Look tab can change it.
 
 ## Card canvas
 
