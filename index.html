@@ -27,7 +27,7 @@
 <link rel="preload" href="/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter-latin-5.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/barlow-condensed-latin-3.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/fonts/fonts.css?v=5">
 <style>
 /* Rift Card Studio, design v5 (DESIGN.md). Championship-stage direction: near-black, one electric blue,
    tan-gold for small editorial labels, heavy condensed display type, chrome hairlines and a blue stage glow. */
@@ -43,7 +43,7 @@
   --accent-soft: rgba(30, 68, 255, .16);
   --link: #8FA4FF;
   --gold: #CBAD90;
-  --display: 'Anton', 'Arial Narrow', sans-serif;
+  --display: 'Anton', Impact, 'Arial Narrow', sans-serif;
   --ok: #3DD68C;
   --err: #FF6B6B;
   --r: 2px;
@@ -131,7 +131,8 @@ a { color: var(--link); text-underline-offset: 3px; }
 /* controls panel */
 .rack { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); display: grid; min-width: 0; }
 .rack-head { display: grid; gap: 10px; padding: 16px; border-bottom: 1px solid var(--line); }
-.tabs { display: grid; grid-template-columns: repeat(5, 1fr); border-bottom: 1px solid var(--line); }
+.tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
+.tabs button { min-width: 0; padding: 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tabs button {
   height: 50px; border: 0; background: transparent; color: var(--muted); cursor: pointer; font: 400 17px/1 var(--display); text-transform: uppercase; letter-spacing: .03em;
   box-shadow: inset 0 -2px 0 transparent; transition: color 150ms ease-out;
@@ -885,7 +886,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     },
     finals: {
       name: 'Finals', blurb: 'Black and electric blue with chrome arcs and big condensed type. Championship-stage energy.',
-      accent: '#5B7BFF', display: "'Anton', 'Arial Narrow', sans-serif", displayScale: .92, upper: true,
+      accent: '#5B7BFF', display: "'Anton', Impact, 'Arial Narrow', sans-serif", displayScale: .92, upper: true,
       ink: { main: '#FFFFFF', sub: 'rgba(225,230,255,.76)', chip: 'rgba(0,8,40,.62)', line: 'rgba(255,255,255,.2)', dark: false },
       suggest: ['riven', 'Sentinel Riven'],
       overlay(W, H) {

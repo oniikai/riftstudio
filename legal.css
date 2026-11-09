@@ -2,7 +2,7 @@
 :root {
   --bg: #08090B; --surface: #0F1115; --border: #262A33;
   --text: #ECEDEF; --text-muted: #9A9EA8; --primary: #1E44FF; --link: #8FA4FF; --gold: #CBAD90;
-  --display: 'Anton', 'Arial Narrow', sans-serif;
+  --display: 'Anton', Impact, 'Arial Narrow', sans-serif;
   --font: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color-scheme: dark;
 }
