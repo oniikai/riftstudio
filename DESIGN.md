@@ -76,7 +76,7 @@ Decorations are original drawings; no logos of Riot skin lines or esports teams.
 | Theme | Display font | Accent | Look |
 |---|---|---|---|
 | Classic | Barlow Condensed | user's choice | No decoration |
-| K/DA | Syncopate | `#E2B6FF` | Violet grade, stage light beams, gold frame, brackets and sparkles |
+| K/DA | Bodoni Moda (name only, pale pink with a hot-pink outer glow), Barlow Condensed | `#FF2D7A` | Black-to-crimson grade, magenta haze, film grain, dark vignette (after the Firestarter poster) |
 | True Damage | Bungee | `#C6FF3D` | Halftone dots, gold bars, lime tape corner, holographic bottom edge |
 | Red Dynasty | Teko | `#FF2B4A` | Red grade, diagonal slashes, white frame, five gold stars |
 | Finals | Anton | `#5B7BFF` | Steel grade, blue stage glow from below, chrome pointed arch, editorial corner labels and hairline |
@@ -98,7 +98,7 @@ The big lettering (name, rank, stat numbers) can be Flat, Chrome, Gold, Iridesce
 Metal styles are drawn with a vertical gradient of light and dark bands (a reflected horizon), a dark
 rim, a soft drop shadow and a thin highlight on the top edge. Neon is stacked glows in the accent
 color around a white core; Holo is a rainbow sweep. Themes set a default (Finals: Chrome,
-K/DA: Iridescent, True Damage: Gold) and the Look tab can change it.
+True Damage: Gold; K/DA keeps Flat so its glowing serif name shows) and the Look tab can change it.
 
 ## Card canvas
 

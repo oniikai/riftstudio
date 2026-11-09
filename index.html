@@ -27,7 +27,7 @@
 <link rel="preload" href="/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter-latin-5.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/barlow-condensed-latin-3.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/fonts/fonts.css?v=5">
+<link rel="stylesheet" href="/fonts/fonts.css?v=6">
 <style>
 /* Rift Card Studio, design v5 (DESIGN.md). Championship-stage direction: near-black, one electric blue,
    tan-gold for small editorial labels, heavy condensed display type, chrome hairlines and a blue stage glow. */
@@ -864,34 +864,37 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     });
     ctx.restore();
   }
+  let grainC = null;
+  function grainTile() {
+    if (grainC) return grainC;
+    grainC = document.createElement('canvas'); grainC.width = grainC.height = 256;
+    const g = grainC.getContext('2d'), d = g.createImageData(256, 256), r = rng(11);
+    for (let i = 0; i < d.data.length; i += 4) { const v = r() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+    g.putImageData(d, 0, 0); return grainC;
+  }
   const THEMES = {
     classic: { name: 'Classic', blurb: 'The clean default. Lets the splash do the talking.' },
     kda: {
-      name: 'K/DA', blurb: 'Black, violet and gold with stage lights and sparkles, like a pop-idol concert.',
-      textFx: 'iri', accent: '#E2B6FF', display: "'Syncopate', 'Arial Black', sans-serif", displayScale: .72, upper: true,
-      ink: { main: '#FFF6FD', sub: 'rgba(255,226,246,.78)', chip: 'rgba(28,8,44,.6)', line: 'rgba(255,255,255,.2)', dark: false },
-      suggest: ['ahri', 'K/DA All Out Ahri'],
+      name: 'K/DA', blurb: 'Crimson and hot pink with film grain and a glowing serif name, like a pop-idol comeback poster.',
+      accent: '#FF2D7A', display: "'Barlow Condensed', 'Arial Narrow', sans-serif", displayScale: 1.04, upper: true,
+      // username only: high-contrast serif, pale pink with a hot-pink outer glow
+      nameFont: "500 {s}px 'Bodoni Moda', 'Didot', Georgia, serif", nameScale: .92, nameFill: '#FFE3EC', nameGlow: '#FF2D7A',
+      ink: { main: '#F8ECE6', sub: 'rgba(255,90,140,.95)', chip: 'rgba(40,0,14,.55)', line: 'rgba(255,255,255,.18)', dark: false },
+      suggest: ['kaisa', "K/DA Heatbringer Kai'sa"],
       overlay(W, H) {
-        grade('rgb(176,140,214)');
+        // crimson grade, a soft magenta haze, heavy film grain and a dark vignette
+        // black-to-crimson duotone feel: drain most color, then tint, so pink lives only in the highlights
+        ctx.save(); ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = 'rgba(128,128,128,.8)'; ctx.fillRect(0, 0, W, H); ctx.restore();
+        grade('rgb(230,40,95)');
         ctx.save(); ctx.globalCompositeOperation = 'screen';
-        [[.18, '#FF5FD2'], [.52, '#9B6BFF'], [.86, '#FF8AE2']].forEach(([fx, col]) => {
-          const x = W * fx, g = ctx.createLinearGradient(x, 0, x, H);
-          g.addColorStop(0, col + '55'); g.addColorStop(1, col + '00');
-          ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - W * .02, -10); ctx.lineTo(x + W * .02, -10); ctx.lineTo(x + W * .16, H); ctx.lineTo(x - W * .16, H); ctx.closePath(); ctx.fill();
-        });
-        ctx.restore();
-        bottomShade(W, H, .6);
-        const m = Math.min(W, H);
-        const rand = rng(5);
-        for (let i = 0; i < 14; i++) {
-          const x = W * (.42 + rand() * .3), y = H * (.06 + rand() * .42), sz = m * (.006 + rand() * .016);
-          star4(x, y, sz, i % 3 ? 'rgba(255,240,200,.85)' : '#E9C46A');
-        }
-      },
-      frame(W, H) {
-        const m = Math.min(W, H), ins = m * .035;
-        ctx.save(); ctx.strokeStyle = 'rgba(233,196,106,.55)'; ctx.lineWidth = Math.max(1.5, m * .002); ctx.strokeRect(ins, ins, W - ins * 2, H - ins * 2); ctx.restore();
-        brackets(W, H, ins, m * .07, Math.max(3, m * .006), '#E9C46A');
+        const hz = ctx.createRadialGradient(W * .7, H * .35, 0, W * .7, H * .35, Math.max(W, H) * .7);
+        hz.addColorStop(0, 'rgba(255,30,110,.22)'); hz.addColorStop(1, 'rgba(255,30,110,0)');
+        ctx.fillStyle = hz; ctx.fillRect(0, 0, W, H); ctx.restore();
+        const v = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.max(W, H) * .78);
+        v.addColorStop(0, 'rgba(14,0,4,.1)'); v.addColorStop(1, 'rgba(14,0,4,.85)');
+        ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+        bottomShade(W, H, .45);
+        ctx.save(); ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = .55; ctx.fillStyle = ctx.createPattern(grainTile(), 'repeat'); ctx.fillRect(0, 0, W, H); ctx.restore();
       }
     },
     truedamage: {
@@ -1116,11 +1119,19 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     let name = S.name || 'Player'; if (theme().upper) name = name.toUpperCase();
     const tag = S.tag ? '#' + S.tag : '';
     let sz = size, nw, tw;
-    for (;;) { font(sz * 1.15, 700, true); nw = ctx.measureText(name).width; font(sz * .45, 600); tw = tag ? ctx.measureText(tag).width + sz * .18 : 0; if (nw + tw <= maxW || sz <= 28) break; sz -= 2; }
+    const T = theme(), nameFont = () => { if (T.nameFont) ctx.font = T.nameFont.replace('{s}', Math.round(sz * 1.15 * (T.nameScale || 1))); else font(sz * 1.15, 700, true); };
+    for (;;) { nameFont(); nw = ctx.measureText(name).width; font(sz * .45, 600); tw = tag ? ctx.measureText(tag).width + sz * .18 : 0; if (nw + tw <= maxW || sz <= 28) break; sz -= 2; }
     let y = top + sz * .82;
     const total = Math.min(nw + tw, maxW);
     const sx = align === 'center' ? x - total / 2 : align === 'right' ? x - total : x;
-    font(sz * 1.15, 700, true); ctx.fillStyle = I.main; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; paintText(ellipsize(name, maxW - tw), sx, y);
+    nameFont(); ctx.fillStyle = I.main; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    const nm = ellipsize(name, maxW - tw);
+    if (T.nameGlow && S.textFx === 'flat') {
+      const h = sz * 1.15;
+      ctx.save(); ctx.shadowColor = T.nameGlow; ctx.fillStyle = T.nameGlow;
+      ctx.globalAlpha = .9; [h * .9, h * .5, h * .25].forEach(b => { ctx.shadowBlur = b; ctx.fillText(nm, sx, y); }); ctx.globalAlpha = 1;
+      ctx.shadowBlur = h * .08; ctx.shadowColor = 'rgba(255,45,122,.9)'; ctx.fillStyle = T.nameFill || I.main; ctx.fillText(nm, sx, y); ctx.restore();
+    } else paintText(nm, sx, y);
     if (tag) text(tag, sx + Math.min(nw, maxW - tw) + sz * .18, y, sz * .45, 600, I.sub);
     const subSz = Math.max(18, size * .3);
     const parts = []; if (S.show.server && S.server) parts.push(S.server); if (S.show.level && S.level) parts.push('Level ' + S.level);
@@ -1909,7 +1920,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   const _draw = draw;
   draw = function () { _draw(); fitPreview(); };
   syncControls(); paintThumbs(); paintSplashThumb(); draw();
-  if (document.fonts) Promise.all(['700 80px "Barlow Condensed"', '600 20px Inter', '500 20px Inter', '700 20px Inter', '700 40px Syncopate', '400 40px Bungee', '600 40px Teko', '400 40px Anton'].map(f => document.fonts.load(f))).then(() => { paintTfx(); draw(); }).catch(() => {});
+  if (document.fonts) Promise.all(['700 80px "Barlow Condensed"', '600 20px Inter', '500 20px Inter', '700 20px Inter', '400 40px Bungee', '600 40px Teko', '400 40px Anton', "500 40px 'Bodoni Moda'"].map(f => document.fonts.load(f))).then(() => { paintTfx(); draw(); }).catch(() => {});
 })();
 </script>
 </body>
