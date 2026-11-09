@@ -1,93 +1,78 @@
-# Rift Card Studio: design system (proposal v2)
+# Rift Card Studio: design system v4
 
-Direction: **a dark studio that lets the card art shine.** The editor is a quiet, dark
-workbench, and the only bright things on screen are the card preview and the one action
-that matters at each step. We keep the structure Awwwards taught us (big confident type,
-a strict 4px grid, restraint, a single UI family). We drop its grey, low-contrast palette
-because it was made for a gallery of other people's sites, not for showing off game art.
-
-Not based on UXKIN references: that connector isn't signed in for this session.
+Direction: the look of an esports site (references: lolesports.com and wildriftalpha.com).
+A cool charcoal page, flat panels with hairline dividers, one cyan accent, champion art as the
+hero, big bold headlines and small tracked uppercase labels. Clear and functional first; the
+champion art brings the color.
 
 ## Color
 
-Dark-first. Light mode is optional and comes later. Neutrals lean slightly blue so the
-grey looks chosen rather than defaulted.
+One accent only. Cyan marks what is selected and the main action; everything else is white
+and grey on charcoal. Tier colors and skin art belong to the card, never to the UI.
 
 | Token | Value | Role |
 |---|---|---|
-| `bg` | `#0D1015` | Page background |
-| `surface` | `#151A21` | Panels, control rack |
-| `surface-2` | `#1D232C` | Inputs, segmented tracks, chips |
-| `border` | `#2A313C` | 1px dividers and input borders |
-| `text` | `#EEF0F3` | Headings, values (16.7:1 on `bg`) |
-| `text-muted` | `#9AA3AF` | Labels, help text (7.5:1 on `bg`, 6.9:1 on `surface`) |
-| `primary` | `#E8B04B` | The one action per view (Download), selected states, focus ring |
-| `primary-ink` | `#1A1204` | Text on `primary` |
-| `x-blue` | none | Never use X's brand color. The "Post on X" button is a secondary button with the X glyph. |
-| `success` | `#3DBB78` | "Saved", "Copied" |
-| `warning` | `#E8B04B` → shown with an icon | Safe-zone warnings |
-| `error` | `#E5534B` | Failed image load, blocked copy |
+| `--bg` | `#0B1015` | Page background (cool charcoal) |
+| `--panel` | `#121A21` | Panels: preview stage, controls, notices |
+| `--panel-2` | `#18222A` | Inputs, segmented tracks, tiles |
+| `--line` | `#243039` | 1px borders and dividers |
+| `--text` | `#E8EEF2` | Text (16.3:1 on bg) |
+| `--muted` | `#8E9BA6` | Secondary text and labels (6.7:1 on bg) |
+| `--accent` | `#1FC8DB` | Primary button, selected segment, active tab, selected tiles, links (9.4:1 on bg) |
+| `--accent-ink` | `#03181C` | Text on the accent (9:1) |
+| `--accent-soft` | `rgba(31,200,219,.12)` | Fill behind selected tiles |
+| `--ok` / `--err` | `#3DD68C` / `#FF6B6B` | Toast status dots |
 
-Rule: tier colors (Iron to Sovereign) belong to the **card**, never to the UI chrome.
+## Type
 
-## Typography
+One family, **Inter** (self-hosted, SIL OFL). The card canvas keeps Barlow Condensed for names
+and stats, because cards need narrow letters.
 
-| Role | Family | Use |
-|---|---|---|
-| Display | **Barlow Condensed** 700, uppercase allowed | Page title, section titles, big numbers on the card |
-| UI and body | **Inter** 400 / 500 / 600 | Everything else |
-
-Scale (px / line-height): 72/0.95 (title, `clamp(40px, 7vw, 72px)`), 32/1.1, 22/1.2,
-17/1.4 (group titles), 15/1.5 (body, inputs), 13/1.4 (labels, meta). Use
-`font-variant-numeric: tabular-nums` for stats. Letter-spacing of +0.04em only on
-uppercase display text.
-
-## Spacing and layout
-
-- 4px base: 4, 8, 12, 16, 20, 24, 32, 48, 64.
-- Desktop (≥1080px): two columns. The preview column is sticky; the control rack is 420px.
-- Tablet and phone (<1080px): the preview sticks to the top at up to 34dvh. Controls sit
-  in tabs below it (Player · Rank · Look · Export). A bottom action bar stays fixed with
-  Download and Post on X, padded by `env(safe-area-inset-bottom)`.
-- Side gutter: `max(16px, env(safe-area-inset-*))`.
+| Role | Setting |
+|---|---|
+| Hero headline | 40–76px, weight 700, tracking -0.035em, line-height 1 |
+| Page titles (legal) | 36–56px, weight 700, tracking -0.03em |
+| Body | 15–17px, weight 400/500, line-height 1.5 |
+| Labels, tabs, nav, kicker | 11–12px, weight 600, uppercase, tracking 0.12em |
+| Numbers | `tabular-nums` |
 
 ## Shape and depth
 
-- Radius: 6 (chips, inputs), 10 (panels, swatches), 999 (pills, avatars).
-- Shadows: one only, `0 20px 60px rgba(0,0,0,.45)`, on the card preview. Panels have none.
+- Radius 4px everywhere (2px on the card itself). No pills, no big rounded cards.
+- Panels are flat: `--panel` fill plus a 1px `--line` border. No panel shadows.
+- Two shadows only: under the card preview, and a soft cyan glow under the primary button.
+
+## Layout
+
+- Nav bar: logo left ("Rift Card" white, "Studio" cyan), tracked uppercase links right, hairline below.
+- Hero: kicker (cyan line + uppercase text), headline, lede, two buttons; on the right the
+  current splash (Main 1 or the chosen skin) fades into the page. It changes with the card.
+- Studio: sticky preview left, 420px controls right. Left-aligned throughout.
+- Phone: nav links hidden, the hero art sits behind the text at low opacity, preview pinned at
+  the top, action bar fixed at the bottom.
 
 ## Components
 
-- **Buttons:** primary (gold fill), secondary (1px `border`, `text`), quiet (text only).
-  Height 44px. Hover: brighten 8%. Focus: 2px `primary` ring with 2px offset. Disabled:
-  opacity .5, `not-allowed`.
-- **Segmented control:** 44px touch targets on phones.
-- **Champion picker:** a searchable grid of portraits (5 columns on phones, 8 on desktop)
-  in place of the native datalist. Tap a portrait to set it as Main 1, 2 or 3.
-- **Tier picker:** a row of the 11 emblems; the selected one is outlined with a ring.
-- **Background picker:** splash thumbnails from the champion grid, then presets, then
-  "Upload".
-- **Toasts:** bottom-center, 2.5s, `success` or `error` icon plus a short sentence.
+- **Primary button** (Make your card, Download): cyan fill, dark text, weight 700, cyan glow.
+- **Secondary button**: transparent, 1px line border; hover fills `--panel-2`.
+- **Tabs**: uppercase tracked text; the active tab gets a 2px cyan underline.
+- **Segmented controls**: joined cells with hairline dividers; the selected cell is cyan with dark text.
+- **Tiles** (tiers, slots, champions, skins, tags): `--panel-2` with a line border; selected =
+  cyan border plus `--accent-soft` fill.
+- **Inputs**: `--panel-2`, line border, cyan border on focus.
+- **Field labels**: short uppercase label; any explanation goes in a normal-case note below.
 
 ## Motion
 
-Motion is allowed in four places only. All of them respect `prefers-reduced-motion`
-and animate only `transform` and `opacity`.
+- On load, the hero art fades and slides in once (900ms).
+- User-triggered only otherwise: card tilt (desktop mouse), crossfade on background/format
+  change, a shine when a tier is picked, a check mark after Download/Copy.
+- All of it is off under `prefers-reduced-motion`.
 
-| Where | What | Timing |
-|---|---|---|
-| Card preview | Tilts up to 6° toward the pointer, with a soft light sheen (desktop pointer only) | follows pointer, eases back 300ms |
-| Background or format change | Crossfade old frame → new | 180ms ease-out |
-| Tier change | One sheen sweep across the emblem | 600ms, once |
-| Download / Copy | Button icon morphs to a check | 200ms |
-
-Never: background particles on the page, scroll-jacking, animated gradients, glass panels.
-
-## Card canvas (separate from the UI tokens)
+## Card canvas
 
 - Sizes: banner 1500×500 (X header), card 1080×1350, square 1080×1080.
 - Banner safe zone: keep text and emblems out of the circle centered at (210, 500), r 178,
   where X places the profile picture. The preview guide is never exported.
-- Card type: display numbers in Barlow Condensed, labels in Inter 600.
-- Art: champion splash and portraits, and rank emblems © Riot Games, used under the
-  "Legal Jibber Jabber" policy. Keep the notice in the footer, and keep the tool free.
+- Art: champion splashes, skins, portraits and rank emblems © Riot Games, used under the
+  "Legal Jibber Jabber" policy. The notice stays in the footer, and the tool stays free.
