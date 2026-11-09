@@ -153,6 +153,12 @@ input::placeholder { color: #66737E; }
 .seg button:hover { color: var(--text); }
 .seg button[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
 
+.themes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.theme { display: grid; gap: 4px; padding: 0 0 6px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel-2); cursor: pointer; overflow: hidden; }
+.theme img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; display: block; background: var(--bg); }
+.theme span { font-size: 12px; font-weight: 600; padding: 0 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.theme[aria-pressed=true] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+a.note { text-decoration: underline; text-underline-offset: 3px; justify-self: start; }
 .tiers { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; }
 .tier {
   position: relative; overflow: hidden; display: grid; justify-items: center; gap: 2px; padding: 6px 2px;
@@ -308,6 +314,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   <nav class="nav" aria-label="Main">
     <a class="brand" href="/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7l9-5Zm0 4.3L6.7 9.2v5.6L12 17.7l5.3-2.9V9.2L12 6.3Z"/></svg><span>Rift Card <b>Studio</b></span></a>
     <h1 class="tagline-h">Free Wild Rift card maker for X banners and profile cards</h1>
+    <a class="nav-contact" href="/themes">Themes</a>
     <a class="nav-contact" href="https://x.com/oniikai_wr" target="_blank" rel="noopener">Ideas? DM @oniikai_wr</a>
   </nav>
 
@@ -360,6 +367,12 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
       </div>
 
       <div class="panel" role="tabpanel" id="p-card" aria-labelledby="tab-card" hidden>
+        <div class="field-group">
+          <span class="label">Theme</span>
+          <div class="themes" id="themes" role="group" aria-label="Theme"></div>
+          <button type="button" class="linkbtn" id="theme-suggest" hidden></button>
+          <a class="note" href="/themes">See every theme</a>
+        </div>
         <div class="field-group">
           <span class="label">Format</span>
         <div class="seg" data-seg="format" role="group" aria-label="Format">
@@ -521,6 +534,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     <p class="suggest">Got an idea or found a bug? DM me on X: <a href="https://x.com/oniikai_wr" target="_blank" rel="noopener">@oniikai_wr</a></p>
     <p>Rift Card Studio is a free fan project created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project. Champion art and rank emblems © Riot Games. Images you upload stay in your browser.</p>
     <div class="foot-links">
+      <a href="/themes">Themes</a>
       <a href="/terms">Terms of Use</a>
       <a href="/privacy">Privacy Policy</a>
       <a href="/terms#copyright">Copyright and credits</a>
@@ -567,7 +581,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     tags: ['Ranked grinder', 'Voice chat OK', 'Looking for duo'],
     discord: 'kaelith', xhandle: '', twitch: '', youtube: '', times: 'Evenings · Weekends', langs: 'IT · EN',
     show: { avatar: true, level: true, server: true, rank: true, role: true, champs: true, stats: true, tagline: true, roles: true, tags: true, contacts: true, ctop: true, watermark: true },
-    guide: true, bgMode: 'splash', preset: 'rift', splash: '', skin: 0, bgX: 0.5, bgY: 0.35, bgZoom: 1, solid: '#1b2030', dim: 0.35, accent: '#8199f2'
+    guide: true, bgMode: 'splash', preset: 'rift', splash: '', skin: 0, bgX: 0.5, bgY: 0.35, bgZoom: 1, solid: '#1b2030', dim: 0.35, accent: '#8199f2', theme: 'classic'
   };
   const KEY = 'riftcard:v1';
   let S = structuredClone(DEFAULTS);
@@ -639,7 +653,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   }
   function rankTitle() { const [t, , div] = tierInfo(); return div ? `${t} ${S.division}` : t; }
   const DISPLAY = "'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif";
-  function font(sz, wt, d) { ctx.font = `${wt} ${Math.round(sz)}px ${d ? DISPLAY : 'Inter, system-ui, sans-serif'}`; }
+  function font(sz, wt, d) { ctx.font = `${wt} ${Math.round(d ? sz * (theme().displayScale || 1) : sz)}px ${d ? (theme().display || DISPLAY) : 'Inter, system-ui, sans-serif'}`; }
   function ellipsize(t, maxW) { if (ctx.measureText(t).width <= maxW) return t; while (t.length > 1 && ctx.measureText(t + '…').width > maxW) t = t.slice(0, -1); return t + '…'; }
   function fitSize(t, maxW, sz, wt, min) { while (sz > min) { font(sz, wt); if (ctx.measureText(t).width <= maxW) break; sz -= 2; } font(sz, wt); return sz; }
   function text(t, x, y, sz, wt, color, align = 'left', maxW, d) {
@@ -654,6 +668,122 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   function hexPath(c, cx, cy, r, rot = Math.PI / 6) { c.beginPath(); for (let i = 0; i < 6; i++) { const a = rot + i * Math.PI / 3; c[i ? 'lineTo' : 'moveTo'](cx + r * Math.cos(a), cy + r * Math.sin(a)); } c.closePath(); }
 
   // ---------- backgrounds (original, procedural) ----------
+
+  // ---------- themes: a style layer over any layout (colors, type, overlay, frame) ----------
+  // Decorations are original drawings in the spirit of each skin line; no logos.
+  function star4(x, y, r, color) {
+    ctx.save(); ctx.fillStyle = color; ctx.beginPath();
+    ctx.moveTo(x, y - r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.quadraticCurveTo(x, y, x, y + r);
+    ctx.quadraticCurveTo(x, y, x - r, y); ctx.quadraticCurveTo(x, y, x, y - r); ctx.fill(); ctx.restore();
+  }
+  function star5(x, y, r, color) {
+    ctx.save(); ctx.fillStyle = color; ctx.beginPath();
+    for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr2 = i % 2 ? r * .45 : r; ctx[i ? 'lineTo' : 'moveTo'](x + rr2 * Math.cos(a), y + rr2 * Math.sin(a)); }
+    ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+  function grade(color) { ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = color; ctx.fillRect(0, 0, cv.width, cv.height); ctx.restore(); }
+  function bottomShade(W, H, a) { const g = ctx.createLinearGradient(0, H * .35, 0, H); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${a})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+  // Corner brackets; on the X banner the bottom-left one is skipped (X's profile picture sits there).
+  function brackets(W, H, inset, len, lw, color) {
+    ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineCap = 'square';
+    const c = [[inset, inset, 1, 1], [W - inset, inset, -1, 1], [W - inset, H - inset, -1, -1], [inset, H - inset, 1, -1]];
+    c.forEach(([x, y, dx, dy], i) => {
+      if (i === 3 && S.format === 'banner') return;
+      ctx.beginPath(); ctx.moveTo(x, y + dy * len); ctx.lineTo(x, y); ctx.lineTo(x + dx * len, y); ctx.stroke();
+    });
+    ctx.restore();
+  }
+  const THEMES = {
+    classic: { name: 'Classic', blurb: 'The clean default. Lets the splash do the talking.' },
+    kda: {
+      name: 'K/DA', blurb: 'Black, violet and gold with stage lights and sparkles, like a pop-idol concert.',
+      accent: '#E2B6FF', display: "'Syncopate', 'Arial Black', sans-serif", displayScale: .72,
+      ink: { main: '#FFF6FD', sub: 'rgba(255,226,246,.78)', chip: 'rgba(28,8,44,.6)', line: 'rgba(255,255,255,.2)', dark: false },
+      suggest: ['ahri', 'K/DA All Out Ahri'],
+      overlay(W, H) {
+        grade('rgb(176,140,214)');
+        ctx.save(); ctx.globalCompositeOperation = 'screen';
+        [[.18, '#FF5FD2'], [.52, '#9B6BFF'], [.86, '#FF8AE2']].forEach(([fx, col]) => {
+          const x = W * fx, g = ctx.createLinearGradient(x, 0, x, H);
+          g.addColorStop(0, col + '55'); g.addColorStop(1, col + '00');
+          ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - W * .02, -10); ctx.lineTo(x + W * .02, -10); ctx.lineTo(x + W * .16, H); ctx.lineTo(x - W * .16, H); ctx.closePath(); ctx.fill();
+        });
+        ctx.restore();
+        bottomShade(W, H, .6);
+      },
+      frame(W, H) {
+        const m = Math.min(W, H), ins = m * .035;
+        ctx.save(); ctx.strokeStyle = 'rgba(233,196,106,.55)'; ctx.lineWidth = Math.max(1.5, m * .002); ctx.strokeRect(ins, ins, W - ins * 2, H - ins * 2); ctx.restore();
+        brackets(W, H, ins, m * .07, Math.max(3, m * .006), '#E9C46A');
+        const rand = rng(5);
+        for (let i = 0; i < 14; i++) {
+          const x = W * (.45 + rand() * .52), y = H * (.05 + rand() * .45), sz = m * (.006 + rand() * .016);
+          star4(x, y, sz, i % 3 ? 'rgba(255,240,200,.85)' : '#E9C46A');
+        }
+      }
+    },
+    truedamage: {
+      name: 'True Damage', blurb: 'Black and gold with neon-lime tape, halftone and a holo edge. Hip-hop energy.',
+      accent: '#C6FF3D', display: "'Bungee', 'Arial Black', sans-serif", displayScale: .8,
+      ink: { main: '#FFFFFF', sub: 'rgba(255,255,255,.75)', chip: 'rgba(0,0,0,.6)', line: 'rgba(255,255,255,.2)', dark: false },
+      suggest: ['ekko', 'True Damage Ekko'],
+      overlay(W, H) {
+        grade('rgb(178,176,166)');
+        const m = Math.min(W, H), step = m * .028;
+        ctx.save(); ctx.fillStyle = 'rgba(231,184,74,.22)';
+        for (let y = 0; y < H * .55; y += step) for (let x = W * .55; x < W; x += step) {
+          const k = ((x - W * .55) / (W * .45)) * (1 - y / (H * .55)); if (k <= .05) continue;
+          ctx.beginPath(); ctx.arc(x, y, step * .32 * k, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+        bottomShade(W, H, .55);
+      },
+      frame(W, H) {
+        const m = Math.min(W, H), t = m * .012;
+        ctx.save(); ctx.fillStyle = '#E7B84A'; ctx.fillRect(0, 0, W, t); ctx.fillRect(W - t, 0, t, H); ctx.restore();
+        // lime tape across the top-right corner
+        ctx.save(); ctx.translate(W, 0); ctx.rotate(Math.PI / 4);
+        const bw = m * .055, off = m * .085;
+        ctx.fillStyle = '#C6FF3D'; ctx.fillRect(-m, off, m * 2, bw);
+        ctx.fillStyle = 'rgba(0,0,0,.85)';
+        for (let x = -m; x < m; x += bw * .9) { ctx.beginPath(); ctx.moveTo(x, off + bw * .25); ctx.lineTo(x + bw * .3, off + bw * .5); ctx.lineTo(x, off + bw * .75); ctx.lineTo(x + bw * .12, off + bw * .5); ctx.closePath(); ctx.fill(); }
+        ctx.restore();
+        // holographic edge along the bottom
+        const g = ctx.createLinearGradient(0, 0, W, 0);
+        ['#7CF7FF', '#C6FF3D', '#FFE36B', '#FF8AE2', '#9B8CFF'].forEach((c, i, a) => g.addColorStop(i / (a.length - 1), c));
+        ctx.fillStyle = g; ctx.fillRect(S.format === 'banner' ? 430 : 0, H - t * .7, W, t * .7);
+      }
+    },
+    dynasty: {
+      name: 'Red Dynasty', blurb: 'Red, black and white with championship stars. For fans of the red-and-black dynasty.',
+      accent: '#FF2B4A', display: "'Teko', 'Arial Narrow', sans-serif", displayScale: 1.12,
+      ink: { main: '#FFFFFF', sub: 'rgba(255,255,255,.74)', chip: 'rgba(0,0,0,.5)', line: 'rgba(255,255,255,.22)', dark: false },
+      suggest: ['lee-sin', 'God Fist Lee Sin'],
+      overlay(W, H) {
+        grade('rgb(225,170,170)');
+        const g = ctx.createLinearGradient(W * .4, 0, W, H); g.addColorStop(0, 'rgba(226,1,45,0)'); g.addColorStop(1, 'rgba(226,1,45,.45)');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        const m = Math.min(W, H);
+        ctx.save(); ctx.globalAlpha = .55;
+        [[.66, '#E2012D', .05], [.73, '#FFFFFF', .008], [.76, '#E2012D', .02]].forEach(([fx, col, w]) => {
+          ctx.fillStyle = col; ctx.beginPath(); const x = W * fx, ww = m * w * 3, sk = H * .35;
+          ctx.moveTo(x + sk, 0); ctx.lineTo(x + sk + ww, 0); ctx.lineTo(x + ww, H); ctx.lineTo(x, H); ctx.closePath(); ctx.fill();
+        });
+        ctx.restore();
+        bottomShade(W, H, .6);
+      },
+      frame(W, H) {
+        const m = Math.min(W, H), ins = m * .03;
+        ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = Math.max(1.5, m * .0025);
+        ctx.strokeRect(ins, ins, W - ins * 2, H - ins * 2); ctx.restore();
+        ctx.fillStyle = '#E2012D'; ctx.fillRect(ins, ins, m * .12, Math.max(4, m * .008));
+        const r = m * .016, gap = r * 2.6, cx = W / 2 - gap * 2;
+        for (let i = 0; i < 5; i++) star5(cx + i * gap, ins + r * 2.2, r, '#D4AF37');
+      }
+    }
+  };
+  function theme() { return THEMES[S.theme] || THEMES.classic; }
+
   const PRESETS = {
     rift: { label: 'Rift', ink: 'light', draw(c, W, H, ac) {
       const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#0c101d'); g.addColorStop(1, '#1a2140'); c.fillStyle = g; c.fillRect(0, 0, W, H);
@@ -701,6 +831,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   };
 
   function ink() {
+    if (theme().ink) return theme().ink;
     let dark = false;
     if (S.bgMode === 'preset') dark = PRESETS[S.preset].ink === 'dark';
     else if (S.bgMode === 'solid') dark = lum(S.solid) > .4;
@@ -1092,7 +1223,9 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     drawBackground(W, H);
     const I = ink();
     if (!I.dark) { const g = ctx.createLinearGradient(0, 0, W * .7, 0); g.addColorStop(0, 'rgba(0,0,0,.28)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+    if (theme().overlay) theme().overlay(W, H);
     LAYOUTS[S.layout](W, H, I);
+    if (theme().frame) theme().frame(W, H);
     if (S.format === 'banner' && S.guide && !exporting) drawGuide(W, H);
     $('dims').textContent = dims; $('fitfor').textContent = fit;
     const desc = `${S.name}${S.tag ? '#' + S.tag : ''}, ${rankLabel()}, ${S.role}`;
@@ -1253,6 +1386,28 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   });
   tilt.addEventListener('pointerleave', () => { tilt.style.transition = 'transform 300ms ease-out'; tilt.style.transform = ''; tilt.classList.remove('lit'); });
 
+  // ----- themes -----
+  $('themes').innerHTML = Object.entries(THEMES).map(([id, t]) => `<button type="button" class="theme" data-theme="${id}"><img src="themes/${id}-t.webp" alt="" width="90" height="112" loading="lazy"><span>${t.name}</span></button>`).join('');
+  function applySuggest(t) {
+    const [slug, skinName] = t.suggest || []; const c = byslug.get(slug); if (!c) return false;
+    const i = (c.k || []).indexOf(skinName); if (i < 0) return false;
+    crossfade(); S.splash = slug; S.skin = i; S.bgMode = 'splash'; return true;
+  }
+  function setTheme(id, withSkin) {
+    if (!THEMES[id]) return;
+    crossfade(); S.theme = id; if (THEMES[id].accent) S.accent = THEMES[id].accent;
+    if (withSkin) applySuggest(THEMES[id]);
+    paintThumbs(); afterChange();
+  }
+  $('themes').addEventListener('click', e => { const b = e.target.closest('.theme'); if (b) setTheme(b.dataset.theme); });
+  $('theme-suggest').addEventListener('click', () => { if (applySuggest(theme())) afterChange(); });
+  function syncTheme() {
+    document.querySelectorAll('.theme').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.theme === S.theme)));
+    const sg = theme().suggest, btn = $('theme-suggest');
+    const using = sg && S.bgMode === 'splash' && splashSlug() === sg[0] && (byslug.get(sg[0])?.k || [])[S.skin] === sg[1];
+    btn.hidden = !sg || using || !byslug.size; if (sg) btn.textContent = `Try it with the ${sg[1]} skin`;
+  }
+
   // ----- skins -----
   let skinsFor = '';
   function renderSkins() {
@@ -1326,7 +1481,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     document.querySelectorAll('[data-role]').forEach(b => b.setAttribute('aria-pressed', String(S.roles[b.dataset.role] === b.dataset.state)));
     document.querySelectorAll('.tagchip').forEach(b => b.setAttribute('aria-pressed', String(S.tags.includes(b.dataset.tag))));
     cv.classList.toggle('draggable', canDrag());
-    renderSlots(); renderSkins();
+    renderSlots(); renderSkins(); syncTheme();
     if ($('f-splash').options.length > 1) $('f-splash').value = S.splash || '';
   }
   function afterChange() { syncControls(); paintSplashThumb(); render(); }
@@ -1459,7 +1614,10 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     CHAMPS = list; BY_NAME = new Map(list.map(c => [c.n.toLowerCase(), c])); list.forEach(c => byslug.set(c.s, c));
     $('champ-search').placeholder = `Search ${list.length} champions`;
     $('f-splash').insertAdjacentHTML('beforeend', list.map(c => `<option value="${c.s}">${c.n}</option>`).join(''));
-    buildGrid(); afterChange();
+    buildGrid();
+    const qt = new URLSearchParams(location.search).get('theme');
+    if (qt && THEMES[qt]) { setTheme(qt, true); selectTab('tab-card'); history.replaceState(null, '', location.pathname); }
+    afterChange();
   }).catch(() => { $('champ-note').hidden = false; $('champ-note').textContent = 'The champion list could not load. Reload the page to try again.'; });
 
   // ---------- in-app browser notice ----------
@@ -1477,7 +1635,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   const _draw = draw;
   draw = function () { _draw(); fitPreview(); };
   syncControls(); paintThumbs(); paintSplashThumb(); draw();
-  if (document.fonts) Promise.all(['700 80px "Barlow Condensed"', '600 20px Inter', '500 20px Inter', '700 20px Inter'].map(f => document.fonts.load(f))).then(() => draw()).catch(() => {});
+  if (document.fonts) Promise.all(['700 80px "Barlow Condensed"', '600 20px Inter', '500 20px Inter', '700 20px Inter', '700 40px Syncopate', '400 40px Bungee', '600 40px Teko'].map(f => document.fonts.load(f))).then(() => draw()).catch(() => {});
 })();
 </script>
 </body>

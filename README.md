@@ -31,6 +31,7 @@ Everything runs in the browser. Nothing is sent to a server, and images you uplo
 | `ranks/` | Rank emblems (webp) |
 | `terms.html`, `privacy.html`, `legal.css` | Terms of Use (with copyright and credits) and Privacy Policy |
 | `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-512.png`, `site.webmanifest` | Site icons (the gold hexagon logo) |
+| `themes.html`, `themes/` | Themes page and the sample images used there and in the theme picker |
 | `og.jpg` | Link preview image for X, Discord and other sites |
 | `fonts/` | Self-hosted Inter and Barlow Condensed (SIL OFL 1.1, licenses included) |
 | `DESIGN.md` | Design system: color, type, spacing, components, motion |

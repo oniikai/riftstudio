@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Card themes · Rift Card Studio</title>
+<meta name="description" content="Themes for your Wild Rift card: K/DA, True Damage, Red Dynasty and more. Every theme works with any layout, skin and format.">
+<link rel="canonical" href="https://riftcardstudio.vercel.app/themes">
+<meta name="theme-color" content="#0B1015">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta property="og:title" content="Card themes · Rift Card Studio">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://riftcardstudio.vercel.app/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/legal.css">
+<style>
+.doc { max-width: 1080px; }
+.intro { margin: 0 0 40px; max-width: 60ch; color: var(--text-muted); font-size: 17px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 480px), 1fr)); gap: 24px; }
+.t { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 20px; padding: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 4px; align-items: start; }
+.t > img { width: 100%; height: auto; border-radius: 2px; display: block; }
+.t .info { display: grid; gap: 12px; min-width: 0; }
+.t h2 { margin: 0; }
+.t p { margin: 0; color: var(--text-muted); }
+.t .banner { width: 100%; height: auto; border-radius: 2px; display: block; }
+.use { justify-self: start; display: inline-flex; align-items: center; height: 44px; padding: 0 18px; border-radius: 4px; background: var(--primary); color: #03181C; font-weight: 700; text-decoration: none; }
+.use:hover { filter: brightness(1.1); }
+.skin { font-size: 14px; color: var(--text-muted); }
+@media (max-width: 560px) { .t { grid-template-columns: 1fr; } .t > img { max-width: 280px; } }
+</style>
+</head>
+<body>
+<main class="doc">
+  <div class="topbar">
+    <a class="brand" href="/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7l9-5Zm0 4.3L6.7 9.2v5.6L12 17.7l5.3-2.9V9.2L12 6.3Z"/></svg>Rift Card Studio</a>
+    <a class="back" href="/">Back to the card maker</a>
+  </div>
+
+  <h1>Card themes</h1>
+  <p class="intro">A theme changes the colors, lettering and decorations of your card. Every theme works with any layout, format and background, and you can switch at any time in the Card tab.</p>
+
+  <div class="grid">
+    <section class="t">
+      <img src="/themes/kda.webp" alt="Team-up card in the K/DA theme" width="540" height="675" loading="lazy">
+      <div class="info">
+        <h2>K/DA</h2>
+        <p>Black, violet and gold with stage lights and sparkles, like a pop-idol concert.</p>
+        <img class="banner" src="/themes/kda-banner.webp" alt="X banner in the K/DA theme" width="900" height="300" loading="lazy">
+        <span class="skin">Opens with the K/DA All Out Ahri skin.</span>
+        <a class="use" href="/?theme=kda">Use this theme</a>
+      </div>
+    </section>
+    <section class="t">
+      <img src="/themes/truedamage.webp" alt="Team-up card in the True Damage theme" width="540" height="675" loading="lazy">
+      <div class="info">
+        <h2>True Damage</h2>
+        <p>Black and gold with neon-lime tape, halftone dots and a holographic edge. Hip-hop energy.</p>
+        <img class="banner" src="/themes/truedamage-banner.webp" alt="X banner in the True Damage theme" width="900" height="300" loading="lazy">
+        <span class="skin">Opens with the True Damage Ekko skin.</span>
+        <a class="use" href="/?theme=truedamage">Use this theme</a>
+      </div>
+    </section>
+    <section class="t">
+      <img src="/themes/dynasty.webp" alt="Team-up card in the Red Dynasty theme" width="540" height="675" loading="lazy">
+      <div class="info">
+        <h2>Red Dynasty</h2>
+        <p>Red, black and white with championship stars, for fans of the red-and-black dynasty.</p>
+        <img class="banner" src="/themes/dynasty-banner.webp" alt="X banner in the Red Dynasty theme" width="900" height="300" loading="lazy">
+        <span class="skin">Opens with the God Fist Lee Sin skin.</span>
+        <a class="use" href="/?theme=dynasty">Use this theme</a>
+      </div>
+    </section>
+    <section class="t">
+      <img src="/themes/classic.webp" alt="Team-up card in the Classic theme" width="540" height="675" loading="lazy">
+      <div class="info">
+        <h2>Classic</h2>
+        <p>The clean default. No decorations, so the splash art does the talking.</p>
+        <img class="banner" src="/themes/classic-banner.webp" alt="X banner in the Classic theme" width="900" height="300" loading="lazy">
+        <span class="skin">Keeps your current background.</span>
+        <a class="use" href="/?theme=classic">Use this theme</a>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <a href="/">Card maker</a>
+    <a href="/terms">Terms of Use</a>
+    <a href="/privacy">Privacy Policy</a>
+    <span>Themes are fan-made and not affiliated with Riot Games or any esports team. Skin art © Riot Games.</span>
+  </footer>
+</main>
+</body>
+</html>

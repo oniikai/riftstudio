@@ -72,6 +72,22 @@ and stats, because cards need narrow letters.
   change, a shine when a tier is picked, a check mark after Download/Copy.
 - All of it is off under `prefers-reduced-motion`.
 
+## Card themes
+
+A theme is a style layer on any layout and format: display font, ink colors, accent, an
+overlay drawn over the background and a frame drawn over the content. Each can suggest a skin.
+Decorations are original drawings; no logos of Riot skin lines or esports teams.
+
+| Theme | Display font | Accent | Look |
+|---|---|---|---|
+| Classic | Barlow Condensed | user's choice | No decoration |
+| K/DA | Syncopate | `#E2B6FF` | Violet grade, stage light beams, gold frame, brackets and sparkles |
+| True Damage | Bungee | `#C6FF3D` | Halftone dots, gold bars, lime tape corner, holographic bottom edge |
+| Red Dynasty | Teko | `#FF2B4A` | Red grade, diagonal slashes, white frame, five gold stars |
+
+On the X banner, theme decorations stay out of the profile-picture area too.
+Samples live in `themes/` (regenerate after changing a theme); `/themes` shows them.
+
 ## Card canvas
 
 - Sizes: banner 1500×500 (X header), card 1080×1350, square 1080×1080.
