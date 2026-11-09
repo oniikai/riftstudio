@@ -66,9 +66,11 @@ button, input, select { font: inherit; color: inherit; }
 a { color: var(--link); text-underline-offset: 3px; }
 .wrap { max-width: 1400px; margin: 0 auto; padding-block: 0 48px; display: grid; gap: 24px; }
 /* Small tracked uppercase labels, as on esports sites. */
-.label, .sect, .foot-links a {
-  font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
-}
+.foot-links a { font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+/* Section headings in the controls: display face, white, with a short blue tick so they scan at a glance. */
+.label, .sect { font: 400 19px/1.1 var(--display); letter-spacing: .03em; text-transform: uppercase; color: var(--text); }
+.label::before, .sect::before { content: ""; display: inline-block; width: 3px; height: .8em; margin-right: 8px; background: var(--accent); vertical-align: -1px; }
+.label b { font-weight: 400; color: var(--link); }
 
 /* nav */
 .nav {
@@ -141,8 +143,7 @@ a { color: var(--link); text-underline-offset: 3px; }
 .tabs button[aria-selected=true] { color: var(--text); box-shadow: inset 0 -2px 0 var(--accent); }
 .panel { display: grid; gap: 22px; padding: 20px 16px 22px; }
 .field-group { display: grid; gap: 8px; }
-.label { color: var(--muted); }
-.sect { color: var(--gold); padding-top: 18px; border-top: 1px solid var(--line); }
+.sect { font-size: 23px; padding-top: 18px; border-top: 1px solid var(--line); }
 .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 label.f { display: grid; gap: 6px; font-size: 13px; font-weight: 500; color: var(--muted); min-width: 0; }
 input[type=text], input[type=number], input[type=search], select {
@@ -243,8 +244,10 @@ input[type=range] { width: 100%; accent-color: var(--accent); height: 28px; }
 
 /* team-up */
 .roles-table { display: grid; gap: 6px; }
-.role-row { display: grid; grid-template-columns: 72px 1fr; gap: 8px; align-items: center; }
-.role-row > span { font-size: 13px; font-weight: 600; }
+.role-row { display: grid; grid-template-columns: 92px 1fr; gap: 8px; align-items: center; }
+.role-row > span { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
+.role-row .rn { font-style: normal; }
+.role-row > span svg { width: 22px; height: 22px; flex: none; color: var(--gold); }
 .role-row .seg button { height: 34px; font-size: 13px; }
 .tagchips { display: flex; flex-wrap: wrap; gap: 6px; }
 .tagchip { min-height: 34px; padding: 4px 12px; border-radius: var(--r); border: 1px solid var(--line); background: var(--panel-2); font-size: 13px; font-weight: 600; cursor: pointer; color: var(--muted); }
@@ -317,6 +320,13 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
 }
 @media (max-width: 420px) {
   .row { grid-template-columns: 1fr; }
+  .role-row { grid-template-columns: 84px 1fr; gap: 6px; }
+  .role-row > span { gap: 6px; }
+  .role-row .seg button { font-size: 12px; padding: 0 1px; }
+}
+@media (max-width: 360px) {
+  .role-row { grid-template-columns: 26px 1fr; }
+  .role-row .rn { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .seg button { font-size: 13px; padding: 0 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -377,7 +387,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
         <button type="button" role="tab" id="tab-card" aria-controls="p-card">Card</button>
         <button type="button" role="tab" id="tab-player" aria-controls="p-player">Player</button>
         <button type="button" role="tab" id="tab-mains" aria-controls="p-mains">Champions</button>
-        <button type="button" role="tab" id="tab-team" aria-controls="p-team">Teammates</button>
+        <button type="button" role="tab" id="tab-team" aria-controls="p-team" title="Looking for group: roles, playstyle and contacts">LFG</button>
         <button type="button" role="tab" id="tab-look" aria-controls="p-look">Look</button>
       </div>
 
@@ -500,7 +510,10 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
             <label class="f">X handle<input type="text" id="f-x" data-k="xhandle" maxlength="16" autocomplete="off" placeholder="@name"></label>
           </div>
           <div class="row">
+            <label class="f">TikTok<input type="text" id="f-tiktok" data-k="tiktok" maxlength="25" autocomplete="off" placeholder="@name"></label>
             <label class="f">Twitch<input type="text" id="f-twitch" data-k="twitch" maxlength="25" autocomplete="off"></label>
+          </div>
+          <div class="row">
             <label class="f">YouTube<input type="text" id="f-yt" data-k="youtube" maxlength="30" autocomplete="off"></label>
           </div>
           <div class="row">
@@ -604,7 +617,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     winrate: '58.4', games: '1240', kda: '4.2', mvp: '312',
     roles: { 'Baron Lane': 'no', 'Jungle': 'norm', 'Mid Lane': 'main', 'Dragon Lane': 'sub', 'Support': '' },
     tags: ['Ranked grinder', 'Voice chat OK', 'Looking for duo'],
-    discord: 'kaelith', xhandle: '', twitch: '', youtube: '', times: 'Evenings · Weekends', langs: 'IT · EN',
+    discord: 'kaelith', xhandle: '', tiktok: '', twitch: '', youtube: '', times: 'Evenings · Weekends', langs: 'IT · EN',
     show: { avatar: true, level: true, server: true, rank: true, role: true, champs: true, stats: true, tagline: true, roles: true, tags: true, contacts: true, ctop: true, watermark: true },
     guide: true, bgMode: 'splash', preset: 'rift', splash: '', skin: 0, bgX: 0.5, bgY: 0.35, bgZoom: 1, solid: '#1b2030', dim: 0.35, accent: '#8199f2', theme: 'classic', fx: 'none', fxAmt: 0.8, textFx: 'flat'
   };
@@ -1258,6 +1271,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     const c = [];
     if (S.discord) c.push(['Discord', S.discord]);
     if (S.xhandle) c.push(['X', '@' + S.xhandle.replace(/^@/, '')]);
+    if (S.tiktok) c.push(['TikTok', '@' + S.tiktok.replace(/^@/, '')]);
     if (S.twitch) c.push(['Twitch', S.twitch]);
     if (S.youtube) c.push(['YouTube', S.youtube]);
     if (S.times) c.push(['Plays', S.times]);
@@ -1465,7 +1479,16 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
 
   $('f-server').innerHTML = SERVERS.map(v => `<option>${v}</option>`).join('');
   $('heads').innerHTML = HEADS.map(h => `<button type="button" value="${h}">${h.replace(' champions', '')}</button>`).join('');
-  $('roles-table').innerHTML = ROLES.map(r => `<div class="role-row"><span>${SHORT[r]}</span><div class="seg" role="group" aria-label="${r}">${ROLE_STATES.map(([k, l]) => `<button type="button" data-role="${r}" data-state="${k}">${l}</button>`).join('')}</div></div>`).join('');
+  // League position icons © Riot Games (Community Dragon), recolored to the UI.
+  const ROLE_ICON = {
+    'Baron Lane': '<path opacity=".45" fill-rule="evenodd" d="M21,14H14v7h7V14Zm5-3V26L11.014,26l-4,4H30V7.016Z"/><polygon points="4 4 4.003 28.045 9 23 9 9 23 9 28.045 4.003 4 4"/>',
+    'Jungle': '<path fill-rule="evenodd" d="M25,3c-2.128,3.3-5.147,6.851-6.966,11.469A42.373,42.373,0,0,1,20,20a27.7,27.7,0,0,1,1-3C21,12.023,22.856,8.277,25,3ZM13,20c-1.488-4.487-4.760-6.966-9-9,3.868,3.136,4.422,7.52,5,12l3.743,3.312C14.215,27.917,16.527,30.451,17,31c4.555-9.445-3.366-20.8-8-28C11.67,9.573,13.717,13.342,13,20Zm8,5a15.271,15.271,0,0,1,0,2l4-4c0.578-4.48,1.132-8.864,5-12C24.712,13.537,22.134,18.854,21,25Z"/>',
+    'Mid Lane': '<path opacity=".45" fill-rule="evenodd" d="M30,12.968l-4.008,4L26,26H17l-4,4H30ZM16.979,8L21,4H4V20.977L8,17,8,8h8.981Z"/><polygon points="25 4 4 25 4 30 9 30 30 9 30 4 25 4"/>',
+    'Dragon Lane': '<path opacity=".45" fill-rule="evenodd" d="M13,20h7V13H13v7ZM4,4V26.984l3.955-4L8,8,22.986,8l4-4H4Z"/><polygon points="29.997 5.955 25 11 25 25 11 25 5.955 29.997 30 30 29.997 5.955"/>',
+    'Support': '<path fill-rule="evenodd" d="M26,13c3.535,0,8-4,8-4H23l-3,3,2,7,5-2-3-4h2ZM22,5L20.827,3H13.062L12,5l5,6Zm-5,9-1-1L13,28l4,3,4-3L18,13ZM11,9H0s4.465,4,8,4h2L7,17l5,2,2-7Z"/>'
+  };
+  const roleSvg = r => `<svg viewBox="0 0 34 34" fill="currentColor" aria-hidden="true">${ROLE_ICON[r] || ''}</svg>`;
+  $('roles-table').innerHTML = ROLES.map(r => `<div class="role-row"><span title="${SHORT[r]}">${roleSvg(r)}<i class="rn">${SHORT[r]}</i></span><div class="seg" role="group" aria-label="${r}">${ROLE_STATES.map(([k, l]) => `<button type="button" data-role="${r}" data-state="${k}">${l}</button>`).join('')}</div></div>`).join('');
   function renderTags() {
     const all = [...TAGS, ...S.tags.filter(t => !TAGS.includes(t))];
     $('tagchips').innerHTML = all.map(t => `<button type="button" class="tagchip" data-tag="${t.replace(/"/g, '&quot;')}" aria-pressed="${S.tags.includes(t)}">${t.replace(/</g, '&lt;')}</button>`).join('');

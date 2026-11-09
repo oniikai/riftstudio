@@ -14,7 +14,7 @@ Everything runs in the browser. Nothing is sent to a server, and images you uplo
 - All 142 champions with portraits, searchable picker, up to 5 champions with a heading of your choice
 - Every skin on the official site as a background; drag the preview to move it, scroll or pinch to zoom
 - All 11 rank tiers with their emblems, Iron to Sovereign
-- Per-lane roles (Main, Sub, Normals, No), up to 6 playstyle tags, Discord / X / Twitch / YouTube, play times and languages
+- Per-lane roles (Main, Sub, Normals, No), up to 6 playstyle tags, Discord / X / TikTok / Twitch / YouTube, play times and languages
 - Your own picture or background image, presets, solid colors, accent colors
 - Download PNG, copy image, and a "Post on X" link with pre-filled text and the site link
 - A notice for in-app browsers (X, Instagram, Discord...) where saving images often fails

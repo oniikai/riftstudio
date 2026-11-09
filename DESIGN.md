@@ -45,7 +45,7 @@ The card canvas keeps Barlow Condensed by default; each theme can set its own di
 - Studio: the stage hugs the card at its real shape (no empty box around portrait cards), with
   the size note and Download / Copy / Post centered under it. Controls panel 420px on the right.
 - Controls: five tabs, one job each. Card (format, layout, what shows), Player (ID, rank, stats),
-  Champions (5 slots, leaderboard), Teammates (roles, playstyle, contacts), Look (background,
+  Champions (5 slots, leaderboard), LFG (looking for group: roles with position icons, playstyle, contacts), Look (background,
   splash champion, skin, position, accent). The background is chosen only in Look.
 - One blue primary per screen: Download.
 - Phone: description and contact link hidden, preview pinned at the top, action bar fixed at the bottom.
