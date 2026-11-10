@@ -110,8 +110,11 @@ Heartsteel then draw their own name treatment.
   three sharp glints. Holo is silver foil with pastel colours sweeping diagonally, fine diffraction
   lines and a sheen band.
 - **Neon** is a tube along the letter outlines: wide faint bloom, a coloured halo and a white-hot core.
-- **Glass** cuts a blurred, refracted, frosted copy of the art to the letters, with a prism edge
-  (red/cyan), a lit upper rim and a reflection streak; on light backgrounds it frosts dark instead.
+- **Gold** is a chiselled title effect: a bevel band around every letter (lit upper-left faces, dark
+  lower-right), an inset warm gold face with a horizon band, a brown extrusion and a warm shadow.
+- **Glass** is thick clear glass: a blurred letter mask works as a height map whose slope bends the
+  art behind (refraction), lights a soft pillow bevel from the top left and paints thin-film rainbow
+  colours on the rounded edges; the body is milky and bright, with a few droplets on the surface.
 - **Ink bleed** spreads and roughens the edges with noise and adds a few droplets.
 - **Glitch** (from Heartsteel: scuffed, sliced) and **RGB split** (from True Damage) use the text
   colour and switch blend modes on light backgrounds so they stay readable.
