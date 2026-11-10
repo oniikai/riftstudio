@@ -940,7 +940,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   // Metal = horizontal bands of light and dark (a reflected horizon), a dark rim and a soft drop shadow.
   const TEXT_FX = {
     flat: { name: 'Flat' },
-    chrome: { name: 'Chrome', bands: ['#FFFFFF', '#E4E9EF', '#9AA3AE', '#2A2F37', '#59626D', '#D9E0E7', '#FFFFFF', '#AEB7C1'], rim: '#14181F' },
+    chrome: { name: 'Chrome', retro: true, bands: ['#FFFFFF', '#E4E9EF', '#9AA3AE', '#2A2F37', '#59626D', '#D9E0E7', '#FFFFFF', '#AEB7C1'], rim: '#14181F' },
     gold: { name: 'Gold', chisel: true, bands: ['#FFF8DC', '#F5D98C', '#C79A3B', '#5A3A0C', '#8F6420', '#F1D07A', '#FFF1C2', '#C69540'], rim: '#3A2306' },
     iri: { name: 'Iridescent', bands: ['#FFFFFF', '#FFD6F4', '#B79CFF', '#2B1F4A', '#5FD8FF', '#FFE3F6', '#FFFFFF', '#C7B6FF'], rim: '#140B24', glow: 'rgba(255,140,230,.45)' },
     neon: { name: 'Neon' },
@@ -1063,6 +1063,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   const fxC2 = document.createElement('canvas');
   function metalText(t, x, y, x0, x1, asc, desc, h, spec) {
     if (spec.chisel) { goldText(t, x, y, x0, x1, asc, desc, h, spec); return; }
+    if (spec.retro) { retroChrome(t, x, y, x0, x1, asc, desc, h); return; }
     const pad = Math.ceil(h * .3), [g, w, hh] = wordLayer(x0, x1, asc, desc, pad), lx = pad + (x - x0), ly = pad + asc;
     const fg = g.createLinearGradient(0, ly - asc, 0, ly + desc); spec.bands.forEach((c, i) => fg.addColorStop(BAND_STOPS[i], c));
     g.fillStyle = fg; g.fillText(t, lx, ly);
@@ -1134,6 +1135,46 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     ctx.shadowColor = 'transparent';
     for (let i = depth; i > 0; i--) { ctx.fillStyle = i > depth * .5 ? '#3E2406' : '#6B4410'; ctx.fillText(t, x, y + i); }
     ctx.drawImage(fxC, x0 - pad, y - asc - pad);
+    ctx.restore();
+  }
+  // 80s retro chrome: a sky-to-horizon face (lavender pink, a white horizon line, then deep blue ground
+  // brightening to the bottom), bright inner edge with a dark outline, a thick violet extrusion, a blue
+  // bloom behind, and star flares on a few corners.
+  function retroChrome(t, x, y, x0, x1, asc, desc, h) {
+    const pad = Math.ceil(h * .35), [g, w, hh] = wordLayer(x0, x1, asc, desc, pad), lx = pad + (x - x0), ly = pad + asc, top = ly - asc, bot = ly + desc;
+    const face = g.createLinearGradient(0, top, 0, bot);
+    [['#FFFFFF', 0], ['#F9E3F5', .15], ['#DCC6F3', .38], ['#BBA5EE', .56], ['#FFF6FF', .6], ['#0C1040', .612], ['#141C70', .72], ['#2638B0', .84], ['#7F98FF', .95], ['#E6ECFF', 1]].forEach(([c, o]) => face.addColorStop(o, c));
+    g.fillStyle = face; g.fillText(t, lx, ly);
+    g.globalCompositeOperation = 'source-atop'; g.globalAlpha = .06; g.fillStyle = g.createPattern(grainTile(), 'repeat'); g.fillRect(0, 0, w, hh); g.globalAlpha = 1;
+    // bevel: lit upper-left edge band
+    fxC2.width = w; fxC2.height = hh; const e = fxC2.getContext('2d'); e.font = g.font; e.textAlign = g.textAlign; e.textBaseline = 'alphabetic';
+    const o = Math.max(1.5, h * .04);
+    e.fillStyle = '#FFFFFF'; e.fillText(t, lx, ly); e.globalCompositeOperation = 'destination-out'; e.fillText(t, lx + o, ly + o);
+    g.globalAlpha = .55; g.drawImage(fxC2, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    // bright inner rim
+    g.save(); g.lineJoin = 'miter'; g.lineWidth = Math.max(1.5, h * .035); g.strokeStyle = 'rgba(255,236,255,.95)';
+    g.globalCompositeOperation = 'source-atop'; g.strokeText(t, lx, ly); g.restore();
+    const depth = Math.max(4, Math.round(h * .12));
+    ctx.save(); ctx.lineJoin = 'miter';
+    // bloom behind everything
+    ctx.shadowColor = 'rgba(125,140,255,1)'; ctx.shadowBlur = h * .9; ctx.fillStyle = 'rgba(110,120,255,.7)'; ctx.fillText(t, x, y + depth * .5); ctx.shadowBlur = h * .35; ctx.fillText(t, x, y + depth * .5);
+    ctx.shadowColor = 'transparent';
+    // extrusion: violet, darker toward the back, with a lit edge at each step
+    for (let i = depth; i > 0; i--) { const k = i / depth; ctx.fillStyle = `rgb(${Math.round(30 + 60 * (1 - k))},${Math.round(22 + 40 * (1 - k))},${Math.round(70 + 110 * (1 - k))})`; ctx.fillText(t, x, y + i); }
+    ctx.strokeStyle = 'rgba(190,170,255,.6)'; ctx.lineWidth = Math.max(1, h * .012); ctx.strokeText(t, x, y + depth);
+    // dark outline, then the face
+    ctx.strokeStyle = '#0E0A2A'; ctx.lineWidth = Math.max(2, h * .05); ctx.strokeText(t, x, y);
+    ctx.drawImage(fxC, x0 - pad, y - asc - pad);
+    // star flares on the first lit pixel of a few columns
+    const a = g.getImageData(0, 0, w, hh).data, r0 = rng(t.length * 11 + 5);
+    for (const f of [.08 + r0() * .1, .5 + r0() * .12, .86 + r0() * .1]) {
+      const cx = Math.round(pad + f * (x1 - x0)); let cy = -1;
+      for (let yy = 0; yy < hh; yy++) if (a[(yy * w + cx) * 4 + 3] > 160) { cy = yy; break; }
+      if (cy < 0) continue;
+      const gx = x0 - pad + cx, gy = y - asc - pad + cy, r = h * (.09 + r0() * .06);
+      ctx.save(); ctx.shadowColor = '#FFFFFF'; ctx.shadowBlur = r * 1.6; star4(gx, gy, r, '#FFFFFF');
+      ctx.globalAlpha = .6; ctx.fillStyle = '#FFFFFF'; ctx.fillRect(gx - r * 2.4, gy - .75, r * 4.8, 1.5); ctx.fillRect(gx - .75, gy - r * 1.8, 1.5, r * 3.6); ctx.restore();
+    }
     ctx.restore();
   }
   function rr(x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }

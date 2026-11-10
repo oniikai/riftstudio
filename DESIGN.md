@@ -104,7 +104,10 @@ A text style dresses the player's **name only**; rank, stats and labels stay fla
 one clear subject (as on premium posters). Every theme starts at Flat; K/DA, True Damage and
 Heartsteel then draw their own name treatment.
 
-- **Metals** (Chrome, Gold, Iridescent, Holo) are built in layers like real metal type: a drop
+- **Chrome** is 80s retro chrome: a sky-to-horizon face (lavender pink, a sharp white horizon, then a
+  deep blue ground brightening to the bottom), a bright inner rim and dark outline, a thick violet
+  extrusion, a blue bloom behind and star flares on a few corners.
+- **Metals** (Iridescent, Holo) are built in layers like real metal type: a drop
   shadow, a short extrusion for thickness, the banded face (a reflected horizon) with fine grain, a
   bevel lit from the top left (light band on upper-left edges, shade on lower-right), and two or
   three sharp glints. Holo is silver foil with pastel colours sweeping diagonally, fine diffraction
