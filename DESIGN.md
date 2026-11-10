@@ -100,10 +100,13 @@ placed and processed image is cached, so only moving the art or changing the eff
 
 ## Text styles
 
-The big lettering (name, rank, stat numbers) can be Flat, Chrome, Gold, Iridescent, Neon or Holo.
+The big lettering (name, rank, stat numbers) can be Flat, Chrome, Gold, Iridescent, Neon, Holo, Glass or Ink bleed.
 Metal styles are drawn with a vertical gradient of light and dark bands (a reflected horizon), a dark
 rim, a soft drop shadow and a thin highlight on the top edge. Neon is stacked glows in the accent
-color around a white core; Holo is a rainbow sweep. Every theme defaults to Flat: Finals keeps the metal in its chrome blades, and K/DA and True Damage draw their own username treatment and the Look tab can change it.
+color around a white core; Holo is a rainbow sweep. Glass cuts the art behind the letters, blurred,
+nudged like refraction and frosted, to the letter shapes, with a soft shadow, a lit upper rim and a
+reflection streak. Ink bleed blurs the letters and cuts them back with noise so the edges spread and
+roughen, with a few droplets near the edges. Under 48px both fall back to a simpler version. Every theme defaults to Flat: Finals keeps the metal in its chrome blades, and K/DA and True Damage draw their own username treatment and the Look tab can change it.
 
 ## Card canvas
 

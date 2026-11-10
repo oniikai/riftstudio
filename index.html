@@ -676,7 +676,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   try { const saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) S = { ...S, ...saved, show: { ...S.show, ...(saved.show || {}) } }; } catch (e) {}
   if (S.bgMode === 'image' || S.bgMode === 'preset') S.bgMode = 'splash';
   if (!FX_IDS.includes(S.fx)) S.fx = 'none';
-  if (!['flat', 'chrome', 'gold', 'iri', 'neon', 'holo'].includes(S.textFx)) S.textFx = 'flat';
+  if (!['flat', 'chrome', 'gold', 'iri', 'neon', 'holo', 'glass', 'ink'].includes(S.textFx)) S.textFx = 'flat';
   // Migrate older saves: 3 champion slots -> 5, splash focus -> bgX, single role -> per-lane roles.
   while (S.champs.length < 5) S.champs.push('');
   if (typeof S.focus === 'number') { S.bgX = S.focus; delete S.focus; }
@@ -944,14 +944,73 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     gold: { name: 'Gold', bands: ['#FFF8DC', '#F5D98C', '#C79A3B', '#5A3A0C', '#8F6420', '#F1D07A', '#FFF1C2', '#C69540'], rim: '#1E1204' },
     iri: { name: 'Iridescent', bands: ['#FFFFFF', '#FFD6F4', '#B79CFF', '#2B1F4A', '#5FD8FF', '#FFE3F6', '#FFFFFF', '#C7B6FF'], rim: '#140B24', glow: 'rgba(255,140,230,.45)' },
     neon: { name: 'Neon' },
-    holo: { name: 'Holo' }
+    holo: { name: 'Holo' },
+    glass: { name: 'Glass' },
+    ink: { name: 'Ink bleed' }
   };
   const BAND_STOPS = [0, .3, .47, .5, .56, .72, .86, 1];
+  // Offscreen layer the size of one word, reused by the glass and ink-bleed styles.
+  const fxC = document.createElement('canvas');
+  function wordLayer(x0, x1, asc, desc, pad) {
+    const w = Math.max(1, Math.ceil(x1 - x0 + pad * 2)), hh = Math.max(1, Math.ceil(asc + desc + pad * 2));
+    fxC.width = w; fxC.height = hh; const g = fxC.getContext('2d', { willReadFrequently: true });
+    g.font = ctx.font; g.textAlign = ctx.textAlign; g.textBaseline = 'alphabetic'; return [g, w, hh];
+  }
+  // Glass: the art behind the letters, blurred, nudged like refraction and frosted, cut to the letter
+  // shapes, with a soft shadow, a lit rim on the upper edges and a diagonal reflection streak.
+  function glassText(t, x, y, x0, x1, asc, desc, h) {
+    const col = ctx.fillStyle, small = h < 48;
+    if (small) { ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = h * .25; ctx.globalAlpha = .9; ctx.fillText(t, x, y); ctx.restore(); return; }
+    const pad = Math.ceil(h * .2), [g, w, hh] = wordLayer(x0, x1, asc, desc, pad), lx = pad - (x0 - x), ly = pad + asc;
+    const tr = ctx.getTransform(), sx = x0 - pad + tr.e, sy = y - asc - pad + tr.f, src = ctx.canvas;
+    const sm = document.createElement('canvas'); sm.width = Math.max(1, w >> 3); sm.height = Math.max(1, hh >> 3);
+    const sg = sm.getContext('2d'); sg.drawImage(src, sx, sy, w, hh, 0, 0, sm.width, sm.height);
+    g.imageSmoothingEnabled = true; g.drawImage(sm, 0, 0, sm.width, sm.height, h * .05, h * .07, w, hh);
+    g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(0, 0, w, hh);
+    const tint = g.createLinearGradient(0, 0, 0, hh); tint.addColorStop(0, 'rgba(255,255,255,.3)'); tint.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = tint; g.fillRect(0, 0, w, hh);
+    g.globalCompositeOperation = 'destination-in'; g.fillStyle = '#000'; g.fillText(t, lx, ly);
+    // reflection streak, clipped to the letters
+    g.globalCompositeOperation = 'source-atop';
+    const st = g.createLinearGradient(0, 0, w, hh); st.addColorStop(.3, 'rgba(255,255,255,0)'); st.addColorStop(.42, 'rgba(255,255,255,.35)'); st.addColorStop(.5, 'rgba(255,255,255,0)');
+    g.fillStyle = st; g.fillRect(0, 0, w, hh); g.globalCompositeOperation = 'source-over';
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = h * .3; ctx.shadowOffsetY = h * .08; ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillText(t, x, y);
+    ctx.shadowColor = 'transparent'; ctx.drawImage(fxC, x0 - pad, y - asc - pad);
+    ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(1.5, h * .035); ctx.strokeStyle = 'rgba(255,255,255,.9)';
+    ctx.beginPath(); ctx.rect(x0 - pad, y - asc - pad, w, pad + asc * .55); ctx.clip(); ctx.strokeText(t, x, y);
+    ctx.restore();
+    ctx.save(); ctx.lineWidth = Math.max(1, h * .015); ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.strokeText(t, x, y); ctx.restore();
+    ctx.fillStyle = col;
+  }
+  // Ink bleed: the letters soaked into paper. A blurred copy is cut back with noise so the edges spread
+  // and roughen, then a few droplets land near the edges. Drawn in the text colour.
+  function inkText(t, x, y, x0, x1, asc, desc, h) {
+    const col = ctx.fillStyle, small = h < 48;
+    const pad = Math.ceil(h * .25), [g, w, hh] = wordLayer(x0, x1, asc, desc, pad), lx = pad - (x0 - x), ly = pad + asc;
+    const f = small ? 3 : 5, sm = document.createElement('canvas'); sm.width = Math.max(1, Math.round(w / f)); sm.height = Math.max(1, Math.round(hh / f));
+    g.fillStyle = '#000'; g.fillText(t, lx, ly);
+    const sg = sm.getContext('2d'); sg.drawImage(fxC, 0, 0, sm.width, sm.height);
+    const sharp = g.getImageData(0, 0, w, hh).data;
+    g.clearRect(0, 0, w, hh); g.imageSmoothingEnabled = true; g.drawImage(sm, 0, 0, w, hh);
+    const im = g.getImageData(0, 0, w, hh), d = im.data, r = rng(t.length * 131 + 17), nz = lowNoise(w, hh, 3 + t.length);
+    const bl = new Uint8ClampedArray(w * hh); for (let p = 0; p < w * hh; p++) bl[p] = d[p * 4 + 3];
+    for (let p = 0, i = 3; p < w * hh; p++, i += 4) {
+      const a = Math.max(d[i], sharp[i] * .9) / 255, v = a + (nz[p] - .5) * .5 + (r() - .5) * .12;
+      d[i - 3] = d[i - 2] = d[i - 1] = 0; d[i] = Math.max(0, Math.min(255, (v - .4) * 7 * 255));
+    }
+    g.putImageData(im, 0, 0);
+    if (!small) { g.fillStyle = '#000';
+      for (let n = 0; n < 160; n++) { const px = r() * w, py = r() * hh, q = (py | 0) * w + (px | 0), a = d[q * 4 + 3], b0 = bl[q];
+        if (a === 0 && b0 > 8 && b0 < 90 && r() < .3) { g.beginPath(); g.arc(px, py, h * (.008 + r() * .022), 0, Math.PI * 2); g.fill(); } } }
+    g.globalCompositeOperation = 'source-in'; g.fillStyle = col; g.fillRect(0, 0, w, hh); g.globalCompositeOperation = 'source-over';
+    ctx.drawImage(fxC, x0 - pad, y - asc - pad);
+  }
   function paintText(t, x, y) {
     const st = S.textFx;
     if (st === 'flat' || !TEXT_FX[st]) { ctx.fillText(t, x, y); return; }
     const m = ctx.measureText(t), asc = m.actualBoundingBoxAscent || 20, desc = m.actualBoundingBoxDescent || 0, h = asc + desc;
     const x0 = x - (m.actualBoundingBoxLeft || 0), x1 = x + (m.actualBoundingBoxRight || m.width);
+    if (st === 'glass' || st === 'ink') { (st === 'glass' ? glassText : inkText)(t, x, y, x0, x1, asc, desc, h); return; }
     ctx.save();
     if (st === 'neon') {
       const c = S.accent;
@@ -1871,7 +1930,8 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     const real = ctx, keep = S.textFx;
     tfxWrap.querySelectorAll('.tfxb').forEach(b => {
       const c = b.querySelector('canvas'); ctx = c.getContext('2d'); ctx.clearRect(0, 0, c.width, c.height);
-      ctx.fillStyle = '#0B0D12'; ctx.fillRect(0, 0, c.width, c.height);
+      const bgG = ctx.createLinearGradient(0, 0, c.width, c.height); bgG.addColorStop(0, '#0B0D12'); bgG.addColorStop(.55, '#1A2E8F'); bgG.addColorStop(1, '#B0287A');
+      ctx.fillStyle = b.dataset.tfx === 'glass' ? bgG : '#0B0D12'; ctx.fillRect(0, 0, c.width, c.height);
       S.textFx = b.dataset.tfx; font(64, 700, true); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#F5F5EF';
       paintText('MVP', 100, 70);
       b.setAttribute('aria-pressed', String(keep === b.dataset.tfx));
