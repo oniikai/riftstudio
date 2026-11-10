@@ -80,6 +80,7 @@ a { color: var(--link); text-underline-offset: 3px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font: 400 26px/1 var(--display); text-transform: uppercase; letter-spacing: .01em; }
 .brand svg { width: 24px; height: 24px; color: var(--text); }
 .brand b { color: var(--text); font-weight: 400; }
+.t-short { display: none; }
 .tagline-h { margin: 0; flex: 1; font-size: 11px; font-weight: 600; color: var(--gold); letter-spacing: .14em; text-transform: uppercase; }
 .nav-contact { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
 .nav-contact:hover { color: var(--text); }
@@ -109,7 +110,7 @@ a { color: var(--link); text-underline-offset: 3px; }
 }
 .zoom svg { width: 18px; height: 18px; }
 .stage > .meta, .stage > .actions, .stage > .hint { justify-self: center; }
-.meta { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .meta b { color: var(--text); font-weight: 600; }
 
 .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
@@ -165,8 +166,12 @@ input::placeholder { color: #6A6F7A; }
 
 .themes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .theme { display: grid; gap: 4px; padding: 0 0 6px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel-2); cursor: pointer; overflow: hidden; }
-.theme img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; display: block; background: var(--bg); }
-.theme span { font-size: 12px; font-weight: 600; padding: 0 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.theme img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; display: block; background: var(--bg); }
+.theme span { font-size: 12px; line-height: 1.25; font-weight: 600; padding: 0 6px; overflow-wrap: anywhere; }
+.theme-all { grid-column: span 2; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 64px; border: 1px dashed var(--line); border-radius: var(--r); color: var(--text); font-size: 13px; font-weight: 600; text-decoration: none; }
+.theme-all:hover { border-color: var(--accent); }
+.themes.wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.themes.wide .theme img { aspect-ratio: 3 / 1; }
 .theme[aria-pressed=true] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 a.note { text-decoration: underline; text-underline-offset: 3px; justify-self: start; }
 .tiers { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; }
@@ -193,7 +198,7 @@ a.note { text-decoration: underline; text-underline-offset: 3px; justify-self: s
 .slot .face { width: 44px; height: 44px; border-radius: 50%; background: var(--bg) center 20% / cover no-repeat; border: 1px dashed var(--line); }
 .slot .face.has { border: 2px solid var(--line); }
 .slot .k { font-size: 10px; color: var(--muted); font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
-.slot .v { font-size: 13px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.slot .v { font-size: 12px; font-weight: 600; letter-spacing: -.01em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .slot[aria-pressed=true] { border-color: var(--accent); background: var(--accent-soft); }
 .slot[aria-pressed=true] .face.has { border-color: var(--accent); }
 .search-row { display: flex; gap: 10px; align-items: center; }
@@ -204,7 +209,7 @@ a.note { text-decoration: underline; text-underline-offset: 3px; justify-self: s
 }
 .champ { display: grid; gap: 4px; padding: 0 0 4px; border: 1px solid transparent; border-radius: var(--r); background: var(--panel-2); cursor: pointer; overflow: hidden; }
 .champ img { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: center 20%; display: block; background: var(--bg); }
-.champ span { font-size: 11px; font-weight: 600; padding: 0 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
+.champ span { font-size: 11px; line-height: 1.2; font-weight: 600; padding: 0 3px; overflow-wrap: anywhere; text-align: center; }
 .champ:hover { border-color: var(--line); }
 .champ[aria-pressed=true] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .empty { margin: 0; font-size: 13px; color: var(--muted); }
@@ -221,7 +226,7 @@ a.note { text-decoration: underline; text-underline-offset: 3px; justify-self: s
   cursor: pointer; padding: 0; overflow: hidden; background: #000;
 }
 .sw canvas { width: 100%; height: 100%; display: block; }
-.sw span { position: absolute; left: 6px; bottom: 4px; font-size: 11px; font-weight: 600; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .8); }
+.sw span { position: absolute; left: 0; right: 0; bottom: 0; padding: 3px 6px; font-size: 11px; font-weight: 600; color: #fff; background: rgba(8, 9, 11, .78); text-align: left; }
 .sw[aria-pressed=true] { outline: 2px solid var(--accent); outline-offset: 2px; }
 .sw-upload { display: grid; place-items: center; background: var(--panel-2); color: var(--muted); font-size: 12px; font-weight: 600; border-style: dashed; }
 .sw-upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
@@ -241,6 +246,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); height: 28px; }
 .note { font-size: 13px; color: var(--muted); }
 .linkbtn { background: none; border: 0; color: var(--link); font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 4px 0; }
 .linkbtn:hover { color: var(--text); }
+.ex-note { order: -1; flex-basis: 100%; text-align: center; color: var(--text); }
 .ex-note .linkbtn { padding: 0; font-size: inherit; }
 .example { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--r); background: var(--panel-2); font-size: 14px; }
 .example .btn { height: 36px; padding: 0 14px; }
@@ -320,7 +326,11 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
 
 /* phone + tablet */
 @media (max-width: 1079px) {
-  .tagline-h, .nav-contact { display: none; }
+  .nav-contact { display: none; }
+  .themes.wide { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .nav { flex-wrap: nowrap; }
+  .tagline-h { flex: 1; text-align: right; font-size: 10px; letter-spacing: .1em; }
+  .cgrid { max-height: none; overflow: visible; }
   .preview { justify-self: stretch; }
   .wrap { padding-block: 0 112px; gap: 20px; }
   .nav { min-height: 56px; }
@@ -347,19 +357,21 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   .seg button { height: 40px; }
   .tabs button { font-size: 15px; letter-spacing: 0; }
 }
+@media (max-width: 640px) {
+  .tl-long { display: none; }
+  .themes.wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 420px) {
+  .t-long { display: none; }
+  .t-short { display: inline; }
+  .role-row { grid-template-columns: 1fr; gap: 6px; }
   .row { grid-template-columns: 1fr; }
   .seg[data-seg=format] button { flex: 1 1 30%; box-shadow: inset 1px 0 0 var(--line), inset 0 1px 0 var(--line); }
-  .role-row { grid-template-columns: 84px 1fr; gap: 6px; }
-  .role-row > span { gap: 6px; }
-  .role-row .seg button { font-size: 12px; padding: 0 1px; }
 }
 @media (max-width: 360px) {
   .stage > .actions { gap: 8px; }
   .stage > .actions > * { padding-inline: 10px; }
   #download .ico-main { display: none; }
-  .role-row { grid-template-columns: 26px 1fr; }
-  .role-row .rn { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .seg button { font-size: 13px; padding: 0 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -373,7 +385,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
 <div class="wrap">
   <nav class="nav" aria-label="Main">
     <a class="brand" href="/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7l9-5Zm0 4.3L6.7 9.2v5.6L12 17.7l5.3-2.9V9.2L12 6.3Z"/></svg><span>Rift Card <b>Studio</b></span></a>
-    <h1 class="tagline-h">Free Wild Rift card maker for X banners and profile cards</h1>
+    <h1 class="tagline-h">Free Wild Rift card maker<span class="tl-long"> for X banners and profile cards</span></h1>
     <a class="nav-contact" href="/?gallery=1" data-gallery>Themes</a>
     <a class="nav-contact" href="https://x.com/oniikai_wr" target="_blank" rel="noopener">Ideas? DM @oniikai_wr</a>
   </nav>
@@ -422,7 +434,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
       <div class="tabs" role="tablist" aria-label="Settings">
         <button type="button" role="tab" id="tab-card" aria-controls="p-card">Card</button>
         <button type="button" role="tab" id="tab-player" aria-controls="p-player">Player</button>
-        <button type="button" role="tab" id="tab-mains" aria-controls="p-mains">Champions</button>
+        <button type="button" role="tab" id="tab-mains" aria-controls="p-mains"><span class="t-long">Champions</span><span class="t-short">Champs</span></button>
         <button type="button" role="tab" id="tab-team" aria-controls="p-team" title="Looking for group: roles, playstyle and contacts">LFG</button>
         <button type="button" role="tab" id="tab-look" aria-controls="p-look">Look</button>
       </div>
@@ -432,12 +444,6 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
           <span class="label">Theme</span>
           <div class="themes" id="themes" role="group" aria-label="Theme"></div>
           <button type="button" class="linkbtn" id="theme-suggest" hidden></button>
-          <a class="note" href="/?gallery=1" data-gallery>See every theme</a>
-        </div>
-        <div class="field-group">
-          <span class="label">Share your style</span>
-          <span class="note">A link that opens the site with your theme, layout, format, background and effects. Your name, rank and contacts are not included. Posts made with the Share or Post button already carry it.</span>
-          <button type="button" class="btn" id="copy-style">Copy style link</button>
         </div>
         <div class="field-group">
           <span class="label">Format</span>
@@ -462,6 +468,11 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
         <div class="field-group">
           <span class="label">Show on card</span>
           <div class="toggles" id="toggles"></div>
+        </div>
+        <div class="field-group">
+          <span class="label">Share your style</span>
+          <span class="note">A link that opens the site with your theme, layout, format, background and effects. Your name, rank and contacts are not included. Posts made with the Share or Post button already carry it.</span>
+          <button type="button" class="btn" id="copy-style">Copy style link</button>
         </div>
       </div>
 
@@ -550,15 +561,15 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
         <div class="field-group">
           <span class="label">Find me</span>
           <div class="row">
-            <label class="f">Discord<input type="text" id="f-discord" data-k="discord" maxlength="32" autocomplete="off"></label>
+            <label class="f">Discord<input type="text" id="f-discord" data-k="discord" maxlength="32" autocomplete="off" placeholder="username"></label>
             <label class="f">X handle<input type="text" id="f-x" data-k="xhandle" maxlength="16" autocomplete="off" placeholder="@name"></label>
           </div>
           <div class="row">
             <label class="f">TikTok<input type="text" id="f-tiktok" data-k="tiktok" maxlength="25" autocomplete="off" placeholder="@name"></label>
-            <label class="f">Twitch<input type="text" id="f-twitch" data-k="twitch" maxlength="25" autocomplete="off"></label>
+            <label class="f">Twitch<input type="text" id="f-twitch" data-k="twitch" maxlength="25" autocomplete="off" placeholder="channel"></label>
           </div>
           <div class="row">
-            <label class="f">YouTube<input type="text" id="f-yt" data-k="youtube" maxlength="30" autocomplete="off"></label>
+            <label class="f">YouTube<input type="text" id="f-yt" data-k="youtube" maxlength="30" autocomplete="off" placeholder="@channel"></label>
           </div>
           <div class="row">
             <label class="f">When you play<input type="text" id="f-times" data-k="times" maxlength="32" autocomplete="off" placeholder="Evenings · Weekends"></label>
@@ -2583,7 +2594,8 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   tilt.addEventListener('pointerleave', () => { tilt.style.transition = 'transform 300ms ease-out'; tilt.style.transform = ''; tilt.classList.remove('lit'); });
 
   // ----- themes -----
-  $('themes').innerHTML = Object.entries(THEMES).map(([id, t]) => `<button type="button" class="theme" data-theme="${id}"><img src="themes/${id}-t.webp" alt="" width="90" height="112" loading="lazy"><span>${t.name}</span></button>`).join('');
+  $('themes').innerHTML = Object.entries(THEMES).map(([id, t]) => `<button type="button" class="theme" data-theme="${id}"><img src="themes/${id}-t.webp" alt="" width="90" height="112" loading="lazy"><span>${t.name}</span></button>`).join('')
+    + '<a class="theme-all" href="/?gallery=1" data-gallery>See every theme <span aria-hidden="true">&rarr;</span></a>';
   function applySuggest(t) {
     const [slug, skinName] = t.suggest || []; const c = byslug.get(slug); if (!c) return false;
     const i = (c.k || []).indexOf(skinName); if (i < 0) return false;
@@ -2598,7 +2610,9 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   $('themes').addEventListener('click', e => { const b = e.target.closest('.theme'); if (b) setTheme(b.dataset.theme); });
   $('theme-suggest').addEventListener('click', () => { if (applySuggest(theme())) afterChange(); });
   function syncTheme() {
-    document.querySelectorAll('.theme').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.theme === S.theme)));
+    const wide = isBanner(); $('themes').classList.toggle('wide', wide);
+    document.querySelectorAll('.theme').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.theme === S.theme));
+      const src = `themes/${b.dataset.theme}-${wide ? 'bt' : 't'}.webp`, im = b.querySelector('img'); if (im.getAttribute('src') !== src) { im.src = src; im.width = wide ? 120 : 90; im.height = wide ? 40 : 112; } });
     const sg = theme().suggest, btn = $('theme-suggest');
     const using = sg && S.bgMode === 'splash' && splashSlug() === sg[0] && (byslug.get(sg[0])?.k || [])[S.skin] === sg[1];
     btn.hidden = !sg || using || !byslug.size; if (sg) btn.textContent = `Try it with the ${sg[1]} skin`;
