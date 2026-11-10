@@ -107,11 +107,10 @@ Heartsteel then draw their own name treatment.
 - **Chrome** is 80s retro chrome: a sky-to-horizon face (lavender pink, a sharp white horizon, then a
   deep blue ground brightening to the bottom), a bright inner rim and dark outline, a thick violet
   extrusion, a blue bloom behind and star flares on a few corners.
-- **Metals** (Iridescent, Holo) are built in layers like real metal type: a drop
-  shadow, a short extrusion for thickness, the banded face (a reflected horizon) with fine grain, a
-  bevel lit from the top left (light band on upper-left edges, shade on lower-right), and two or
-  three sharp glints. Holo is silver foil with pastel colours sweeping diagonally, fine diffraction
-  lines and a sheen band.
+- **Holo** is thick glassy type full of liquid holographic swirls (a domain-warped colour field in
+  cyan, white, orange, magenta and violet on smoky grey), with translucent side walls and a bright rim.
+- **Iridescent** is a die-cut foil sticker: a thick rounded border around the word in wavy, irregular
+  pastel foil, dark letters on top, glossy plastic creases and a soft shadow.
 - **Neon** is a tube along the letter outlines: wide faint bloom, a coloured halo and a white-hot core.
 - **Gold** is a chiselled title effect: a bevel band around every letter (lit upper-left faces, dark
   lower-right), an inset warm gold face with a horizon band, a brown extrusion and a warm shadow.

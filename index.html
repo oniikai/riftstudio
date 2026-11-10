@@ -942,9 +942,9 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     flat: { name: 'Flat' },
     chrome: { name: 'Chrome', retro: true, bands: ['#FFFFFF', '#E4E9EF', '#9AA3AE', '#2A2F37', '#59626D', '#D9E0E7', '#FFFFFF', '#AEB7C1'], rim: '#14181F' },
     gold: { name: 'Gold', chisel: true, bands: ['#FFF8DC', '#F5D98C', '#C79A3B', '#5A3A0C', '#8F6420', '#F1D07A', '#FFF1C2', '#C69540'], rim: '#3A2306' },
-    iri: { name: 'Iridescent', bands: ['#FFFFFF', '#FFD6F4', '#B79CFF', '#2B1F4A', '#5FD8FF', '#FFE3F6', '#FFFFFF', '#C7B6FF'], rim: '#140B24', glow: 'rgba(255,140,230,.45)' },
+    iri: { name: 'Iridescent', sticker: true, bands: ['#FFFFFF', '#FFD6F4', '#B79CFF', '#2B1F4A', '#5FD8FF', '#FFE3F6', '#FFFFFF', '#C7B6FF'], rim: '#140B24', glow: 'rgba(255,140,230,.45)' },
     neon: { name: 'Neon' },
-    holo: { name: 'Holo', bands: ['#FFFFFF', '#E9EEF5', '#BAC4D0', '#7E8896', '#A9B3BF', '#EFF3F8', '#FFFFFF', '#CBD3DC'], rim: '#151A22', foil: true },
+    holo: { name: 'Holo', liquid: true, bands: ['#FFFFFF', '#E9EEF5', '#BAC4D0', '#7E8896', '#A9B3BF', '#EFF3F8', '#FFFFFF', '#CBD3DC'], rim: '#151A22', foil: true },
     glass: { name: 'Glass' },
     ink: { name: 'Ink bleed' },
     glitch: { name: 'Glitch' },
@@ -1064,6 +1064,8 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   function metalText(t, x, y, x0, x1, asc, desc, h, spec) {
     if (spec.chisel) { goldText(t, x, y, x0, x1, asc, desc, h, spec); return; }
     if (spec.retro) { retroChrome(t, x, y, x0, x1, asc, desc, h); return; }
+    if (spec.liquid) { liquidHolo(t, x, y, x0, x1, asc, desc, h); return; }
+    if (spec.sticker) { foilSticker(t, x, y, x0, x1, asc, desc, h); return; }
     const pad = Math.ceil(h * .3), [g, w, hh] = wordLayer(x0, x1, asc, desc, pad), lx = pad + (x - x0), ly = pad + asc;
     const fg = g.createLinearGradient(0, ly - asc, 0, ly + desc); spec.bands.forEach((c, i) => fg.addColorStop(BAND_STOPS[i], c));
     g.fillStyle = fg; g.fillText(t, lx, ly);
@@ -1176,6 +1178,66 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
       ctx.globalAlpha = .6; ctx.fillStyle = '#FFFFFF'; ctx.fillRect(gx - r * 2.4, gy - .75, r * 4.8, 1.5); ctx.fillRect(gx - .75, gy - r * 1.8, 1.5, r * 3.6); ctx.restore();
     }
     ctx.restore();
+  }
+  // A wavy, irregular colour field (domain-warped sines) mapped through a looping palette, used for
+  // holographic and iridescent foils. Returns a canvas the size of the word layer.
+  function waveField(w, hh, scale, seed, pal, wobble = 1, cycles = 1.3) {
+    const c = document.createElement('canvas'); c.width = w; c.height = hh;
+    const g = c.getContext('2d'), im = g.createImageData(w, hh), d = im.data, P = pal.map(hexRgb), n = P.length;
+    for (let yy = 0; yy < hh; yy++) for (let xx = 0; xx < w; xx++) {
+      const u = xx / scale, v = yy / scale;
+      const wx = u + wobble * (.7 * Math.sin(v * 1.7 + seed) + .35 * Math.sin(u * 2.3 + v * 1.1 + seed * 2));
+      const wy = v + wobble * (.7 * Math.sin(u * 1.3 + seed * 3) + .35 * Math.sin(v * 2.9 - u * .7 + seed));
+      let tt = .5 + .5 * Math.sin(wx * 1.6 + wy * 1.2 + .9 * Math.sin(wx * 2.1 - wy * 1.7 + seed));
+      tt = (tt * cycles + .15 * Math.sin(wx * 3.3 + wy * .6)) * n; tt = ((tt % n) + n) % n;
+      const i0 = Math.floor(tt), f = tt - i0, ff = f * f * (3 - 2 * f), A = P[i0], B = P[(i0 + 1) % n], i = (yy * w + xx) * 4;
+      d[i] = A[0] + (B[0] - A[0]) * ff; d[i + 1] = A[1] + (B[1] - A[1]) * ff; d[i + 2] = A[2] + (B[2] - A[2]) * ff; d[i + 3] = 255;
+    }
+    g.putImageData(im, 0, 0); return c;
+  }
+  // Holo: thick glassy letters full of liquid holographic swirls, translucent side walls, bright rim.
+  function liquidHolo(t, x, y, x0, x1, asc, desc, h) {
+    const pad = Math.ceil(h * .3), [g, w, hh] = wordLayer(x0, x1, asc, desc, pad), lx = pad + (x - x0), ly = pad + asc;
+    g.fillStyle = '#000'; g.fillText(t, lx, ly);
+    const fld = waveField(w, hh, h * 1.15, t.length * .7 + 1.3, ['#1A1C26', '#5A6178', '#8EEBFF', '#FFFFFF', '#FFFFFF', '#FFC27A', '#FF5DAE', '#7E66FF', '#30344A'], 1.4, .8);
+    g.globalCompositeOperation = 'source-in'; g.drawImage(fld, 0, 0);
+    g.globalCompositeOperation = 'source-atop';
+    const glow = g.createRadialGradient(w * .45, hh * .45, 0, w * .45, hh * .45, Math.max(w, hh) * .6);
+    glow.addColorStop(0, 'rgba(255,255,255,.28)'); glow.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = glow; g.fillRect(0, 0, w, hh);
+    g.globalAlpha = .08; g.fillStyle = g.createPattern(grainTile(), 'repeat'); g.fillRect(0, 0, w, hh); g.globalAlpha = 1;
+    g.lineJoin = 'round'; g.lineWidth = Math.max(2, h * .05); g.strokeStyle = 'rgba(255,255,255,.75)'; g.strokeText(t, lx, ly);
+    g.globalCompositeOperation = 'source-over';
+    const depth = Math.max(4, Math.round(h * .09));
+    ctx.save(); ctx.lineJoin = 'round';
+    ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = h * .3; ctx.shadowOffsetY = h * .1; ctx.fillStyle = 'rgba(20,22,32,.9)'; ctx.fillText(t, x + depth * .5, y + depth);
+    ctx.shadowColor = 'transparent';
+    for (let i = depth; i > 0; i--) { ctx.fillStyle = `rgba(${150 + i * 6},${165 + i * 5},${200 + i * 3},${.16 + .03 * (depth - i)})`; ctx.fillText(t, x + i * .5, y + i); }
+    ctx.strokeStyle = 'rgba(220,235,255,.55)'; ctx.lineWidth = Math.max(1, h * .012); ctx.strokeText(t, x + depth * .5, y + depth);
+    ctx.shadowColor = 'rgba(160,220,255,.55)'; ctx.shadowBlur = h * .25; ctx.drawImage(fxC, x0 - pad, y - asc - pad);
+    ctx.restore();
+  }
+  // Iridescent: a die-cut foil sticker. Thick rounded border around the word in wavy pastel foil, dark
+  // letters on top, glossy plastic creases and a soft shadow.
+  function foilSticker(t, x, y, x0, x1, asc, desc, h) {
+    const bw = h * .12, pad = Math.ceil(h * .35), [g, w, hh] = wordLayer(x0, x1, asc, desc, pad), lx = pad + (x - x0), ly = pad + asc;
+    g.lineJoin = 'round'; g.lineCap = 'round'; g.lineWidth = bw * 2; g.strokeStyle = '#000'; g.fillStyle = '#000';
+    g.strokeText(t, lx, ly); g.fillText(t, lx, ly);
+    const fld = waveField(w, hh, h * .7, t.length * 1.9 + .4, ['#FFB0E3', '#C9A8FF', '#8FD3FF', '#9FFFE0', '#FFF39A', '#FFC09E'], 1.3);
+    g.globalCompositeOperation = 'source-in'; g.drawImage(fld, 0, 0);
+    g.globalCompositeOperation = 'source-atop';
+    // glossy plastic creases
+    const r0 = rng(t.length * 29 + 1); g.lineCap = 'round';
+    for (let k = 0; k < 6; k++) {
+      const sx = r0() * w, sy = r0() * hh, ex = sx + (r0() - .3) * w * .5, ey = sy + (r0() - .5) * hh * .8;
+      g.strokeStyle = `rgba(255,255,255,${.25 + r0() * .35})`; g.lineWidth = Math.max(1, h * (.006 + r0() * .02));
+      g.beginPath(); g.moveTo(sx, sy); g.quadraticCurveTo((sx + ex) / 2 + (r0() - .5) * h * .4, (sy + ey) / 2 + (r0() - .5) * h * .4, ex, ey); g.stroke();
+    }
+    g.globalAlpha = .07; g.fillStyle = g.createPattern(grainTile(), 'repeat'); g.fillRect(0, 0, w, hh); g.globalAlpha = 1;
+    // dark letters with a thin foil-coloured keyline
+    g.globalCompositeOperation = 'source-over'; g.fillStyle = '#121216'; g.fillText(t, lx, ly);
+    g.lineWidth = Math.max(1, h * .012); g.strokeStyle = 'rgba(255,255,255,.35)'; g.strokeText(t, lx, ly);
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = h * .22; ctx.shadowOffsetY = h * .06;
+    ctx.drawImage(fxC, x0 - pad, y - asc - pad); ctx.restore();
   }
   function rr(x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }
   function drawCover(img, x, y, w, h) {
