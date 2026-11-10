@@ -676,7 +676,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   try { const saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) S = { ...S, ...saved, show: { ...S.show, ...(saved.show || {}) } }; } catch (e) {}
   if (S.bgMode === 'image' || S.bgMode === 'preset') S.bgMode = 'splash';
   if (!FX_IDS.includes(S.fx)) S.fx = 'none';
-  if (!['flat', 'chrome', 'gold', 'iri', 'neon', 'holo', 'glass', 'ink'].includes(S.textFx)) S.textFx = 'flat';
+  if (!['flat', 'chrome', 'gold', 'iri', 'neon', 'holo', 'glass', 'ink', 'glitch', 'rgbsplit'].includes(S.textFx)) S.textFx = 'flat';
   // Migrate older saves: 3 champion slots -> 5, splash focus -> bgX, single role -> per-lane roles.
   while (S.champs.length < 5) S.champs.push('');
   if (typeof S.focus === 'number') { S.bgX = S.focus; delete S.focus; }
@@ -934,19 +934,21 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     font(sz, wt, d); ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = 'alphabetic';
     if (d && theme().upper) t = t.toUpperCase();
     t = maxW ? ellipsize(t, maxW) : t;
-    if (d && color === ink().main) paintText(t, x, y); else ctx.fillText(t, x, y);
+    ctx.fillText(t, x, y);
   }
   // ---------- text styles: metal, iridescent chrome, neon and holo, drawn with gradients and glows ----------
   // Metal = horizontal bands of light and dark (a reflected horizon), a dark rim and a soft drop shadow.
   const TEXT_FX = {
     flat: { name: 'Flat' },
-    chrome: { name: 'Chrome', bands: ['#FFFFFF', '#E4E9EF', '#9AA3AE', '#2A2F37', '#59626D', '#D9E0E7', '#FFFFFF', '#AEB7C1'], rim: '#0B0D11' },
-    gold: { name: 'Gold', bands: ['#FFF8DC', '#F5D98C', '#C79A3B', '#5A3A0C', '#8F6420', '#F1D07A', '#FFF1C2', '#C69540'], rim: '#1E1204' },
+    chrome: { name: 'Chrome', bands: ['#FFFFFF', '#E4E9EF', '#9AA3AE', '#2A2F37', '#59626D', '#D9E0E7', '#FFFFFF', '#AEB7C1'], rim: '#14181F' },
+    gold: { name: 'Gold', bands: ['#FFF8DC', '#F5D98C', '#C79A3B', '#5A3A0C', '#8F6420', '#F1D07A', '#FFF1C2', '#C69540'], rim: '#3A2306' },
     iri: { name: 'Iridescent', bands: ['#FFFFFF', '#FFD6F4', '#B79CFF', '#2B1F4A', '#5FD8FF', '#FFE3F6', '#FFFFFF', '#C7B6FF'], rim: '#140B24', glow: 'rgba(255,140,230,.45)' },
     neon: { name: 'Neon' },
-    holo: { name: 'Holo' },
+    holo: { name: 'Holo', bands: ['#FFFFFF', '#E9EEF5', '#BAC4D0', '#7E8896', '#A9B3BF', '#EFF3F8', '#FFFFFF', '#CBD3DC'], rim: '#151A22', foil: true },
     glass: { name: 'Glass' },
-    ink: { name: 'Ink bleed' }
+    ink: { name: 'Ink bleed' },
+    glitch: { name: 'Glitch' },
+    rgbsplit: { name: 'RGB split' }
   };
   const BAND_STOPS = [0, .3, .47, .5, .56, .72, .86, 1];
   // Offscreen layer the size of one word, reused by the glass and ink-bleed styles.
@@ -965,8 +967,8 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     const tr = ctx.getTransform(), sx = x0 - pad + tr.e, sy = y - asc - pad + tr.f, src = ctx.canvas;
     const sm = document.createElement('canvas'); sm.width = Math.max(1, w >> 3); sm.height = Math.max(1, hh >> 3);
     const sg = sm.getContext('2d'); sg.drawImage(src, sx, sy, w, hh, 0, 0, sm.width, sm.height);
-    g.imageSmoothingEnabled = true; g.drawImage(sm, 0, 0, sm.width, sm.height, h * .05, h * .07, w, hh);
-    g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(0, 0, w, hh);
+    g.imageSmoothingEnabled = true; g.drawImage(sm, 0, 0, sm.width, sm.height, -w * .04 + h * .1, -hh * .06 + h * .1, w * 1.08, hh * 1.12);
+    const dk = ink().dark; g.fillStyle = dk ? 'rgba(20,24,32,.42)' : 'rgba(255,255,255,.4)'; g.fillRect(0, 0, w, hh);
     const tint = g.createLinearGradient(0, 0, 0, hh); tint.addColorStop(0, 'rgba(255,255,255,.3)'); tint.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = tint; g.fillRect(0, 0, w, hh);
     g.globalCompositeOperation = 'destination-in'; g.fillStyle = '#000'; g.fillText(t, lx, ly);
     // reflection streak, clipped to the letters
@@ -976,10 +978,12 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     ctx.save();
     ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = h * .3; ctx.shadowOffsetY = h * .08; ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillText(t, x, y);
     ctx.shadowColor = 'transparent'; ctx.drawImage(fxC, x0 - pad, y - asc - pad);
-    ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(1.5, h * .035); ctx.strokeStyle = 'rgba(255,255,255,.9)';
+    ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(1.5, h * .035); ctx.strokeStyle = dk ? 'rgba(20,24,32,.85)' : 'rgba(255,255,255,.9)';
     ctx.beginPath(); ctx.rect(x0 - pad, y - asc - pad, w, pad + asc * .55); ctx.clip(); ctx.strokeText(t, x, y);
     ctx.restore();
-    ctx.save(); ctx.lineWidth = Math.max(1, h * .015); ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.strokeText(t, x, y); ctx.restore();
+    ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.lineWidth = Math.max(1, h * .02);
+    ctx.strokeStyle = 'rgba(255,60,90,.55)'; ctx.strokeText(t, x - h * .02, y); ctx.strokeStyle = 'rgba(60,200,255,.55)'; ctx.strokeText(t, x + h * .02, y);
+    ctx.globalCompositeOperation = 'source-over'; ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = Math.max(1, h * .012); ctx.strokeText(t, x, y); ctx.restore();
     ctx.fillStyle = col;
   }
   // Ink bleed: the letters soaked into paper. A blurred copy is cut back with noise so the edges spread
@@ -1008,36 +1012,70 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   function paintText(t, x, y) {
     const st = S.textFx;
     if (st === 'flat' || !TEXT_FX[st]) { ctx.fillText(t, x, y); return; }
+    if (st === 'glitch' || st === 'rgbsplit') {
+      // the Heartsteel (scuffed, sliced) and True Damage (red/cyan split) name treatments, for any theme
+      const fs = parseFloat((ctx.font.match(/([\d.]+)px/) || [0, 40])[1]);
+      ctx.save(); (st === 'glitch' ? THEMES.heartsteel : THEMES.truedamage).drawName(t, x, y, fs, ink()); ctx.restore(); return;
+    }
     const m = ctx.measureText(t), asc = m.actualBoundingBoxAscent || 20, desc = m.actualBoundingBoxDescent || 0, h = asc + desc;
     const x0 = x - (m.actualBoundingBoxLeft || 0), x1 = x + (m.actualBoundingBoxRight || m.width);
     if (st === 'glass' || st === 'ink') { (st === 'glass' ? glassText : inkText)(t, x, y, x0, x1, asc, desc, h); return; }
+    if (st === 'neon') { neonText(t, x, y, h); return; }
+    metalText(t, x, y, x0, x1, asc, desc, h, TEXT_FX[st]);
+  }
+  // Neon: a glass tube along the letter outlines. Wide faint bloom, a coloured halo, and a white-hot core.
+  function neonText(t, x, y, h) {
+    const c = S.accent, lw = Math.max(2, h * .07);
+    ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.fillStyle = rgba(c, .14); ctx.fillText(t, x, y);
+    ctx.shadowColor = c; ctx.shadowBlur = h * .9; ctx.strokeStyle = rgba(c, .45); ctx.lineWidth = lw * 1.8; ctx.strokeText(t, x, y);
+    ctx.shadowBlur = h * .28; ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.strokeText(t, x, y);
+    ctx.shadowColor = '#FFFFFF'; ctx.shadowBlur = h * .07; ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = Math.max(1, lw * .36); ctx.strokeText(t, x, y);
+    ctx.restore();
+  }
+  // Metal (chrome, gold, iridescent, holo foil), built in layers like real metal type:
+  // drop shadow, a short extrusion for thickness, the banded face with fine grain, a bevel lit from the
+  // top left (light band on upper-left edges, shade on lower-right), and a few sharp glints.
+  const fxC2 = document.createElement('canvas');
+  function metalText(t, x, y, x0, x1, asc, desc, h, spec) {
+    const pad = Math.ceil(h * .3), [g, w, hh] = wordLayer(x0, x1, asc, desc, pad), lx = pad + (x - x0), ly = pad + asc;
+    const fg = g.createLinearGradient(0, ly - asc, 0, ly + desc); spec.bands.forEach((c, i) => fg.addColorStop(BAND_STOPS[i], c));
+    g.fillStyle = fg; g.fillText(t, lx, ly);
+    g.globalCompositeOperation = 'source-atop';
+    if (spec.foil) {
+      // holographic foil: pastel colours sweeping diagonally, fine diffraction lines and a sheen band
+      const hg = g.createLinearGradient(0, 0, w, hh);
+      ['#8FF5FF', '#C6FFB3', '#FFF3A3', '#FFB8E6', '#C3B5FF', '#8FF5FF'].forEach((c, i, a) => hg.addColorStop(i / (a.length - 1), c));
+      g.globalAlpha = .5; g.fillStyle = hg; g.fillRect(0, 0, w, hh);
+      g.globalAlpha = .12; g.strokeStyle = '#FFFFFF'; g.lineWidth = 1; g.beginPath();
+      for (let k = -hh; k < w; k += Math.max(3, h * .04)) { g.moveTo(k, hh); g.lineTo(k + hh, 0); } g.stroke();
+      const sh = g.createLinearGradient(0, 0, w, hh * .6); sh.addColorStop(.35, 'rgba(255,255,255,0)'); sh.addColorStop(.48, 'rgba(255,255,255,.75)'); sh.addColorStop(.6, 'rgba(255,255,255,0)');
+      g.globalAlpha = 1; g.fillStyle = sh; g.fillRect(0, 0, w, hh);
+    }
+    g.globalAlpha = .1; g.fillStyle = g.createPattern(grainTile(), 'repeat'); g.fillRect(0, 0, w, hh);
+    const o = Math.max(1.5, h * .035);
+    fxC2.width = w; fxC2.height = hh; const e = fxC2.getContext('2d'); e.font = g.font; e.textAlign = g.textAlign; e.textBaseline = 'alphabetic';
+    const edge = (col, dx, dy) => { e.globalCompositeOperation = 'source-over'; e.clearRect(0, 0, w, hh); e.fillStyle = col; e.fillText(t, lx, ly); e.globalCompositeOperation = 'destination-out'; e.fillText(t, lx + dx, ly + dy); };
+    edge('#FFFFFF', o, o); g.globalAlpha = .9; g.drawImage(fxC2, 0, 0);
+    edge('#000000', -o, -o); g.globalAlpha = .45; g.drawImage(fxC2, 0, 0);
+    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    const depth = Math.max(2, Math.round(h * .06));
     ctx.save();
-    if (st === 'neon') {
-      const c = S.accent;
-      ctx.shadowColor = c; ctx.fillStyle = c;
-      [h * .9, h * .45, h * .18].forEach(b => { ctx.shadowBlur = b; ctx.fillText(t, x, y); });
-      ctx.shadowBlur = h * .08; ctx.shadowColor = '#FFFFFF'; ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.fillText(t, x, y);
-      ctx.restore(); return;
-    }
-    // rim + drop shadow first, then the gradient face
-    ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = h * .12; ctx.shadowOffsetY = h * .05;
-    const small = h < 48, lw = Math.max(1.5, h * .06);
-    if (small) ctx.shadowBlur = h * .2; else { ctx.lineJoin = 'round'; ctx.lineWidth = lw; ctx.strokeStyle = (TEXT_FX[st].rim || '#000'); ctx.strokeText(t, x, y); }
+    ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = h * .28; ctx.shadowOffsetY = h * .1; ctx.fillStyle = spec.rim; ctx.fillText(t, x, y + depth);
     ctx.shadowColor = 'transparent';
-    let g;
-    if (st === 'holo') {
-      g = ctx.createLinearGradient(x0, 0, x1, 0);
-      ['#7CF7FF', '#B8FF9E', '#FFF07A', '#FF9AD5', '#A99BFF', '#7CF7FF'].forEach((c, i, a) => g.addColorStop(i / (a.length - 1), c));
-    } else {
-      g = ctx.createLinearGradient(0, y - asc, 0, y + desc);
-      TEXT_FX[st].bands.forEach((c, i) => g.addColorStop(BAND_STOPS[i], c));
-      if (TEXT_FX[st].glow) { ctx.shadowColor = TEXT_FX[st].glow; ctx.shadowBlur = h * .35; }
+    for (let i = depth; i > 0; i--) ctx.fillText(t, x, y + i);
+    if (spec.glow) { ctx.shadowColor = spec.glow; ctx.shadowBlur = h * .4; }
+    ctx.drawImage(fxC, x0 - pad, y - asc - pad);
+    ctx.shadowColor = 'transparent';
+    // glints on the first lit pixel of a few columns
+    const a = g.getImageData(0, 0, w, hh).data, rr0 = rng(t.length * 7 + 3);
+    for (const f of [.12 + rr0() * .15, .45 + rr0() * .15, .78 + rr0() * .12]) {
+      const cx = Math.round(pad + f * (x1 - x0)); let cy = -1;
+      for (let yy = 0; yy < hh; yy++) if (a[(yy * w + cx) * 4 + 3] > 160) { cy = yy; break; }
+      if (cy < 0) continue;
+      const gx = x0 - pad + cx, gy = y - asc - pad + cy + o * .6, r = h * (.07 + rr0() * .05);
+      ctx.save(); ctx.shadowColor = '#FFFFFF'; ctx.shadowBlur = r * 1.4; star4(gx, gy, r, 'rgba(255,255,255,.95)'); ctx.restore();
     }
-    ctx.fillStyle = g; ctx.fillText(t, x, y);
-    // thin specular edge along the top
-    if (small) { ctx.restore(); return; }
-    ctx.shadowColor = 'transparent'; ctx.globalAlpha = .55; ctx.lineWidth = Math.max(1, h * .015); ctx.strokeStyle = 'rgba(255,255,255,.9)';
-    ctx.save(); ctx.beginPath(); ctx.rect(x0 - 4, y - asc - 4, x1 - x0 + 8, h * .35); ctx.clip(); ctx.strokeText(t, x, y); ctx.restore();
     ctx.restore();
   }
   function rr(x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }
@@ -1148,12 +1186,12 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
       ink: { main: '#FFFFFF', sub: '#D9FF1A', chip: 'rgba(0,0,0,.62)', line: 'rgba(217,255,26,.35)', dark: false },
       suggest: ['ekko', 'True Damage Ekko'],
       // RGB-split name, like the glitched title on the album cover
-      drawName(nm, x, y, h) {
-        const o = Math.max(2, h * .035);
-        ctx.globalCompositeOperation = 'screen';
-        ctx.fillStyle = 'rgba(255,40,60,.85)'; ctx.fillText(nm, x - o, y);
-        ctx.fillStyle = 'rgba(40,220,255,.85)'; ctx.fillText(nm, x + o, y + o * .3);
-        ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = '#FFFFFF'; ctx.fillText(nm, x, y);
+      drawName(nm, x, y, h, I) {
+        const o = Math.max(2, h * .035), lt = I && I.dark;
+        ctx.globalCompositeOperation = lt ? 'multiply' : 'screen';
+        ctx.fillStyle = lt ? 'rgba(255,40,60,.9)' : 'rgba(255,40,60,.85)'; ctx.fillText(nm, x - o, y);
+        ctx.fillStyle = lt ? 'rgba(0,190,255,.9)' : 'rgba(40,220,255,.85)'; ctx.fillText(nm, x + o, y + o * .3);
+        ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = (I && I.main) || '#FFFFFF'; ctx.fillText(nm, x, y);
       },
       overlay(W, H) {
         grade('rgb(185,190,170)');
@@ -1276,17 +1314,17 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
       ink: { main: '#FFFFFF', sub: 'rgba(235,240,245,.74)', chip: 'rgba(0,0,0,.55)', line: 'rgba(255,255,255,.22)', dark: false },
       suggest: ['sett', 'Heartsteel Sett'],
       // scuffed white letters with sliced glitch offsets and a cyan/magenta split, like the poster wordmark
-      drawName(nm, x, y, h) {
-        const c = hsLayer(), g = c.getContext('2d'), mw = ctx.measureText(nm).width;
+      drawName(nm, x, y, h, I) {
+        const c = hsLayer(), g = c.getContext('2d'), mw = ctx.measureText(nm).width, lt = I && I.dark;
         const pad = Math.ceil(h * .1), by = Math.ceil(h * 1.02), W2 = Math.ceil(mw + pad * 2), H2 = Math.ceil(by + h * .22);
-        c.width = W2; c.height = H2; g.font = ctx.font; g.textBaseline = 'alphabetic'; g.fillStyle = '#FFFFFF'; g.fillText(nm, pad, by);
+        c.width = W2; c.height = H2; g.font = ctx.font; g.textBaseline = 'alphabetic'; g.fillStyle = (I && I.main) || '#FFFFFF'; g.fillText(nm, pad, by);
         const r = rng([...nm].reduce((a, ch) => a * 31 + ch.charCodeAt(0) | 0, 7));
         g.globalCompositeOperation = 'destination-out';
         for (let i = 0; i < W2 * H2 / (h * 2.2); i++) { const sz = h * (.008 + r() * .03); g.globalAlpha = .5 + r() * .5; g.fillRect(r() * W2, r() * H2, sz, sz * (.4 + r())); }
         g.globalAlpha = 1; for (let i = 0; i < 3; i++) { const yy = r() * H2; g.fillRect(0, yy, W2, Math.max(1, h * .012)); }
         g.globalCompositeOperation = 'source-over';
         const o = Math.max(2, h * .03);
-        ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = .9;
+        ctx.save(); ctx.globalCompositeOperation = lt ? 'multiply' : 'screen'; ctx.globalAlpha = .9;
         ctx.fillStyle = '#00E1FF'; ctx.fillText(nm, x - o, y); ctx.fillStyle = '#FF2BD6'; ctx.fillText(nm, x + o, y + o * .25);
         ctx.restore();
         const bands = 7, bh = H2 / bands;
@@ -1932,8 +1970,8 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
       const c = b.querySelector('canvas'); ctx = c.getContext('2d'); ctx.clearRect(0, 0, c.width, c.height);
       const bgG = ctx.createLinearGradient(0, 0, c.width, c.height); bgG.addColorStop(0, '#0B0D12'); bgG.addColorStop(.55, '#1A2E8F'); bgG.addColorStop(1, '#B0287A');
       ctx.fillStyle = b.dataset.tfx === 'glass' ? bgG : '#0B0D12'; ctx.fillRect(0, 0, c.width, c.height);
-      S.textFx = b.dataset.tfx; font(64, 700, true); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#F5F5EF';
-      paintText('MVP', 100, 70);
+      S.textFx = b.dataset.tfx; font(64, 700, true); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#F5F5EF';
+      paintText('MVP', 100 - ctx.measureText('MVP').width / 2, 68);
       b.setAttribute('aria-pressed', String(keep === b.dataset.tfx));
     });
     S.textFx = keep; ctx = real;

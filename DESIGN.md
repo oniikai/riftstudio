@@ -100,13 +100,21 @@ placed and processed image is cached, so only moving the art or changing the eff
 
 ## Text styles
 
-The big lettering (name, rank, stat numbers) can be Flat, Chrome, Gold, Iridescent, Neon, Holo, Glass or Ink bleed.
-Metal styles are drawn with a vertical gradient of light and dark bands (a reflected horizon), a dark
-rim, a soft drop shadow and a thin highlight on the top edge. Neon is stacked glows in the accent
-color around a white core; Holo is a rainbow sweep. Glass cuts the art behind the letters, blurred,
-nudged like refraction and frosted, to the letter shapes, with a soft shadow, a lit upper rim and a
-reflection streak. Ink bleed blurs the letters and cuts them back with noise so the edges spread and
-roughen, with a few droplets near the edges. Under 48px both fall back to a simpler version. Every theme defaults to Flat: Finals keeps the metal in its chrome blades, and K/DA and True Damage draw their own username treatment and the Look tab can change it.
+A text style dresses the player's **name only**; rank, stats and labels stay flat, so the effect has
+one clear subject (as on premium posters). Every theme starts at Flat; K/DA, True Damage and
+Heartsteel then draw their own name treatment.
+
+- **Metals** (Chrome, Gold, Iridescent, Holo) are built in layers like real metal type: a drop
+  shadow, a short extrusion for thickness, the banded face (a reflected horizon) with fine grain, a
+  bevel lit from the top left (light band on upper-left edges, shade on lower-right), and two or
+  three sharp glints. Holo is silver foil with pastel colours sweeping diagonally, fine diffraction
+  lines and a sheen band.
+- **Neon** is a tube along the letter outlines: wide faint bloom, a coloured halo and a white-hot core.
+- **Glass** cuts a blurred, refracted, frosted copy of the art to the letters, with a prism edge
+  (red/cyan), a lit upper rim and a reflection streak; on light backgrounds it frosts dark instead.
+- **Ink bleed** spreads and roughens the edges with noise and adds a few droplets.
+- **Glitch** (from Heartsteel: scuffed, sliced) and **RGB split** (from True Damage) use the text
+  colour and switch blend modes on light backgrounds so they stay readable.
 
 ## Card canvas
 
