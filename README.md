@@ -15,7 +15,7 @@ Everything runs in the browser. Your card details and images are never sent to a
 - Every skin on the official site as a background; drag the preview to move it, scroll or pinch to zoom
 - All 11 rank tiers with their emblems, Iron to Sovereign
 - Per-lane roles (Main, Sub, Normals, No), up to 6 playstyle tags, Discord / X / TikTok / Twitch / YouTube, play times and languages
-- Your own picture or background image, presets, solid colors, accent colors
+- Your own picture or background image, solid colors, accent colors, and background effects: Duotone, Dither, Halftone, Risograph, Glitch, Fluted glass, Pixel, CRT
 - Download PNG, copy image, and a "Post on X" link with pre-filled text and the site link; on phones, Share sends the PNG and the text straight to X, Instagram, Discord and other apps
 - Role pills on the card carry the League position icons
 - Style links (`?s=`): theme, layout, format, background and effects in a link, never the player's details; posts carry one automatically

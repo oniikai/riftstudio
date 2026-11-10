@@ -90,8 +90,12 @@ Samples live in `themes/` (regenerate after changing a theme). "See every theme"
 
 The background is the champion splash (any skin), your own image or a solid color. Effects
 run on the image only, before the theme overlay and the text, so the card stays readable:
-None, Duotone, Dither (4×4 Bayer, two tones from the accent), Halftone, Glitch (RGB split and
-shifted slices), Pixel and CRT (scanlines and vignette), each with a Strength slider. The
+None, Duotone, Dither (4×4 Bayer, two tones from the accent), Halftone, Risograph (two overprinted
+inks on paper: a deep ink in the accent's hue plus fluorescent pink, or yellow over a pink accent;
+auto levels, stochastic grain, misregistered second pass, mottled density), Glitch (RGB split and
+shifted slices), Fluted glass (vertical reeds that flip and stretch the slice behind them, slight
+colour dispersion, lit and shaded rib edges, light frost), Pixel and CRT (scanlines and vignette),
+each with a Strength slider. The
 placed and processed image is cached, so only moving the art or changing the effect redraws it.
 
 ## Text styles
