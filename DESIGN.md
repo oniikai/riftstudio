@@ -47,7 +47,8 @@ The card canvas keeps Barlow Condensed by default; each theme can set its own di
 - Controls: five tabs, one job each. Card (format, layout, what shows), Player (ID, rank, stats),
   Champions (5 slots, leaderboard), LFG (looking for group: roles with position icons, playstyle, contacts), Look (background,
   splash champion, skin, position, accent). The background is chosen only in Look.
-- One blue primary per screen: Download.
+- One blue primary per screen: Download. On phones the third action becomes Share (system share sheet with the PNG and post text); on desktop it stays Post on X.
+- While the example player is loaded, the Player tab and the size note offer "Start fresh".
 - Phone: description and contact link hidden, preview pinned at the top, action bar fixed at the bottom.
 
 ## Components

@@ -16,7 +16,9 @@ Everything runs in the browser. Your card details and images are never sent to a
 - All 11 rank tiers with their emblems, Iron to Sovereign
 - Per-lane roles (Main, Sub, Normals, No), up to 6 playstyle tags, Discord / X / TikTok / Twitch / YouTube, play times and languages
 - Your own picture or background image, presets, solid colors, accent colors
-- Download PNG, copy image, and a "Post on X" link with pre-filled text and the site link
+- Download PNG, copy image, and a "Post on X" link with pre-filled text and the site link; on phones, Share sends the PNG and the text straight to X, Instagram, Discord and other apps
+- Role pills on the card carry the League position icons
+- "Start fresh" clears the example player and keeps the look (theme, format, layout, background)
 - A notice for in-app browsers (X, Instagram, Discord...) where saving images often fails
 
 ## Project layout

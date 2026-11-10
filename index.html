@@ -241,6 +241,9 @@ input[type=range] { width: 100%; accent-color: var(--accent); height: 28px; }
 .note { font-size: 13px; color: var(--muted); }
 .linkbtn { background: none; border: 0; color: var(--link); font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 4px 0; }
 .linkbtn:hover { color: var(--text); }
+.ex-note .linkbtn { padding: 0; font-size: inherit; }
+.example { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--r); background: var(--panel-2); font-size: 14px; }
+.example .btn { height: 36px; padding: 0 14px; }
 
 /* team-up */
 .roles-table { display: grid; gap: 6px; }
@@ -388,7 +391,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>
         </button>
       </div>
-      <div class="meta"><span><b id="dims">1500 × 500 px</b></span><span id="fitfor">Fits an X header</span><span>Example player loaded. Replace it with yours.</span></div>
+      <div class="meta"><span><b id="dims">1500 × 500 px</b></span><span id="fitfor">Fits an X header</span><span class="ex-note" data-example>Example player loaded. <button type="button" class="linkbtn" data-fresh>Start fresh</button></span></div>
       <div class="actions">
         <button class="btn btn-primary" id="download" type="button">
           <svg class="ico-main" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>
@@ -401,8 +404,9 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
           <span class="btn-label-long">Copy image</span>
         </button>
         <a class="btn" id="share" href="https://x.com/intent/post" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8L17.8 3Zm-1.1 16.2h1.7L7.3 4.7H5.5l11.2 14.5Z"/></svg>
-          Post
+          <svg class="ico-x" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8L17.8 3Zm-1.1 16.2h1.7L7.3 4.7H5.5l11.2 14.5Z"/></svg>
+          <svg class="ico-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" hidden><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
+          <span id="share-label">Post</span>
         </a>
       </div>
       <p class="hint">X can't attach an image from a link. Download or copy the PNG, then add it to the post that opens.</p>
@@ -449,6 +453,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
       </div>
 
       <div class="panel" role="tabpanel" id="p-player" aria-labelledby="tab-player">
+        <div class="example" data-example><span>You're looking at an example player.</span><button type="button" class="btn" data-fresh>Start fresh</button></div>
         <div class="row">
           <label class="f">Riot ID name<input type="text" id="f-name" data-k="name" maxlength="24" autocomplete="off"></label>
           <label class="f">Tag (without #)<input type="text" id="f-tag" data-k="tag" maxlength="6" autocomplete="off"></label>
@@ -1422,7 +1427,23 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   function roleItems() {
     const order = { main: 0, sub: 1, norm: 2, no: 3 };
     return ROLES.filter(r => S.roles[r]).sort((a, b) => order[S.roles[a]] - order[S.roles[b]])
-      .map(r => ({ t: `${SHORT[r]} · ${ROLE_STATES.find(x => x[0] === S.roles[r])[1]}`, style: { main: 'fill', sub: 'outline', norm: 'plain', no: 'muted' }[S.roles[r]] }));
+      .map(r => ({ icon: r, t: `${SHORT[r]} · ${ROLE_STATES.find(x => x[0] === S.roles[r])[1]}`, style: { main: 'fill', sub: 'outline', norm: 'plain', no: 'muted' }[S.roles[r]] }));
+  }
+  // League position icons as canvas paths (same artwork as the LFG tab), drawn in the pill's text color.
+  let ROLE_PATHS = null;
+  function drawRoleIcon(role, x, y, size, color) {
+    if (!ROLE_PATHS) {
+      ROLE_PATHS = {};
+      for (const [k, svg] of Object.entries(ROLE_ICON)) ROLE_PATHS[k] = [...svg.matchAll(/<(path|polygon)([^>]*)\/>/g)].map(([, tag, attrs]) => {
+        const op = +(attrs.match(/opacity="([\d.]+)"/) || [0, 1])[1];
+        const d = tag === 'path' ? attrs.match(/ d="([^"]+)"/)[1] : 'M' + attrs.match(/points="([^"]+)"/)[1].trim().replace(/(\S+) (\S+)/g, '$1,$2 L').replace(/ L$/, '') + 'Z';
+        return [new Path2D(d), op];
+      });
+    }
+    const parts = ROLE_PATHS[role]; if (!parts) return;
+    ctx.save(); ctx.translate(x, y); ctx.scale(size / 34, size / 34); ctx.fillStyle = color;
+    for (const [p, op] of parts) { ctx.globalAlpha = op; ctx.fill(p, 'evenodd'); }
+    ctx.restore();
   }
   function tagItems() { return S.tags.slice(0, 6).map(t => ({ t, style: 'plain' })); }
   // Wrapping row of pills. Returns the bottom y.
@@ -1432,7 +1453,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     font(sz, 600);
     const lines = [[]]; let lw = 0;
     for (const it of items) {
-      const w = Math.min(ctx.measureText(it.t).width + pad * 2, maxW);
+      const w = Math.min(ctx.measureText(it.t).width + pad * 2 + (it.icon ? sz * 1.45 : 0), maxW);
       if (lw && lw + gap + w > maxW) { if (lines.length === maxLines) break; lines.push([]); lw = 0; }
       lines[lines.length - 1].push({ ...it, w }); lw += (lw ? gap : 0) + w;
     }
@@ -1445,7 +1466,9 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
         else { ctx.fillStyle = I.chip; rr(cx, y, it.w, h, h / 2); ctx.fill(); }
         if (it.style === 'outline') { ctx.strokeStyle = S.accent; ctx.lineWidth = Math.max(2, sz * .1); rr(cx + 1, y + 1, it.w - 2, h - 2, h / 2); ctx.stroke(); }
         const col = it.style === 'fill' ? fillTxt : it.style === 'muted' ? I.sub : I.main;
-        text(it.t, cx + pad, y + h / 2 + sz * .36, sz, 600, col, 'left', it.w - pad * 2);
+        let tx = cx + pad;
+        if (it.icon) { const is = sz * 1.15; drawRoleIcon(it.icon, cx + pad * .75, y + (h - is) / 2, is, col); tx += sz * 1.3; }
+        text(it.t, tx, y + h / 2 + sz * .36, sz, 600, col, 'left', it.w - (tx - cx) - pad);
         if (it.style === 'muted') { ctx.strokeStyle = I.sub; ctx.lineWidth = Math.max(1.5, sz * .07); ctx.beginPath(); ctx.moveTo(cx + pad * .7, y + h / 2); ctx.lineTo(cx + it.w - pad * .7, y + h / 2); ctx.stroke(); }
         cx += it.w + gap;
       }
@@ -1652,7 +1675,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     const looking = S.tags.find(t => /^Looking for/.test(t));
     const bt = bestTop();
     const post = `${S.name}${S.tag ? '#' + S.tag : ''} | ${rankLabel()}${S.role ? ' ' + S.role : ''} on Wild Rift${S.champs.filter(Boolean).length ? '. ' + (S.champHead === 'Mains' ? 'Mains' : S.champHead) + ': ' + S.champs.filter(Boolean).join(', ') : ''}${bt ? `. Server top #${bt.t.pos} ${bt.n}` : ''}${looking ? '. ' + looking : ''}. #WildRift\n\nMake your card: https://${SITE}/?ref=${SHARE_REF}`;
-    $('share').href = 'https://x.com/intent/post?text=' + encodeURIComponent(post);
+    $('share').href = 'https://x.com/intent/post?text=' + encodeURIComponent(post); lastPost = post; queueShareFile();
     save();
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify({ ...S, bgMode: S.bgMode === 'image' ? 'splash' : S.bgMode })); } catch (e) {} }
@@ -1944,7 +1967,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     $('fx-amt-wrap').hidden = S.fx === 'none';
     if ($('f-splash').options.length > 1) $('f-splash').value = S.splash || '';
   }
-  function afterChange() { syncControls(); paintSplashThumb(); paintTfx(); render(); }
+  function afterChange() { syncControls(); syncExample(); paintSplashThumb(); paintTfx(); render(); }
 
   rack.addEventListener('submit', e => e.preventDefault());
   $('tag-custom').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('tag-add').click(); } });
@@ -2067,6 +2090,38 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     catch { say('Could not open the full-size view.', true); }
   });
   $('zoom-close').addEventListener('click', () => zoom.close());
+  // ----- native share on phones: hand the PNG and the post text to X, Instagram, Discord... -----
+  // The file is prepared ahead of time, because iOS only opens the share sheet straight from a tap.
+  let lastPost = '', shareFile = null, shareTimer = 0, makingShare = false;
+  const canShareFiles = (() => { try { return matchMedia('(pointer: coarse)').matches && !!navigator.canShare && navigator.canShare({ files: [new File([new Blob(['x'], { type: 'image/png' })], 'a.png', { type: 'image/png' })] }); } catch { return false; } })();
+  if (canShareFiles) {
+    $('share-label').textContent = 'Share'; $('share').querySelector('.ico-x').setAttribute('hidden', ''); $('share').querySelector('.ico-share').removeAttribute('hidden');
+    $('share').setAttribute('aria-label', 'Share the image to X, Instagram, Discord and other apps');
+  }
+  function queueShareFile() {
+    if (!canShareFiles || makingShare) return;
+    clearTimeout(shareTimer); shareFile = null;
+    shareTimer = setTimeout(() => { makingShare = true; const p = blob(); makingShare = false; p.then(b => { shareFile = new File([b], fileName(), { type: 'image/png' }); }).catch(() => {}); }, 500);
+  }
+  $('share').addEventListener('click', e => {
+    if (!canShareFiles) return;
+    e.preventDefault();
+    if (!shareFile) { say('Getting the image ready. Tap Share again in a second.'); queueShareFile(); return; }
+    navigator.share({ files: [shareFile], text: lastPost })
+      .then(() => say('Shared.'))
+      .catch(err => { if (err && err.name !== 'AbortError') say('Sharing did not work here. Use Download PNG instead.', true); });
+  });
+  // ----- start fresh: clear the example player, keep the look (theme, format, layout, background) -----
+  const isExample = () => S.name === DEFAULTS.name && S.tag === DEFAULTS.tag;
+  function syncExample() { document.querySelectorAll('[data-example]').forEach(el => { el.hidden = !isExample(); }); }
+  document.addEventListener('click', e => {
+    if (!e.target.closest('[data-fresh]')) return;
+    if (!S.splash) S.splash = splashSlug() || '';
+    Object.assign(S, { name: '', tag: '', level: '', tagline: '', marks: '', lb: '', champs: ['', '', '', '', ''], champTop: {}, winrate: '', games: '', kda: '', mvp: '',
+      roles: { 'Baron Lane': '', 'Jungle': '', 'Mid Lane': '', 'Dragon Lane': '', 'Support': '' }, role: '', tags: [], discord: '', xhandle: '', tiktok: '', twitch: '', youtube: '', times: '', langs: '' });
+    afterChange(); selectTab('tab-player'); $('f-name').focus();
+    say('Cleared. Your look is kept: start with your Riot ID.');
+  });
   // ----- themes gallery (pop-up) -----
   const gallery = $('gallery');
   function openGallery() {
