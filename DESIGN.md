@@ -83,7 +83,7 @@ Decorations are original drawings; no logos of Riot skin lines or esports teams.
 | Finals | Anton | `#5B7BFF` | Electric-blue duotone art on near-black, blue stage glow from below, liquid-chrome blades meeting in a point (fading out before the text), editorial corner labels and hairline; flat white type (the chrome lives in the blades) |
 
 On the X banner, theme decorations stay out of the profile-picture area too.
-Samples live in `themes/` (regenerate after changing a theme); `/themes` shows them.
+Samples live in `themes/` (regenerate after changing a theme). "See every theme" and the Themes link open them in a pop-up over the editor, where "Use this theme" applies the theme and its skin; `/themes` redirects there.
 
 ## Background effects
 

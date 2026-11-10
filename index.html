@@ -284,6 +284,30 @@ footer p { margin: 0; max-width: 90ch; }
 }
 .toast::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); flex: none; }
 .toast.err::before { background: var(--err); }
+dialog#gallery { width: min(1100px, 94vw); max-width: none; max-height: 90dvh; padding: 0; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); color: var(--text); overflow: hidden; }
+dialog#gallery[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+dialog#gallery::backdrop { background: rgba(5, 8, 11, .85); }
+.g-head { display: flex; justify-content: space-between; align-items: start; gap: 16px; padding: 20px 20px 16px; border-bottom: 1px solid var(--line); }
+.g-head h2 { margin: 0; font: 400 34px/1 var(--display); text-transform: uppercase; }
+.g-head p { margin: 8px 0 0; color: var(--muted); font-size: 14px; max-width: 60ch; }
+.g-close { width: 44px; padding: 0; flex: none; }
+.g-close svg { width: 20px; height: 20px; }
+.g-grid { overflow-y: auto; overscroll-behavior: contain; padding: 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 480px), 1fr)); gap: 16px; }
+.g-item { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; padding: 14px; background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r); align-items: start; }
+.g-item.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.g-item > img { width: 100%; height: auto; border-radius: 2px; display: block; background: var(--bg); }
+.g-info { display: grid; gap: 10px; min-width: 0; }
+.g-info h3 { margin: 0; font: 400 24px/1 var(--display); text-transform: uppercase; display: flex; align-items: center; gap: 10px; }
+.g-info h3 span { font: 600 11px/1 var(--font); letter-spacing: .14em; color: var(--gold); }
+.g-info p { margin: 0; color: var(--muted); font-size: 14px; }
+.g-info .banner { width: 100%; height: auto; border-radius: 2px; display: block; background: var(--bg); }
+.g-info .skinline { font-size: 13px; color: var(--muted); }
+.g-info .btn { justify-self: start; height: 40px; }
+@media (max-width: 640px) {
+  dialog#gallery { width: 100vw; max-height: 100dvh; height: 100dvh; border: 0; border-radius: 0; }
+  .g-grid { padding: 14px; }
+  .g-item { grid-template-columns: 110px minmax(0, 1fr); gap: 12px; padding: 12px; }
+}
 dialog#zoom { border: 0; padding: 0; background: transparent; max-width: 96vw; max-height: 92dvh; }
 dialog#zoom::backdrop { background: rgba(5, 8, 11, .9); }
 dialog#zoom img { display: block; max-width: 96vw; max-height: 84dvh; border-radius: 2px; }
@@ -341,7 +365,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   <nav class="nav" aria-label="Main">
     <a class="brand" href="/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7l9-5Zm0 4.3L6.7 9.2v5.6L12 17.7l5.3-2.9V9.2L12 6.3Z"/></svg><span>Rift Card <b>Studio</b></span></a>
     <h1 class="tagline-h">Free Wild Rift card maker for X banners and profile cards</h1>
-    <a class="nav-contact" href="/themes">Themes</a>
+    <a class="nav-contact" href="/?gallery=1" data-gallery>Themes</a>
     <a class="nav-contact" href="https://x.com/oniikai_wr" target="_blank" rel="noopener">Ideas? DM @oniikai_wr</a>
   </nav>
 
@@ -398,7 +422,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
           <span class="label">Theme</span>
           <div class="themes" id="themes" role="group" aria-label="Theme"></div>
           <button type="button" class="linkbtn" id="theme-suggest" hidden></button>
-          <a class="note" href="/themes">See every theme</a>
+          <a class="note" href="/?gallery=1" data-gallery>See every theme</a>
         </div>
         <div class="field-group">
           <span class="label">Format</span>
@@ -574,7 +598,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     <p class="suggest">Got an idea or found a bug? DM me on X: <a href="https://x.com/oniikai_wr" target="_blank" rel="noopener">@oniikai_wr</a></p>
     <p>Rift Card Studio is a free fan project created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project. Champion art and rank emblems © Riot Games. Images you upload stay in your browser.</p>
     <div class="foot-links">
-      <a href="/themes">Themes</a>
+      <a href="/?gallery=1" data-gallery>Themes</a>
       <a href="/terms">Terms of Use</a>
       <a href="/privacy">Privacy Policy</a>
       <a href="/terms#copyright">Copyright and credits</a>
@@ -584,6 +608,16 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
 </div>
 
 <div class="toast" id="status" role="status" aria-live="polite" hidden></div>
+<dialog id="gallery" aria-labelledby="gallery-title">
+  <div class="g-head">
+    <div>
+      <h2 id="gallery-title">Card themes</h2>
+      <p>Each theme changes the colors, lettering and decorations, and works with any layout, format and background.</p>
+    </div>
+    <button class="btn g-close" type="button" id="gallery-close" aria-label="Close themes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="g-grid" id="gallery-grid"></div>
+</dialog>
 <dialog id="zoom" aria-label="Full size card">
   <img id="zoom-img" alt="Full size card">
   <button class="btn" type="button" id="zoom-close">Close</button>
@@ -2033,6 +2067,26 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     catch { say('Could not open the full-size view.', true); }
   });
   $('zoom-close').addEventListener('click', () => zoom.close());
+  // ----- themes gallery (pop-up) -----
+  const gallery = $('gallery');
+  function openGallery() {
+    $('gallery-grid').innerHTML = Object.entries(THEMES).map(([id, t]) => {
+      const on = id === S.theme, skin = t.suggest ? `Opens with the ${t.suggest[1]} skin.` : 'Keeps your current background.';
+      return `<article class="g-item${on ? ' on' : ''}"><img src="themes/${id}.webp" alt="Card in the ${t.name} theme" width="540" height="675" loading="lazy">
+        <div class="g-info"><h3>${t.name}${on ? '<span>In use</span>' : ''}</h3><p>${t.blurb}</p>
+        <img class="banner" src="themes/${id}-banner.webp" alt="X banner in the ${t.name} theme" width="900" height="300" loading="lazy">
+        <span class="skinline">${skin}</span>
+        <button type="button" class="btn" data-use="${id}">${on ? (t.suggest ? 'Reapply its skin' : 'Keep it') : 'Use this theme'}</button></div></article>`;
+    }).join('');
+    gallery.showModal(); $('gallery-grid').scrollTop = 0;
+  }
+  document.addEventListener('click', e => { const a = e.target.closest('[data-gallery]'); if (!a) return; e.preventDefault(); openGallery(); });
+  $('gallery-close').addEventListener('click', () => gallery.close());
+  gallery.addEventListener('click', e => {
+    if (e.target === gallery) { gallery.close(); return; }
+    const b = e.target.closest('[data-use]'); if (!b) return;
+    setTheme(b.dataset.use, true); gallery.close(); say(`${THEMES[b.dataset.use].name} theme applied.`);
+  });
   zoom.addEventListener('click', e => { if (e.target === zoom) zoom.close(); });
 
   // ---------- champions ----------
@@ -2043,6 +2097,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     buildGrid();
     const qt = new URLSearchParams(location.search).get('theme');
     if (qt && THEMES[qt]) { setTheme(qt, true); selectTab('tab-card'); history.replaceState(null, '', location.pathname); }
+    if (new URLSearchParams(location.search).has('gallery')) { history.replaceState(null, '', location.pathname); openGallery(); }
     afterChange();
   }).catch(() => { $('champ-note').hidden = false; $('champ-note').textContent = 'The champion list could not load. Reload the page to try again.'; });
 

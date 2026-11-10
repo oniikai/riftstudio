@@ -42,5 +42,17 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/themes",
+      "destination": "/?gallery=1",
+      "permanent": true
+    },
+    {
+      "source": "/themes.html",
+      "destination": "/?gallery=1",
+      "permanent": true
+    }
   ]
 }
