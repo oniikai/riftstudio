@@ -27,7 +27,7 @@
 <link rel="preload" href="/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter-latin-5.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/barlow-condensed-latin-3.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/fonts/fonts.css?v=10">
+<link rel="stylesheet" href="/fonts/fonts.css?v=11">
 <style>
 /* Rift Card Studio, design v5 (DESIGN.md). Championship-stage direction: near-black, one electric blue,
    tan-gold for small editorial labels, heavy condensed display type, chrome hairlines and a blue stage glow. */
@@ -1516,40 +1516,70 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
       }
     },
     project: {
-      name: 'PROJECT', blurb: 'Cyborg targeting HUD: black and signal red, carbon fibre, scan lines and unit codes.',
-      accent: '#FF2B3D', display: "'Chakra Petch', 'Arial Narrow', sans-serif", displayScale: .92, upper: true,
-      ink: { main: '#F4F6F8', sub: 'rgba(255,96,106,.95)', chip: 'rgba(12,2,4,.62)', line: 'rgba(255,60,70,.3)', dark: false },
+      name: 'PROJECT', blurb: 'Cyberpunk HUD: black and signal red, white circuit traces, hazard stripes and a glowing gold chamfered frame.',
+      accent: '#FF2B3D', display: "'Science Gothic', 'Arial Narrow', sans-serif", displayScale: .78, upper: true,
+      ink: { main: '#F4F6F8', sub: 'rgba(255,96,106,.95)', chip: 'rgba(12,2,4,.66)', line: 'rgba(255,60,70,.3)', dark: false },
       suggest: ['master-yi', 'PROJECT: Yi'],
       drawName(nm, x, y, h) {
         const w = ctx.measureText(nm).width;
-        ctx.fillStyle = 'rgba(255,43,61,.85)'; ctx.fillText(nm, x - h * .035, y + h * .02);
+        ctx.fillStyle = 'rgba(255,43,61,.9)'; ctx.fillText(nm, x - h * .035, y + h * .025);
         ctx.fillStyle = '#F4F6F8'; ctx.fillText(nm, x, y);
-        ctx.fillStyle = '#FF2B3D'; ctx.fillRect(x, y + h * .12, Math.min(w, h * 1.4), Math.max(2, h * .04));
+        // slashed underline, like the "DANGER!" panel
+        const uy = y + h * .07, uh = Math.max(2, h * .032); ctx.fillStyle = '#FF2B3D';
+        ctx.beginPath(); ctx.moveTo(x, uy); ctx.lineTo(x + w * .55, uy); ctx.lineTo(x + w * .55 - uh, uy + uh); ctx.lineTo(x, uy + uh); ctx.closePath(); ctx.fill();
+        for (let i = 0; i < 3; i++) { const sx = x + w * .58 + i * uh * 1.6; ctx.beginPath(); ctx.moveTo(sx + uh, uy); ctx.lineTo(sx + uh * 1.7, uy); ctx.lineTo(sx + uh * .7, uy + uh); ctx.lineTo(sx, uy + uh); ctx.closePath(); ctx.fill(); }
       },
       overlay(W, H) {
-        desat(W, H, .55); grade('rgb(185,190,200)');
-        const m = Math.min(W, H);
-        // carbon fibre weave, faint
-        const t = document.createElement('canvas'); t.width = t.height = 8; const tg = t.getContext('2d');
-        tg.fillStyle = 'rgba(255,255,255,.05)'; tg.fillRect(0, 0, 4, 4); tg.fillRect(4, 4, 4, 4); tg.fillStyle = 'rgba(0,0,0,.12)'; tg.fillRect(4, 0, 4, 4); tg.fillRect(0, 4, 4, 4);
-        ctx.save(); ctx.fillStyle = ctx.createPattern(t, 'repeat'); ctx.globalAlpha = .9; ctx.fillRect(0, 0, W, H); ctx.restore();
-        const g = ctx.createRadialGradient(W, H * .5, 0, W, H * .5, Math.max(W, H) * .7); g.addColorStop(0, 'rgba(255,30,50,.35)'); g.addColorStop(1, 'rgba(255,30,50,0)');
+        desat(W, H, .6); grade('rgb(175,170,178)');
+        const m = Math.min(W, H), ban = isBanner();
+        const g = ctx.createRadialGradient(W * .85, H * .4, 0, W * .85, H * .4, Math.max(W, H) * .7); g.addColorStop(0, 'rgba(255,30,50,.32)'); g.addColorStop(1, 'rgba(255,30,50,0)');
         ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore();
-        ctx.fillStyle = 'rgba(0,0,0,.18)'; const step = Math.max(3, Math.round(m / 180)); for (let y = 0; y < H; y += step * 2) ctx.fillRect(0, y, W, step);
-        bottomShade(W, H, .55);
+        bottomShade(W, H, .6);
+        // white circuit traces with chamfered bends and end nodes, faint, behind the text
+        ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = Math.max(1, m * .0022); ctx.lineJoin = 'miter';
+        const c = m * .03, runs = ban
+          ? [[[W * .5, 0], [W * .5, H * .1], [W * .5 + c, H * .1 + c], [W * .66, H * .1 + c]], [[W * .98, H * .55], [W * .9, H * .55], [W * .9 - c, H * .55 + c], [W * .9 - c, H * .7]]]
+          : [[[W * .94, H * .3], [W * .94, H * .46], [W * .94 - c, H * .46 + c], [W * .8, H * .46 + c]], [[W * .06, H * .52], [W * .06, H * .62], [W * .06 + c, H * .62 + c], [W * .06 + c, H * .7]], [[W * .7, H * .93], [W * .82, H * .93], [W * .82 + c, H * .93 - c], [W * .93, H * .93 - c]]];
+        runs.forEach(r => { ctx.beginPath(); r.forEach(([px, py], i) => ctx[i ? 'lineTo' : 'moveTo'](px, py)); ctx.stroke(); const [ex, ey] = r[r.length - 1]; ctx.fillRect(ex - m * .005, ey - m * .005, m * .01, m * .01); });
+        ctx.restore();
+        ctx.fillStyle = 'rgba(0,0,0,.14)'; const step = Math.max(3, Math.round(m / 200)); for (let y = 0; y < H; y += step * 2) ctx.fillRect(0, y, W, step);
       },
       frame(W, H) {
-        const m = Math.min(W, H), ban = isBanner(), ins = m * .035;
-        brackets(W, H, ins, m * .08, Math.max(3, m * .006), '#FF2B3D');
-        const fs = Math.max(11, m * (ban ? .03 : .019));
-        ctx.save(); ctx.font = `700 ${Math.round(fs)}px 'Chakra Petch', ui-monospace, monospace`; ctx.textBaseline = 'middle';
-        if ('letterSpacing' in ctx) ctx.letterSpacing = `${Math.round(fs * .12)}px`;
-        ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.textAlign = 'left'; ctx.fillText('UNIT-' + hsId().slice(0, 4), ins + m * .1, ins + fs * .2);
-        ctx.textAlign = 'right'; ctx.fillStyle = '#FF2B3D'; ctx.fillText('SYNC 98%', W - ins - m * .1, ins + fs * .2);
-        const bw = m * .12, bx = W - ins - m * .1 - bw, by = ins + fs * 1.1; ctx.fillStyle = 'rgba(255,255,255,.2)'; ctx.fillRect(bx, by, bw, Math.max(2, fs * .2)); ctx.fillStyle = '#FF2B3D'; ctx.fillRect(bx, by, bw * .98, Math.max(2, fs * .2));
-        // tick marks down the right edge
-        ctx.fillStyle = 'rgba(255,255,255,.5)'; const top = H * .3, len = H * .4;
-        for (let i = 0; i <= 20; i++) ctx.fillRect(W - ins * .55 - (i % 5 ? m * .008 : m * .018), top + i * len / 20, i % 5 ? m * .008 : m * .018, Math.max(1, m * .0018));
+        const m = Math.min(W, H), ban = isBanner(), ins = m * .03, ch = m * .06, gold = '#FFB43A';
+        ctx.save();
+        // glowing gold chamfered frame (cut corners, a notch on each side)
+        const pts = [[ins + ch, ins], [W - ins - ch, ins], [W - ins, ins + ch], [W - ins, H - ins - ch], [W - ins - ch, H - ins], [ins + ch, H - ins], [ins, H - ins - ch], [ins, ins + ch]];
+        ctx.shadowColor = 'rgba(255,150,40,.9)'; ctx.shadowBlur = m * .025; ctx.strokeStyle = gold; ctx.lineWidth = Math.max(2, m * .005);
+        ctx.beginPath(); pts.forEach(([px, py], i) => ctx[i ? 'lineTo' : 'moveTo'](px, py)); ctx.closePath(); ctx.stroke();
+        ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = Math.max(1, m * .0016); const i2 = ins + m * .012;
+        ctx.beginPath(); ctx.moveTo(i2 + ch, i2); ctx.lineTo(W * .35, i2); ctx.moveTo(W - i2, i2 + ch); ctx.lineTo(W - i2, H * .3); ctx.stroke();
+        // gold triangle emblem at the bottom centre (an original mark: nested triangles)
+        const ex = W / 2, ey = H - ins, es = m * (ban ? .05 : .045);
+        ctx.fillStyle = '#120A04'; ctx.beginPath(); ctx.moveTo(ex - es * 1.6, ey); ctx.lineTo(ex + es * 1.6, ey); ctx.lineTo(ex, ey + es * .1); ctx.closePath(); ctx.fill();
+        ctx.shadowColor = 'rgba(255,150,40,.9)'; ctx.shadowBlur = m * .02; ctx.fillStyle = gold;
+        ctx.beginPath(); ctx.moveTo(ex - es, ey - es * .9); ctx.lineTo(ex + es, ey - es * .9); ctx.lineTo(ex, ey + es * .55); ctx.closePath(); ctx.fill();
+        ctx.shadowBlur = 0; ctx.fillStyle = '#120A04'; ctx.beginPath(); ctx.moveTo(ex - es * .55, ey - es * .62); ctx.lineTo(ex + es * .55, ey - es * .62); ctx.lineTo(ex, ey + es * .2); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#FF2B3D'; ctx.beginPath(); ctx.moveTo(ex - es * .22, ey - es * .5); ctx.lineTo(ex + es * .22, ey - es * .5); ctx.lineTo(ex, ey - es * .12); ctx.closePath(); ctx.fill();
+        // top edge: CODING label, hazard stripes and a triangle row
+        const fs = Math.max(10, m * (ban ? .026 : .017)), ty = ins + m * .035;
+        ctx.font = `700 ${Math.round(fs)}px 'Science Gothic', 'Share Tech Mono', monospace`; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+        if ('letterSpacing' in ctx) ctx.letterSpacing = `${Math.round(fs * .15)}px`;
+        ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillText('CODING ' + hsId().slice(0, 4), ins + ch + m * .01, ty);
+        const hx = ins + ch + m * .01 + ctx.measureText('CODING 0000').width + m * .03, hw = m * .12, hh = fs * .9;
+        ctx.save(); ctx.beginPath(); ctx.rect(hx, ty - hh / 2, hw, hh); ctx.clip(); ctx.fillStyle = 'rgba(255,255,255,.85)';
+        for (let k = -hh; k < hw + hh; k += hh * .9) { ctx.beginPath(); ctx.moveTo(hx + k, ty + hh / 2); ctx.lineTo(hx + k + hh * .45, ty + hh / 2); ctx.lineTo(hx + k + hh * .9, ty - hh / 2); ctx.lineTo(hx + k + hh * .45, ty - hh / 2); ctx.closePath(); ctx.fill(); }
+        ctx.restore();
+        const ts = fs * .55, tx0 = W - ins - ch - m * .01 - ts * 2.2 * 5;
+        for (let k = 0; k < 5; k++) { const tx = tx0 + k * ts * 2.2, down = k === 4; ctx.fillStyle = down ? '#FF2B3D' : 'rgba(255,255,255,.9)'; ctx.beginPath();
+          if (down) { ctx.moveTo(tx, ty - ts); ctx.lineTo(tx + ts * 2, ty - ts); ctx.lineTo(tx + ts, ty + ts); } else { ctx.moveTo(tx, ty + ts); ctx.lineTo(tx + ts * 2, ty + ts); ctx.lineTo(tx + ts, ty - ts); } ctx.closePath(); ctx.fill(); }
+        if (!ban) {
+          // vertical label down the right edge and an arrow grid on the left edge
+          ctx.save(); ctx.translate(W - ins - m * .012, H * .55); ctx.rotate(Math.PI / 2); ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,.6)';
+          ctx.font = `700 ${Math.round(fs * .9)}px 'Science Gothic', monospace`; ctx.fillText('PROJECT // UNIT-' + hsId().slice(2), 0, 0); ctx.restore();
+          ctx.strokeStyle = '#FF2B3D'; ctx.lineWidth = Math.max(1.5, m * .003); const ax = W - ins - ch * 2.6, ay = H - ins - m * .09, as = m * .016;
+          for (let r2 = 0; r2 < 2; r2++) for (let k = 0; k < 4; k++) { const px = ax + k * as * 1.5, py = ay + r2 * as * 1.6, d = r2 ? -1 : 1;
+            ctx.beginPath(); ctx.moveTo(px, py + as * (r2 ? 0 : 1)); ctx.lineTo(px + as, py + as * (r2 ? 1 : 0)); ctx.moveTo(px + as * (r2 ? 0 : .35), py + as * (r2 ? .65 : 0)); ctx.lineTo(px + as * (r2 ? 0 : 1), py + as * (r2 ? 1 : 0)); ctx.lineTo(px + as * (r2 ? .65 : 1), py + as * (r2 ? 1 : .65)); ctx.stroke(); }
+        }
         ctx.restore();
       }
     },
@@ -2796,7 +2826,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   const _draw = draw;
   draw = function () { _draw(); fitPreview(); };
   syncControls(); paintThumbs(); paintSplashThumb(); draw();
-  if (document.fonts) Promise.all(['700 80px "Barlow Condensed"', '600 20px Inter', '500 20px Inter', '700 20px Inter', '600 40px Teko', '400 40px Anton', "500 40px 'Bodoni Moda'", "900 40px 'Archivo Expanded'", "400 20px 'Share Tech Mono'", "400 40px 'Abril Fatface'", "400 40px Rye", "700 40px 'Chakra Petch'", "700 40px Cinzel", '600 40px Teko'].map(f => document.fonts.load(f))).then(() => { paintTfx(); draw(); }).catch(() => {});
+  if (document.fonts) Promise.all(['700 80px "Barlow Condensed"', '600 20px Inter', '500 20px Inter', '700 20px Inter', '600 40px Teko', '400 40px Anton', "500 40px 'Bodoni Moda'", "900 40px 'Archivo Expanded'", "400 20px 'Share Tech Mono'", "400 40px 'Abril Fatface'", "400 40px Rye", "700 40px 'Science Gothic'", "700 40px Cinzel", '600 40px Teko'].map(f => document.fonts.load(f))).then(() => { paintTfx(); draw(); }).catch(() => {});
 })();
 </script>
 </body>
