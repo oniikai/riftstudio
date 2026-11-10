@@ -335,12 +335,14 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   .stage .meta, .stage .hint { display: none; }
   .zoom { right: 4px; bottom: 4px; width: 32px; height: 32px; }
   .rack { margin-top: 16px; }
-  .actions {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: 1fr auto auto; gap: 10px;
+  .stage > .actions {
+    justify-self: stretch; width: auto; justify-content: center;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: minmax(0, 260px) auto auto; gap: 10px;
     padding: 12px max(16px, env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
     background: rgba(8, 9, 11, .97); border-top: 1px solid var(--line);
   }
   .actions .btn-label-long { display: none; }
+  .stage > .actions > * { min-width: 0; padding-inline: 14px; }
   .toast { bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
   .seg button { height: 40px; }
   .tabs button { font-size: 15px; letter-spacing: 0; }
@@ -353,6 +355,9 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   .role-row .seg button { font-size: 12px; padding: 0 1px; }
 }
 @media (max-width: 360px) {
+  .stage > .actions { gap: 8px; }
+  .stage > .actions > * { padding-inline: 10px; }
+  #download .ico-main { display: none; }
   .role-row { grid-template-columns: 26px 1fr; }
   .role-row .rn { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .seg button { font-size: 13px; padding: 0 4px; }
