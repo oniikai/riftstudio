@@ -79,6 +79,7 @@ Decorations are original drawings; no logos of Riot skin lines or esports teams.
 | K/DA | Bodoni Moda (name only, pale pink with a hot-pink outer glow), Barlow Condensed | `#FF2D7A` | Black-to-crimson grade, magenta haze, film grain, dark vignette (after the Firestarter poster) |
 | True Damage | Archivo Expanded Black | `#D9FF1A` | Acid lime on black, film grain, hazard-stripe strip on the top edge, circuit traces with nodes, chevrons and an outlined "WR—year" capsule tag, lime corner wedge; RGB-split username (after the TD 2026 art) |
 | Red Dynasty | Teko | `#FF2B4A` | Red grade, diagonal slashes, white frame, five gold stars |
+| Heartsteel | Anton (username scuffed and sliced with a cyan/magenta split), Share Tech Mono for HUD labels | `#22E4FF` | Warped fisheye wireframe grid, tracking boxes with readings and a tracking graph, crosshair, exposure scale, red-dot CAM1 timecode, rainbow calibration bar on the right edge, cyan "WR" sticker with a per-player tracking ID (after the Heartsteel 2023 campaign) |
 | Finals | Anton | `#5B7BFF` | Electric-blue duotone art on near-black, blue stage glow from below, liquid-chrome blades meeting in a point (fading out before the text), editorial corner labels and hairline; flat white type (the chrome lives in the blades) |
 
 On the X banner, theme decorations stay out of the profile-picture area too.
