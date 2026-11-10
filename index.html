@@ -347,6 +347,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
 }
 @media (max-width: 420px) {
   .row { grid-template-columns: 1fr; }
+  .seg[data-seg=format] button { flex: 1 1 30%; box-shadow: inset 1px 0 0 var(--line), inset 0 1px 0 var(--line); }
   .role-row { grid-template-columns: 84px 1fr; gap: 6px; }
   .role-row > span { gap: 6px; }
   .role-row .seg button { font-size: 12px; padding: 0 1px; }
@@ -429,13 +430,20 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
           <a class="note" href="/?gallery=1" data-gallery>See every theme</a>
         </div>
         <div class="field-group">
+          <span class="label">Share your style</span>
+          <span class="note">A link that opens the site with your theme, layout, format, background and effects. Your name, rank and contacts are not included. Posts made with the Share or Post button already carry it.</span>
+          <button type="button" class="btn" id="copy-style">Copy style link</button>
+        </div>
+        <div class="field-group">
           <span class="label">Format</span>
         <div class="seg" data-seg="format" role="group" aria-label="Format">
           <button type="button" value="banner">X banner</button>
+          <button type="button" value="discord">Discord</button>
           <button type="button" value="card">Card</button>
           <button type="button" value="square">Square</button>
+          <button type="button" value="story">Story</button>
         </div>
-        <label class="chk" id="guide-wrap"><input type="checkbox" id="f-guide">Show where your X profile picture covers the banner</label>
+        <label class="chk" id="guide-wrap"><input type="checkbox" id="f-guide"><span id="guide-label">Show where your X profile picture covers the banner</span></label>
         </div>
         <div class="field-group">
           <span class="label">Layout</span>
@@ -644,7 +652,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   const ROLES = ['Baron Lane', 'Jungle', 'Mid Lane', 'Dragon Lane', 'Support'];
   const SERVERS = ['Europe', 'North America', 'Brazil', 'Latin America', 'Southeast Asia', 'Korea', 'Japan', 'Vietnam', 'Oceania', 'Middle East', 'Türkiye', 'Russia', 'Taiwan'];
   const ACCENTS = ['#8199f2', '#e2b24c', '#3dbb78', '#e3544f', '#b96ade', '#4fc1b2', '#f2f2ea'];
-  const FORMATS = { banner: [1500, 500, '1500 × 500 px', 'Fits an X header, text kept clear of your profile picture'], card: [1080, 1350, '1080 × 1350 px', 'Fits an X or Instagram post'], square: [1080, 1080, '1080 × 1080 px', 'Fits a profile post'] };
+  const FORMATS = { banner: [1500, 500, '1500 × 500 px', 'Fits an X header, text kept clear of your profile picture'], discord: [1360, 480, '1360 × 480 px', 'Fits a Discord profile banner (needs Nitro), text kept clear of your picture'], story: [1080, 1920, '1080 × 1920 px', 'Fits an Instagram or TikTok story, text kept clear of the app buttons'], card: [1080, 1350, '1080 × 1350 px', 'Fits an X or Instagram post'], square: [1080, 1080, '1080 × 1080 px', 'Fits a profile post'] };
   const SHOW = [['avatar', 'Picture'], ['level', 'Level'], ['server', 'Server'], ['rank', 'Rank'], ['role', 'Role'], ['champs', 'Champions'], ['stats', 'Stats'], ['tagline', 'Tagline'], ['roles', 'Roles'], ['tags', 'Playstyle'], ['contacts', 'Contacts'], ['ctop', 'Champion rank'], ['watermark', 'Site link']];
   const SITE = 'riftcardstudio.vercel.app';
   const ROLE_STATES = [['main', 'Main'], ['sub', 'Sub'], ['norm', 'Normals'], ['no', 'No']];
@@ -820,6 +828,37 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   function rankTitle() { const [t, , div] = tierInfo(); return div ? `${t} ${S.division}` : t; }
   // X caches link previews per URL for about a week. Bump this when og.jpg changes so shared links show the new image.
   const SHARE_REF = 'v5';
+  // ---------- style links: the look of a card (never the player's details) packed into ?s= ----------
+  const r3 = n => Math.round(n * 1000) / 1000;
+  function styleCode() {
+    const bgMode = S.bgMode === 'image' ? 'splash' : S.bgMode;
+    const a = [1, S.theme, S.layout, S.format, S.splash || splashSlug() || '', S.skin, r3(S.bgX), r3(S.bgY), r3(S.bgZoom), S.accent, S.fx, r3(S.fxAmt), S.textFx, bgMode, S.solid, r3(S.dim)];
+    return btoa(JSON.stringify(a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function styleUrl() { return `https://${SITE}/?ref=${SHARE_REF}&s=${styleCode()}`; }
+  // Read a style link. Every value is checked; anything unknown is ignored. Returns true if applied.
+  function applyStyleCode(code) {
+    let a; try { a = JSON.parse(atob(code.replace(/-/g, '+').replace(/_/g, '/'))); } catch { return false; }
+    if (!Array.isArray(a) || a[0] !== 1) return false;
+    const [, theme, layout, format, splash, skin, bgX, bgY, bgZoom, accent, fx, fxAmt, textFx, bgMode, solid, dim] = a;
+    const num = (v, lo, hi) => typeof v === 'number' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : null, hex = v => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
+    if (THEMES[theme]) S.theme = theme;
+    if (LAYOUTS[layout]) S.layout = layout;
+    if (FORMATS[format]) S.format = format;
+    const c = byslug.get(splash);
+    if (c) { S.splash = splash; const k = num(skin, 0, (c.k || []).length - 1); S.skin = k === null ? 0 : Math.round(k); }
+    if (num(bgX, 0, 1) !== null) S.bgX = num(bgX, 0, 1);
+    if (num(bgY, 0, 1) !== null) S.bgY = num(bgY, 0, 1);
+    if (num(bgZoom, 1, 3) !== null) S.bgZoom = num(bgZoom, 1, 3);
+    if (hex(accent)) S.accent = accent;
+    if (FX_IDS.includes(fx)) S.fx = fx;
+    if (num(fxAmt, .1, 1) !== null) S.fxAmt = num(fxAmt, .1, 1);
+    if (TEXT_FX[textFx]) S.textFx = textFx;
+    if (bgMode === 'splash' || bgMode === 'solid') S.bgMode = bgMode;
+    if (hex(solid)) S.solid = solid;
+    if (num(dim, 0, .85) !== null) S.dim = num(dim, 0, .85);
+    return true;
+  }
   const DISPLAY = "'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif";
   function font(sz, wt, d) { ctx.font = `${wt} ${Math.round(d ? sz * (theme().displayScale || 1) : sz)}px ${d ? (theme().display || DISPLAY) : 'Inter, system-ui, sans-serif'}`; }
   function ellipsize(t, maxW) { if (ctx.measureText(t).width <= maxW) return t; while (t.length > 1 && ctx.measureText(t + '…').width > maxW) t = t.slice(0, -1); return t + '…'; }
@@ -903,7 +942,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineCap = 'square';
     const c = [[inset, inset, 1, 1], [W - inset, inset, -1, 1], [W - inset, H - inset, -1, -1], [inset, H - inset, 1, -1]];
     c.forEach(([x, y, dx, dy], i) => {
-      if (i === 3 && S.format === 'banner') return;
+      if (i === 3 && isBanner()) return;
       ctx.beginPath(); ctx.moveTo(x, y + dy * len); ctx.lineTo(x, y); ctx.lineTo(x + dx * len, y); ctx.stroke();
     });
     ctx.restore();
@@ -994,7 +1033,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
         grade('rgb(185,190,170)');
         bottomShade(W, H, .55);
         ctx.save(); ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = .4; ctx.fillStyle = ctx.createPattern(grainTile(), 'repeat'); ctx.fillRect(0, 0, W, H); ctx.restore();
-        const m = Math.min(W, H), ban = S.format === 'banner', L = '#D9FF1A';
+        const m = Math.min(W, H), ban = isBanner(), L = '#D9FF1A';
         // circuit traces: right-angle runs with round nodes, drawn behind the text
         ctx.save(); ctx.strokeStyle = 'rgba(217,255,26,.5)'; ctx.fillStyle = 'rgba(217,255,26,.7)'; ctx.lineWidth = Math.max(1.5, m * .003); ctx.lineJoin = 'round';
         const node = (x, y) => { ctx.beginPath(); ctx.arc(x, y, Math.max(3, m * .007), 0, Math.PI * 2); ctx.fill(); };
@@ -1007,7 +1046,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
         if (!ban) { ctx.fillStyle = L; ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(0, H - m * .07); ctx.lineTo(m * .05, H - m * .07); ctx.lineTo(m * .14, H); ctx.closePath(); ctx.fill(); }
       },
       frame(W, H) {
-        const m = Math.min(W, H), ban = S.format === 'banner', L = '#D9FF1A';
+        const m = Math.min(W, H), ban = isBanner(), L = '#D9FF1A';
         // hazard stripes along the top edge
         const x0 = ban ? W * .56 : W * .5, x1 = ban ? W * .8 : W, sh = m * (ban ? .03 : .028);
         ctx.save(); ctx.beginPath(); ctx.rect(x0, 0, x1 - x0, sh); ctx.clip();
@@ -1076,7 +1115,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
         ctx.fillStyle = top; ctx.fillRect(0, 0, W, H);
         bottomShade(W, H, .5);
         // liquid-chrome blades: two tapered curves meeting in a point, like the arch around the trophy
-        const m = Math.min(W, H), ban = S.format === 'banner', cx = ban ? W * .67 : W * .72, ax = ban ? W * .2 : W * .26;
+        const m = Math.min(W, H), ban = isBanner(), cx = ban ? W * .67 : W * .72, ax = ban ? W * .2 : W * .26;
         const wMax = m * (ban ? .02 : .016), apex = H * (ban ? .06 : .05);
         const real = ctx; ctx = bladeLayer(W, H);
         chromeBlade([cx - ax, H * 1.05], [cx - ax, H * .45], [cx - ax * .15, H * .22], [cx, apex], wMax);
@@ -1098,7 +1137,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
         ctx.textAlign = 'left'; ctx.fillText('MORE THAN A GAME', ins, ins);
         ctx.textAlign = 'right'; ctx.fillText(`WILD RIFT \u00A9${new Date().getFullYear()}`, W - ins, ins);
         ctx.restore();
-        if (S.format === 'banner') return;
+        if (isBanner()) return;
         ctx.save(); ctx.fillStyle = 'rgba(255,255,255,.28)';
         ctx.fillRect(ins, ins + sz * 1.9, W - ins * 2, Math.max(1, m * .0012));
         ctx.fillStyle = '#002CFD'; ctx.fillRect(ins, ins + sz * 1.9 - Math.max(2, m * .003), m * .1, Math.max(3, m * .005));
@@ -1130,7 +1169,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
       overlay(W, H) {
         ctx.save(); ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = 'rgba(128,128,128,.3)'; ctx.fillRect(0, 0, W, H); ctx.restore();
         bottomShade(W, H, .5);
-        const m = Math.min(W, H), ban = S.format === 'banner';
+        const m = Math.min(W, H), ban = isBanner();
         // warped wireframe grid, like a fisheye camera view
         const warp = (x, y) => { const u = (x - W / 2) / (W / 2), v = (y - H / 2) / (H / 2), k = 1 - .1 * (u * u + v * v); return [W / 2 + u * k * W / 2, H / 2 + v * k * H / 2]; };
         ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.lineWidth = Math.max(1, m * .0018);
@@ -1156,7 +1195,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
         ctx.restore();
       },
       frame(W, H) {
-        const m = Math.min(W, H), ban = S.format === 'banner', ins = m * (ban ? .03 : .035), fs = Math.max(11, m * (ban ? .036 : .022));
+        const m = Math.min(W, H), ban = isBanner(), ins = m * (ban ? .03 : .035), fs = Math.max(11, m * (ban ? .036 : .022));
         ctx.save(); ctx.font = `${Math.round(fs)}px 'Share Tech Mono', ui-monospace, monospace`; ctx.textBaseline = 'top'; ctx.fillStyle = '#FFFFFF';
         // exposure scale, top left
         const scale = '-3\u00B72\u00B71\u00B70\u00B71\u00B72\u00B73+';
@@ -1527,14 +1566,29 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   // X shows a 1500x500 header with the profile picture overlapping its bottom-left corner.
   // Desktop: ~134px picture on a 600px-wide header (x2.5); mobile: ~80px on ~390px (x3.85).
   // Both land inside this circle in banner pixels, so banner layouts keep text out of it.
-  const XAV = { cx: 210, cy: 500, r: 178 }, SAFE_X = 430;
+  // Discord's profile popout puts an ~86px picture over the bottom-left of a 340px-wide banner (x4 here).
+  const XAV = { cx: 210, cy: 500, r: 178 }, DAV = { cx: 236, cy: 476, r: 176 }, SAFE_X = 430;
+  function isBanner() { return S.format === 'banner' || S.format === 'discord'; }
+  // Instagram and TikTok cover about the top 250px (progress bar, name) and bottom 330px (reply bar, buttons).
+  const STORY_TOP = 250, STORY_BOTTOM = 330;
   function drawGuide(W, H) {
     ctx.save();
-    ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.beginPath(); ctx.arc(XAV.cx, XAV.cy, XAV.r, 0, Math.PI * 2); ctx.fill();
+    if (S.format === 'story') {
+      font(26, 700); ctx.textAlign = 'center';
+      [[0, STORY_TOP, 'Covered by the app header'], [H - STORY_BOTTOM, STORY_BOTTOM, 'Covered by the reply bar']].forEach(([y, h, lab]) => {
+        ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.fillRect(0, y, W, h);
+        ctx.setLineDash([12, 10]); ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.beginPath(); const ly = y ? y : h; ctx.moveTo(0, ly); ctx.lineTo(W, ly); ctx.stroke(); ctx.setLineDash([]);
+        const w = ctx.measureText(lab).width + 28; ctx.fillStyle = 'rgba(0,0,0,.7)'; rr(W / 2 - w / 2, y + h / 2 - 22, w, 44, 8); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.fillText(lab, W / 2, y + h / 2 + 9);
+      });
+      ctx.restore(); return;
+    }
+    const A = S.format === 'discord' ? DAV : XAV;
+    ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.beginPath(); ctx.arc(A.cx, A.cy, A.r, 0, Math.PI * 2); ctx.fill();
     ctx.setLineDash([12, 10]); ctx.lineWidth = 3; ctx.strokeStyle = '#ffffff'; ctx.stroke(); ctx.setLineDash([]);
-    font(20, 700); const lab = 'X profile picture'; const w = ctx.measureText(lab).width + 24;
-    ctx.fillStyle = 'rgba(0,0,0,.7)'; rr(XAV.cx - w / 2, XAV.cy - XAV.r * .55, w, 34, 7); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(lab, XAV.cx, XAV.cy - XAV.r * .55 + 24);
+    font(20, 700); const lab = S.format === 'discord' ? 'Discord picture' : 'X profile picture'; const w = ctx.measureText(lab).width + 24;
+    ctx.fillStyle = 'rgba(0,0,0,.7)'; rr(A.cx - w / 2, A.cy - A.r * .55, w, 34, 7); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(lab, A.cx, A.cy - A.r * .55 + 24);
     ctx.restore();
   }
 
@@ -1666,15 +1720,21 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     const I = ink();
     if (!I.dark) { const g = ctx.createLinearGradient(0, 0, W * .7, 0); g.addColorStop(0, 'rgba(0,0,0,.28)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
     if (theme().overlay) theme().overlay(W, H);
-    LAYOUTS[S.layout](W, H, I);
-    if (theme().frame) theme().frame(W, H);
-    if (S.format === 'banner' && S.guide && !exporting) drawGuide(W, H);
+    if (S.format === 'story') {
+      // Full-bleed background, but the card itself sits in the band the apps leave uncovered.
+      const Hs = H - STORY_TOP - STORY_BOTTOM;
+      ctx.save(); ctx.translate(0, STORY_TOP); LAYOUTS[S.layout](W, Hs, I); if (theme().frame) theme().frame(W, Hs); ctx.restore();
+    } else {
+      LAYOUTS[S.layout](W, H, I);
+      if (theme().frame) theme().frame(W, H);
+    }
+    if (S.format !== 'card' && S.format !== 'square' && S.guide && !exporting) drawGuide(W, H);
     $('dims').textContent = dims; $('fitfor').textContent = fit;
     const desc = `${S.name}${S.tag ? '#' + S.tag : ''}, ${rankLabel()}, ${S.role}`;
     cv.setAttribute('aria-label', `Card preview: ${desc}`);
     const looking = S.tags.find(t => /^Looking for/.test(t));
     const bt = bestTop();
-    const post = `${S.name}${S.tag ? '#' + S.tag : ''} | ${rankLabel()}${S.role ? ' ' + S.role : ''} on Wild Rift${S.champs.filter(Boolean).length ? '. ' + (S.champHead === 'Mains' ? 'Mains' : S.champHead) + ': ' + S.champs.filter(Boolean).join(', ') : ''}${bt ? `. Server top #${bt.t.pos} ${bt.n}` : ''}${looking ? '. ' + looking : ''}. #WildRift\n\nMake your card: https://${SITE}/?ref=${SHARE_REF}`;
+    const post = `${S.name}${S.tag ? '#' + S.tag : ''} | ${rankLabel()}${S.role ? ' ' + S.role : ''} on Wild Rift${S.champs.filter(Boolean).length ? '. ' + (S.champHead === 'Mains' ? 'Mains' : S.champHead) + ': ' + S.champs.filter(Boolean).join(', ') : ''}${bt ? `. Server top #${bt.t.pos} ${bt.n}` : ''}${looking ? '. ' + looking : ''}. #WildRift\n\nMake your card: ${styleUrl()}`;
     $('share').href = 'https://x.com/intent/post?text=' + encodeURIComponent(post); lastPost = post; queueShareFile();
     save();
   }
@@ -1952,7 +2012,8 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
       b.setAttribute('aria-pressed', String((S.bgMode === 'preset' && p === S.preset) || (S.bgMode === p && (p === 'image' || p === 'splash'))));
     });
     imageBtn.hidden = !bgImg;
-    $('f-guide').checked = !!S.guide; $('guide-wrap').hidden = S.format !== 'banner';
+    $('f-guide').checked = !!S.guide; $('guide-wrap').hidden = S.format === 'card' || S.format === 'square';
+    $('guide-label').textContent = S.format === 'story' ? 'Show where Instagram and TikTok cover the story' : `Show where your ${S.format === 'discord' ? 'Discord' : 'X'} profile picture covers the banner`;
     document.querySelectorAll('#accents .dot').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === S.accent)));
     $('f-accent').value = S.accent; $('f-solid').value = S.solid;
     const [tn, , hasDiv] = tierInfo();
@@ -2090,6 +2151,12 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     catch { say('Could not open the full-size view.', true); }
   });
   $('zoom-close').addEventListener('click', () => zoom.close());
+  $('copy-style').addEventListener('click', () => {
+    const url = styleUrl(), btn = $('copy-style');
+    (navigator.clipboard?.writeText ? navigator.clipboard.writeText(url) : Promise.reject())
+      .then(() => { say('Style link copied. Anyone who opens it starts from your look.'); flash(btn); })
+      .catch(() => { window.prompt('Copy this link:', url); });
+  });
   // ----- native share on phones: hand the PNG and the post text to X, Instagram, Discord... -----
   // The file is prepared ahead of time, because iOS only opens the share sheet straight from a tap.
   let lastPost = '', shareFile = null, shareTimer = 0, makingShare = false;
@@ -2152,6 +2219,8 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     buildGrid();
     const qt = new URLSearchParams(location.search).get('theme');
     if (qt && THEMES[qt]) { setTheme(qt, true); selectTab('tab-card'); history.replaceState(null, '', location.pathname); }
+    const sc = new URLSearchParams(location.search).get('s');
+    if (sc) { crossfade(); if (applyStyleCode(sc)) say('Style loaded from a shared card. Now add your own details.'); history.replaceState(null, '', location.pathname); }
     if (new URLSearchParams(location.search).has('gallery')) { history.replaceState(null, '', location.pathname); openGallery(); }
     afterChange();
   }).catch(() => { $('champ-note').hidden = false; $('champ-note').textContent = 'The champion list could not load. Reload the page to try again.'; });

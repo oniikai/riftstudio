@@ -8,7 +8,7 @@ Everything runs in the browser. Your card details and images are never sent to a
 
 ## Features
 
-- Formats: X banner (1500×500), profile card (1080×1350), square (1080×1080)
+- Formats: X banner (1500×500), Discord profile banner (1360×480), profile card (1080×1350), square (1080×1080), Instagram/TikTok story (1080×1920)
 - Layouts: Classic, Stat sheet, Minimal, and Team-up (roles, playstyle and contacts for finding duo partners)
 - Banner layouts keep text clear of the spot where X places your profile picture
 - All 142 champions with portraits, searchable picker, up to 5 champions with a heading of your choice
@@ -18,6 +18,7 @@ Everything runs in the browser. Your card details and images are never sent to a
 - Your own picture or background image, presets, solid colors, accent colors
 - Download PNG, copy image, and a "Post on X" link with pre-filled text and the site link; on phones, Share sends the PNG and the text straight to X, Instagram, Discord and other apps
 - Role pills on the card carry the League position icons
+- Style links (`?s=`): theme, layout, format, background and effects in a link, never the player's details; posts carry one automatically
 - "Start fresh" clears the example player and keeps the look (theme, format, layout, background)
 - A notice for in-app browsers (X, Instagram, Discord...) where saving images often fails
 

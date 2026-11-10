@@ -103,7 +103,9 @@ color around a white core; Holo is a rainbow sweep. Every theme defaults to Flat
 
 ## Card canvas
 
-- Sizes: banner 1500×500 (X header), card 1080×1350, square 1080×1080.
+- Sizes: banner 1500×500 (X header), Discord 1360×480 (profile banner), card 1080×1350, square 1080×1080, story 1080×1920.
+- Discord uses the banner layouts; its picture circle (236, 476, r 176) sits almost where X's does, so the same SAFE_X applies.
+- Story: full-bleed background, while layout and theme frame are drawn in the band between the top 250px and bottom 330px that Instagram and TikTok cover; the guide shades both.
 - Banner safe zone: keep text and emblems out of the circle centered at (210, 500), r 178,
   where X places the profile picture. The preview guide is never exported.
 - Art: champion splashes, skins, portraits and rank emblems © Riot Games, used under the
