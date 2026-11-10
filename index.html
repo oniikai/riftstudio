@@ -27,7 +27,7 @@
 <link rel="preload" href="/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter-latin-5.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/barlow-condensed-latin-3.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/fonts/fonts.css?v=8">
+<link rel="stylesheet" href="/fonts/fonts.css?v=9">
 <style>
 /* Rift Card Studio, design v5 (DESIGN.md). Championship-stage direction: near-black, one electric blue,
    tan-gold for small editorial labels, heavy condensed display type, chrome hairlines and a blue stage glow. */
@@ -676,6 +676,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   try { const saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) S = { ...S, ...saved, show: { ...S.show, ...(saved.show || {}) } }; } catch (e) {}
   if (S.bgMode === 'image' || S.bgMode === 'preset') S.bgMode = 'splash';
   if (!FX_IDS.includes(S.fx)) S.fx = 'none';
+  if (S.theme === 'dynasty') S.theme = 'classic';
   if (!['flat', 'chrome', 'gold', 'iri', 'neon', 'holo', 'glass', 'ink', 'glitch', 'rgbsplit'].includes(S.textFx)) S.textFx = 'flat';
   // Migrate older saves: 3 champion slots -> 5, splash focus -> bgX, single role -> per-lane roles.
   while (S.champs.length < 5) S.champs.push('');
@@ -1311,6 +1312,31 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     for (let i = 0; i < d.data.length; i += 4) { const v = r() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
     g.putImageData(d, 0, 0); return grainC;
   }
+  // ---------- shared pieces for the region and skin-line themes ----------
+  // A cherry petal: two curves with a notch at the tip, filled with a soft pink gradient.
+  function petal(x, y, r, rot, a = 1) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.globalAlpha = a;
+    const g = ctx.createLinearGradient(0, -r, 0, r); g.addColorStop(0, '#FFE4EE'); g.addColorStop(1, '#FF8FB8');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, r);
+    ctx.bezierCurveTo(-r * .9, r * .3, -r * .7, -r * .8, -r * .12, -r); ctx.lineTo(0, -r * .78); ctx.lineTo(r * .12, -r);
+    ctx.bezierCurveTo(r * .7, -r * .8, r * .9, r * .3, 0, r); ctx.fill(); ctx.restore();
+  }
+  // Light rays fanning from a point, drawn additively.
+  function rays(cx, cy, len, n, spread, start, col, a) {
+    ctx.save(); ctx.globalCompositeOperation = 'screen';
+    for (let i = 0; i < n; i++) {
+      const ang = start + (i / (n - 1) - .5) * spread, w = .035 + (i % 3) * .015;
+      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, len); g.addColorStop(0, rgba(col, a)); g.addColorStop(1, rgba(col, 0));
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(ang - w) * len, cy + Math.sin(ang - w) * len); ctx.lineTo(cx + Math.cos(ang + w) * len, cy + Math.sin(ang + w) * len); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+  function vignette(W, H, col, a, inner = .35) {
+    const v = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * inner, W / 2, H / 2, Math.max(W, H) * .75);
+    v.addColorStop(0, rgba(col, 0)); v.addColorStop(1, rgba(col, a)); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+  }
+  function desat(W, H, a) { ctx.save(); ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = `rgba(128,128,128,${a})`; ctx.fillRect(0, 0, W, H); ctx.restore(); }
   const THEMES = {
     classic: { name: 'Classic', blurb: 'The clean default. Lets the splash do the talking.' },
     kda: {
@@ -1394,31 +1420,203 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
         ctx.restore();
       }
     },
-    dynasty: {
-      name: 'Red Dynasty', blurb: 'Red, black and white with championship stars. For fans of the red-and-black dynasty.',
-      accent: '#FF2B4A', display: "'Teko', 'Arial Narrow', sans-serif", displayScale: 1.12,
-      ink: { main: '#FFFFFF', sub: 'rgba(255,255,255,.74)', chip: 'rgba(0,0,0,.5)', line: 'rgba(255,255,255,.22)', dark: false },
-      suggest: ['lee-sin', 'God Fist Lee Sin'],
+    spiritblossom: {
+      name: 'Spirit Blossom', blurb: 'Moonlit ink painting: night blue, petal pink and lantern gold, with falling cherry petals and a glowing serif name.',
+      accent: '#FF8FB8', display: "'Cormorant Garamond', Georgia, serif", displayScale: 1.08,
+      ink: { main: '#FFF4F7', sub: 'rgba(255,214,228,.88)', chip: 'rgba(18,16,48,.55)', line: 'rgba(255,255,255,.2)', dark: false },
+      suggest: ['ahri', 'Spirit Blossom Ahri'],
+      nameFont: "italic 600 {s}px 'Cormorant Garamond', Georgia, serif", nameScale: 1.12,
+      drawName(nm, x, y, h) {
+        ctx.shadowColor = '#FF7FB0'; ctx.fillStyle = '#FFB8D2'; ctx.globalAlpha = .8;
+        [h * .7, h * .3].forEach(b => { ctx.shadowBlur = b; ctx.fillText(nm, x, y); });
+        ctx.globalAlpha = 1; ctx.shadowColor = 'rgba(255,200,120,.9)'; ctx.shadowBlur = h * .08; ctx.fillStyle = '#FFF6F0'; ctx.fillText(nm, x, y);
+      },
       overlay(W, H) {
-        grade('rgb(225,170,170)');
-        const g = ctx.createLinearGradient(W * .4, 0, W, H); g.addColorStop(0, 'rgba(226,1,45,0)'); g.addColorStop(1, 'rgba(226,1,45,.45)');
-        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-        const m = Math.min(W, H);
-        ctx.save(); ctx.globalAlpha = .55;
-        [[.66, '#E2012D', .05], [.73, '#FFFFFF', .008], [.76, '#E2012D', .02]].forEach(([fx, col, w]) => {
-          ctx.fillStyle = col; ctx.beginPath(); const x = W * fx, ww = m * w * 3, sk = H * .35;
-          ctx.moveTo(x + sk, 0); ctx.lineTo(x + sk + ww, 0); ctx.lineTo(x + ww, H); ctx.lineTo(x, H); ctx.closePath(); ctx.fill();
-        });
+        grade('rgb(160,160,215)');
+        const m = Math.min(W, H), ban = isBanner(), mx = ban ? W * .64 : W * .62, my = ban ? H * .32 : H * .24, mr = m * (ban ? .32 : .22);
+        // moon with a soft halo
+        ctx.save(); ctx.globalCompositeOperation = 'screen';
+        const halo = ctx.createRadialGradient(mx, my, mr * .8, mx, my, mr * 2.4); halo.addColorStop(0, 'rgba(255,220,235,.22)'); halo.addColorStop(1, 'rgba(255,220,235,0)');
+        ctx.fillStyle = halo; ctx.fillRect(0, 0, W, H);
+        const moon = ctx.createRadialGradient(mx - mr * .3, my - mr * .3, mr * .1, mx, my, mr); moon.addColorStop(0, 'rgba(255,250,240,.32)'); moon.addColorStop(.85, 'rgba(255,215,230,.16)'); moon.addColorStop(1, 'rgba(255,215,230,.05)');
+        ctx.fillStyle = moon; ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        // ink brush strokes along the bottom
+        const r = rng(21); ctx.save(); ctx.lineCap = 'round';
+        for (let i = 0; i < 4; i++) { ctx.strokeStyle = `rgba(10,10,35,${.25 + r() * .2})`; ctx.lineWidth = m * (.05 + r() * .06); ctx.beginPath(); const y0 = H * (.82 + r() * .16);
+          ctx.moveTo(-20, y0); ctx.bezierCurveTo(W * .3, y0 - m * .08 * r(), W * .6, y0 + m * .06, W + 20, y0 - m * .05); ctx.stroke(); }
         ctx.restore();
-        bottomShade(W, H, .6);
+        bottomShade(W, H, .45);
+        for (let i = 0; i < 26; i++) petal(r() * W, r() * H, m * (.012 + r() * .018), r() * 6.3, .35 + r() * .45);
+        ctx.save(); ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = .25; ctx.fillStyle = ctx.createPattern(grainTile(), 'repeat'); ctx.fillRect(0, 0, W, H); ctx.restore();
       },
       frame(W, H) {
-        const m = Math.min(W, H), ins = m * .03;
-        ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = Math.max(1.5, m * .0025);
-        ctx.strokeRect(ins, ins, W - ins * 2, H - ins * 2); ctx.restore();
-        ctx.fillStyle = '#E2012D'; ctx.fillRect(ins, ins, m * .12, Math.max(4, m * .008));
-        const r = m * .016, gap = r * 2.6, cx = W / 2 - gap * 2;
-        for (let i = 0; i < 5; i++) star5(cx + i * gap, ins + r * 2.2, r, '#D4AF37');
+        const m = Math.min(W, H), r = rng(33), ban = isBanner();
+        // a few larger foreground petals along the top and right edges
+        for (let i = 0; i < 6; i++) petal(W * (.55 + r() * .45), H * (r() * (ban ? .25 : .12)), m * (.022 + r() * .02), r() * 6.3, .85);
+        for (let i = 0; i < 3; i++) petal(W - m * (.02 + r() * .05), H * (.35 + r() * .5), m * (.02 + r() * .015), r() * 6.3, .8);
+        ctx.save(); ctx.strokeStyle = 'rgba(233,196,106,.55)'; ctx.lineWidth = Math.max(1, m * .0018); const ins = m * .03;
+        ctx.beginPath(); ctx.moveTo(ins, ins + m * .1); ctx.lineTo(ins, ins); ctx.lineTo(ins + m * .1, ins); ctx.moveTo(W - ins - m * .1, H - ins); ctx.lineTo(W - ins, H - ins); ctx.lineTo(W - ins, H - ins - m * .1); ctx.stroke(); ctx.restore();
+      }
+    },
+    highnoon: {
+      name: 'High Noon', blurb: 'Wanted poster from the frontier: sepia paper, a burning sun, rust red and bullet holes.',
+      accent: '#E0712B', display: "'Rye', Georgia, serif", displayScale: .74, upper: true,
+      ink: { main: '#FFF1DC', sub: 'rgba(245,205,150,.9)', chip: 'rgba(40,18,6,.62)', line: 'rgba(255,230,190,.25)', dark: false },
+      suggest: ['jhin', 'High Noon Jhin'],
+      drawName(nm, x, y, h) {
+        ctx.fillStyle = '#5A1E08'; ctx.fillText(nm, x + h * .04, y + h * .05);
+        ctx.fillStyle = '#FFF1DC'; ctx.fillText(nm, x, y);
+      },
+      overlay(W, H) {
+        desat(W, H, .7); grade('rgb(240,185,130)');
+        const m = Math.min(W, H), ban = isBanner(), sx = ban ? W * .78 : W * .78, sy = ban ? -H * .1 : H * .08;
+        rays(sx, sy, Math.max(W, H) * 1.1, 14, 2.6, Math.PI * .75, '#FFC27A', .16);
+        ctx.save(); ctx.globalCompositeOperation = 'screen';
+        const sun = ctx.createRadialGradient(sx, sy, 0, sx, sy, m * .45); sun.addColorStop(0, 'rgba(255,236,190,.9)'); sun.addColorStop(.35, 'rgba(255,170,90,.45)'); sun.addColorStop(1, 'rgba(255,120,40,0)');
+        ctx.fillStyle = sun; ctx.fillRect(0, 0, W, H); ctx.restore();
+        vignette(W, H, '#2A1004', .8); bottomShade(W, H, .5);
+        ctx.save(); ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = .55; ctx.fillStyle = ctx.createPattern(grainTile(), 'repeat'); ctx.fillRect(0, 0, W, H); ctx.restore();
+      },
+      frame(W, H) {
+        const m = Math.min(W, H), ins = m * .03, ban = isBanner();
+        ctx.save();
+        ctx.strokeStyle = '#B5501F'; ctx.lineWidth = Math.max(3, m * .008); ctx.strokeRect(ins, ins, W - ins * 2, H - ins * 2);
+        ctx.strokeStyle = 'rgba(255,236,200,.7)'; ctx.lineWidth = Math.max(1, m * .0022); ctx.strokeRect(ins + m * .014, ins + m * .014, W - (ins + m * .014) * 2, H - (ins + m * .014) * 2);
+        // diamond ornaments in the corners (not under the banner's profile picture)
+        const d = m * .022; ctx.fillStyle = '#E0712B';
+        [[ins, ins], [W - ins, ins], [W - ins, H - ins], [ins, H - ins]].forEach(([cx, cy], i) => { if (ban && i === 3) return; ctx.beginPath(); ctx.moveTo(cx, cy - d); ctx.lineTo(cx + d, cy); ctx.lineTo(cx, cy + d); ctx.lineTo(cx - d, cy); ctx.closePath(); ctx.fill(); });
+        // small label at the top centre
+        const fs = Math.max(11, m * (ban ? .03 : .02)); ctx.font = `400 ${Math.round(fs)}px Rye, Georgia, serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        const lab = '\u2605 DEAD OR ALIVE \u2605', lw = ctx.measureText(lab).width + fs * 1.4;
+        ctx.fillStyle = '#2A1004'; ctx.fillRect(W / 2 - lw / 2, ins - fs * .8, lw, fs * 1.6); ctx.fillStyle = '#F5CD96'; ctx.fillText(lab, W / 2, ins + fs * .05);
+        // bullet holes, away from the text
+        const hole = (hx, hy, r) => { const g = ctx.createRadialGradient(hx, hy, 0, hx, hy, r * 1.8); g.addColorStop(0, '#0A0503'); g.addColorStop(.45, '#140A04'); g.addColorStop(.6, 'rgba(255,225,180,.55)'); g.addColorStop(1, 'rgba(255,225,180,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(hx, hy, r * 1.8, 0, Math.PI * 2); ctx.fill(); };
+        if (ban) { hole(W * .955, H * .82, m * .018); hole(W * .925, H * .9, m * .012); }
+        else { hole(W * .9, H * .93, m * .016); hole(W * .94, H * .89, m * .011); hole(W * .08, H * .955, m * .012); }
+        ctx.restore();
+      }
+    },
+    project: {
+      name: 'PROJECT', blurb: 'Cyborg targeting HUD: black and signal red, carbon fibre, scan lines and unit codes.',
+      accent: '#FF2B3D', display: "'Chakra Petch', 'Arial Narrow', sans-serif", displayScale: .92, upper: true,
+      ink: { main: '#F4F6F8', sub: 'rgba(255,96,106,.95)', chip: 'rgba(12,2,4,.62)', line: 'rgba(255,60,70,.3)', dark: false },
+      suggest: ['master-yi', 'PROJECT: Yi'],
+      drawName(nm, x, y, h) {
+        const w = ctx.measureText(nm).width;
+        ctx.fillStyle = 'rgba(255,43,61,.85)'; ctx.fillText(nm, x - h * .035, y + h * .02);
+        ctx.fillStyle = '#F4F6F8'; ctx.fillText(nm, x, y);
+        ctx.fillStyle = '#FF2B3D'; ctx.fillRect(x, y + h * .12, Math.min(w, h * 1.4), Math.max(2, h * .04));
+      },
+      overlay(W, H) {
+        desat(W, H, .55); grade('rgb(185,190,200)');
+        const m = Math.min(W, H);
+        // carbon fibre weave, faint
+        const t = document.createElement('canvas'); t.width = t.height = 8; const tg = t.getContext('2d');
+        tg.fillStyle = 'rgba(255,255,255,.05)'; tg.fillRect(0, 0, 4, 4); tg.fillRect(4, 4, 4, 4); tg.fillStyle = 'rgba(0,0,0,.12)'; tg.fillRect(4, 0, 4, 4); tg.fillRect(0, 4, 4, 4);
+        ctx.save(); ctx.fillStyle = ctx.createPattern(t, 'repeat'); ctx.globalAlpha = .9; ctx.fillRect(0, 0, W, H); ctx.restore();
+        const g = ctx.createRadialGradient(W, H * .5, 0, W, H * .5, Math.max(W, H) * .7); g.addColorStop(0, 'rgba(255,30,50,.35)'); g.addColorStop(1, 'rgba(255,30,50,0)');
+        ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore();
+        ctx.fillStyle = 'rgba(0,0,0,.18)'; const step = Math.max(3, Math.round(m / 180)); for (let y = 0; y < H; y += step * 2) ctx.fillRect(0, y, W, step);
+        bottomShade(W, H, .55);
+      },
+      frame(W, H) {
+        const m = Math.min(W, H), ban = isBanner(), ins = m * .035;
+        brackets(W, H, ins, m * .08, Math.max(3, m * .006), '#FF2B3D');
+        const fs = Math.max(11, m * (ban ? .03 : .019));
+        ctx.save(); ctx.font = `700 ${Math.round(fs)}px 'Chakra Petch', ui-monospace, monospace`; ctx.textBaseline = 'middle';
+        if ('letterSpacing' in ctx) ctx.letterSpacing = `${Math.round(fs * .12)}px`;
+        ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.textAlign = 'left'; ctx.fillText('UNIT-' + hsId().slice(0, 4), ins + m * .1, ins + fs * .2);
+        ctx.textAlign = 'right'; ctx.fillStyle = '#FF2B3D'; ctx.fillText('SYNC 98%', W - ins - m * .1, ins + fs * .2);
+        const bw = m * .12, bx = W - ins - m * .1 - bw, by = ins + fs * 1.1; ctx.fillStyle = 'rgba(255,255,255,.2)'; ctx.fillRect(bx, by, bw, Math.max(2, fs * .2)); ctx.fillStyle = '#FF2B3D'; ctx.fillRect(bx, by, bw * .98, Math.max(2, fs * .2));
+        // tick marks down the right edge
+        ctx.fillStyle = 'rgba(255,255,255,.5)'; const top = H * .3, len = H * .4;
+        for (let i = 0; i <= 20; i++) ctx.fillRect(W - ins * .55 - (i % 5 ? m * .008 : m * .018), top + i * len / 20, i % 5 ? m * .008 : m * .018, Math.max(1, m * .0018));
+        ctx.restore();
+      }
+    },
+    noxus: {
+      name: 'Noxus', blurb: 'Iron and blood: charcoal and crimson, war banners, embers and a spiked iron frame. Strength above all.',
+      accent: '#D11A1A', display: "'Teko', 'Arial Narrow', sans-serif", displayScale: 1.14, upper: true,
+      ink: { main: '#F2EDE8', sub: 'rgba(225,160,150,.9)', chip: 'rgba(22,4,4,.62)', line: 'rgba(255,255,255,.18)', dark: false },
+      suggest: ['darius', 'Default'],
+      drawName(nm, x, y, h) {
+        ctx.fillStyle = '#7A0A0A'; ctx.fillText(nm, x + h * .05, y + h * .05);
+        ctx.fillStyle = '#F2EDE8'; ctx.fillText(nm, x, y);
+      },
+      overlay(W, H) {
+        desat(W, H, .35); grade('rgb(205,150,140)');
+        const m = Math.min(W, H), ban = isBanner(), r = rng(13);
+        // three war banners on the right, with a V-notched end
+        const xs = ban ? [.6, .69, .78] : [.66, .76, .86], bw = m * (ban ? .07 : .07), len = ban ? H * .5 : H * .5;
+        xs.forEach((fx, i) => { const bx = W * fx, l = len * (1 - i * .12);
+          const g = ctx.createLinearGradient(0, 0, 0, l); g.addColorStop(0, 'rgba(120,8,8,.6)'); g.addColorStop(1, 'rgba(180,15,15,.35)');
+          ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(bx, 0); ctx.lineTo(bx + bw, 0); ctx.lineTo(bx + bw, l); ctx.lineTo(bx + bw / 2, l - bw * .55); ctx.lineTo(bx, l); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(bx + bw * .15, 0, bw * .08, l * .9); });
+        vignette(W, H, '#0A0303', .85, .3); bottomShade(W, H, .55);
+        // embers rising
+        ctx.save(); ctx.globalCompositeOperation = 'screen';
+        for (let i = 0; i < 40; i++) { const ex = r() * W, ey = H * (.4 + r() * .6), er = m * (.002 + r() * .005); ctx.fillStyle = `rgba(255,${120 + r() * 80 | 0},40,${.4 + r() * .5})`; ctx.shadowColor = '#FF6A1A'; ctx.shadowBlur = er * 4; ctx.beginPath(); ctx.arc(ex, ey, er, 0, Math.PI * 2); ctx.fill(); }
+        ctx.restore();
+      },
+      frame(W, H) {
+        const m = Math.min(W, H), ins = m * .025, ban = isBanner(), lw = Math.max(4, m * .012);
+        ctx.save();
+        const iron = ctx.createLinearGradient(0, 0, W, H); iron.addColorStop(0, '#55565C'); iron.addColorStop(.5, '#2A2A2F'); iron.addColorStop(1, '#4A4B50');
+        ctx.strokeStyle = iron; ctx.lineWidth = lw; ctx.strokeRect(ins, ins, W - ins * 2, H - ins * 2);
+        ctx.strokeStyle = 'rgba(209,26,26,.7)'; ctx.lineWidth = Math.max(1, m * .002); ctx.strokeRect(ins + lw, ins + lw, W - (ins + lw) * 2, H - (ins + lw) * 2);
+        // spikes pointing inward from each corner
+        const sp = m * .07;
+        [[ins, ins, 1, 1], [W - ins, ins, -1, 1], [W - ins, H - ins, -1, -1], [ins, H - ins, 1, -1]].forEach(([cx, cy, dx, dy], i) => {
+          if (ban && i === 3) return;
+          ctx.fillStyle = iron; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + dx * sp, cy + dy * sp * .28); ctx.lineTo(cx + dx * sp * .28, cy + dy * sp); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#7A0A0A'; ctx.beginPath(); ctx.moveTo(cx + dx * sp * .2, cy + dy * sp * .2); ctx.lineTo(cx + dx * sp * .62, cy + dy * sp * .3); ctx.lineTo(cx + dx * sp * .3, cy + dy * sp * .62); ctx.closePath(); ctx.fill();
+        });
+        ctx.restore();
+      }
+    },
+    demacia: {
+      name: 'Demacia', blurb: 'Light, marble and gold: royal blue, a gilded frame, rays from above and a gold Roman name.',
+      accent: '#3E6FD8', display: "'Cinzel', 'Times New Roman', serif", displayScale: .84, upper: true,
+      ink: { main: '#FFFFFF', sub: 'rgba(236,214,155,.95)', chip: 'rgba(10,22,58,.55)', line: 'rgba(236,214,155,.3)', dark: false },
+      suggest: ['garen', 'Default'],
+      drawName(nm, x, y, h) {
+        const g = ctx.createLinearGradient(0, y - h * .8, 0, y + h * .1);
+        g.addColorStop(0, '#FFF6D6'); g.addColorStop(.45, '#E9C46A'); g.addColorStop(.55, '#B88A2E'); g.addColorStop(1, '#F2D488');
+        ctx.shadowColor = 'rgba(5,15,45,.7)'; ctx.shadowBlur = h * .15; ctx.shadowOffsetY = h * .04;
+        ctx.fillStyle = g; ctx.fillText(nm, x, y);
+        ctx.shadowColor = 'transparent'; ctx.lineWidth = Math.max(1, h * .012); ctx.strokeStyle = 'rgba(80,55,10,.6)'; ctx.strokeText(nm, x, y);
+      },
+      overlay(W, H) {
+        grade('rgb(200,212,240)');
+        const m = Math.min(W, H);
+        rays(W * .55, -H * .15, Math.max(W, H) * 1.1, 11, 1.4, Math.PI / 2, '#FFF6DA', .2);
+        // faint marble veins
+        ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.07)'; ctx.lineWidth = Math.max(1, m * .002); const r = rng(8);
+        for (let i = 0; i < 9; i++) { ctx.beginPath(); let vx = r() * W, vy = r() * H; ctx.moveTo(vx, vy); for (let k = 0; k < 6; k++) { vx += (r() - .3) * m * .25; vy += (r() - .5) * m * .2; ctx.lineTo(vx, vy); } ctx.stroke(); }
+        ctx.restore();
+        const b = ctx.createLinearGradient(0, H * .4, 0, H); b.addColorStop(0, 'rgba(10,25,70,0)'); b.addColorStop(1, 'rgba(10,25,70,.7)'); ctx.fillStyle = b; ctx.fillRect(0, 0, W, H);
+      },
+      frame(W, H) {
+        const m = Math.min(W, H), ins = m * .03, ban = isBanner(), gold = '#D9B45A';
+        ctx.save(); ctx.strokeStyle = gold; ctx.lineWidth = Math.max(2, m * .004); ctx.strokeRect(ins, ins, W - ins * 2, H - ins * 2);
+        ctx.lineWidth = Math.max(1, m * .0015); ctx.strokeStyle = 'rgba(217,180,90,.6)'; ctx.strokeRect(ins + m * .012, ins + m * .012, W - (ins + m * .012) * 2, H - (ins + m * .012) * 2);
+        // corner ornaments: a diamond with two scrolls
+        const o = m * .03;
+        [[ins, ins, 1, 1], [W - ins, ins, -1, 1], [W - ins, H - ins, -1, -1], [ins, H - ins, 1, -1]].forEach(([cx, cy, dx, dy], i) => {
+          if (ban && i === 3) return;
+          ctx.fillStyle = gold; ctx.beginPath(); ctx.moveTo(cx, cy - o * .5); ctx.lineTo(cx + o * .5, cy); ctx.lineTo(cx, cy + o * .5); ctx.lineTo(cx - o * .5, cy); ctx.closePath(); ctx.fill();
+          ctx.lineWidth = Math.max(1.5, m * .003); ctx.strokeStyle = gold;
+          ctx.beginPath(); ctx.arc(cx + dx * o * 1.3, cy + dy * o * .35, o * .45, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(cx + dx * o * .35, cy + dy * o * 1.3, o * .45, 0, Math.PI * 2); ctx.stroke();
+        });
+        // a winged crest at the top centre (original: a diamond with two feathered wings)
+        const cx = W / 2, cy = ins, ww = m * .09;
+        ctx.fillStyle = '#0E1F55'; ctx.fillRect(cx - ww * 1.3, cy - m * .006, ww * 2.6, m * .012);
+        ctx.fillStyle = gold;
+        for (const s of [-1, 1]) for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.moveTo(cx + s * ww * .25, cy); ctx.quadraticCurveTo(cx + s * ww * (.6 + k * .18), cy - m * (.02 + k * .008), cx + s * ww * (.85 + k * .12), cy + m * (.002 + k * .006)); ctx.quadraticCurveTo(cx + s * ww * (.5 + k * .1), cy + m * .004, cx + s * ww * .25, cy); ctx.fill(); }
+        ctx.beginPath(); ctx.moveTo(cx, cy - m * .022); ctx.lineTo(cx + m * .016, cy); ctx.lineTo(cx, cy + m * .022); ctx.lineTo(cx - m * .016, cy); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#3E6FD8'; ctx.beginPath(); ctx.moveTo(cx, cy - m * .011); ctx.lineTo(cx + m * .008, cy); ctx.lineTo(cx, cy + m * .011); ctx.lineTo(cx - m * .008, cy); ctx.closePath(); ctx.fill();
+        ctx.restore();
       }
     },
     finals: {
@@ -2579,7 +2777,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   const _draw = draw;
   draw = function () { _draw(); fitPreview(); };
   syncControls(); paintThumbs(); paintSplashThumb(); draw();
-  if (document.fonts) Promise.all(['700 80px "Barlow Condensed"', '600 20px Inter', '500 20px Inter', '700 20px Inter', '600 40px Teko', '400 40px Anton', "500 40px 'Bodoni Moda'", "900 40px 'Archivo Expanded'", "400 20px 'Share Tech Mono'"].map(f => document.fonts.load(f))).then(() => { paintTfx(); draw(); }).catch(() => {});
+  if (document.fonts) Promise.all(['700 80px "Barlow Condensed"', '600 20px Inter', '500 20px Inter', '700 20px Inter', '600 40px Teko', '400 40px Anton', "500 40px 'Bodoni Moda'", "900 40px 'Archivo Expanded'", "400 20px 'Share Tech Mono'", "italic 600 40px 'Cormorant Garamond'", "400 40px Rye", "700 40px 'Chakra Petch'", "700 40px Cinzel", '600 40px Teko'].map(f => document.fonts.load(f))).then(() => { paintTfx(); draw(); }).catch(() => {});
 })();
 </script>
 </body>

@@ -79,7 +79,11 @@ Decorations are original drawings; no logos of Riot skin lines or esports teams.
 | Classic | Barlow Condensed | user's choice | No decoration |
 | K/DA | Bodoni Moda (name only, pale pink with a hot-pink outer glow), Barlow Condensed | `#FF2D7A` | Black-to-crimson grade, magenta haze, film grain, dark vignette (after the Firestarter poster) |
 | True Damage | Archivo Expanded Black | `#D9FF1A` | Acid lime on black, film grain, hazard-stripe strip on the top edge, circuit traces with nodes, chevrons and an outlined "WR—year" capsule tag, lime corner wedge; RGB-split username (after the TD 2026 art) |
-| Red Dynasty | Teko | `#FF2B4A` | Red grade, diagonal slashes, white frame, five gold stars |
+| Spirit Blossom | Cormorant Garamond italic (name with a pink lantern glow) | `#FF8FB8` | Night-blue grade, faint moon with halo, ink brush strokes, falling cherry petals (some in front), thin gold corner lines |
+| High Noon | Rye, capitals (name with a rust drop shadow) | `#E0712B` | Sepia paper with grain, burning sun and rays, dark vignette, rust double frame with diamond corners, "DEAD OR ALIVE" label, bullet holes |
+| PROJECT | Chakra Petch, capitals (red offset shadow and underline) | `#FF2B3D` | Cool desaturated grade, carbon-fibre weave, red glow, scan lines, red corner brackets, UNIT code and SYNC bar, tick marks |
+| Noxus | Teko, capitals (dark red offset) | `#D11A1A` | Crimson grade, three notched war banners, embers, heavy vignette, iron frame with inward spikes (no official crest) |
+| Demacia | Cinzel, capitals (gold gradient name) | `#3E6FD8` | Light blue-white grade, light rays from above, faint marble veins, gold double frame with scrolled corners, original winged crest at the top (no official crest) |
 | Heartsteel | Anton (username scuffed and sliced with a cyan/magenta split), Share Tech Mono for HUD labels | `#22E4FF` | Warped fisheye wireframe grid, tracking boxes with readings and a tracking graph, crosshair, exposure scale, red-dot CAM1 timecode, rainbow calibration bar on the right edge, cyan "WR" sticker with a per-player tracking ID (after the Heartsteel 2023 campaign) |
 | Finals | Anton | `#5B7BFF` | Electric-blue duotone art on near-black, blue stage glow from below, liquid-chrome blades meeting in a point (fading out before the text), editorial corner labels and hairline; flat white type (the chrome lives in the blades) |
 
