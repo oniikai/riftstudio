@@ -146,7 +146,7 @@ a { color: var(--link); text-underline-offset: 3px; }
 .field-group { display: grid; gap: 8px; }
 .sect { font-size: 23px; padding-top: 18px; border-top: 1px solid var(--line); }
 .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-label.f { display: grid; gap: 6px; font-size: 13px; font-weight: 500; color: var(--muted); min-width: 0; }
+label.f, div.f { display: grid; gap: 6px; font-size: 13px; font-weight: 500; color: var(--muted); min-width: 0; }
 input[type=text], input[type=number], input[type=search], select {
   width: 100%; height: 44px; padding: 0 12px; border-radius: var(--r);
   border: 1px solid var(--line); background: var(--panel-2); color: var(--text);
@@ -164,7 +164,7 @@ input::placeholder { color: #6A6F7A; }
 .seg button:hover { color: var(--text); }
 .seg button[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
 
-.themes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.themes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .theme { display: grid; gap: 4px; padding: 0 0 6px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel-2); cursor: pointer; overflow: hidden; }
 .theme img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; display: block; background: var(--bg); }
 .theme span { font-size: 12px; line-height: 1.25; font-weight: 600; padding: 0 6px; overflow-wrap: anywhere; }
@@ -214,7 +214,17 @@ a.note { text-decoration: underline; text-underline-offset: 3px; justify-self: s
 .champ[aria-pressed=true] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .empty { margin: 0; font-size: 13px; color: var(--muted); }
 
-.toggles { display: flex; flex-wrap: wrap; gap: 6px; }
+.lbl-row:has(> .sect) { padding-top: 18px; border-top: 1px solid var(--line); }
+.lbl-row > .sect { padding-top: 0; border-top: 0; }
+.lbl-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.f-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.f-top > label:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.show-tog { display: inline-flex; align-items: center; gap: 7px; flex: none; font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; text-transform: none; letter-spacing: 0; }
+.show-tog input { appearance: none; -webkit-appearance: none; position: relative; width: 30px; height: 18px; margin: 0; border-radius: 9px; background: var(--line); cursor: pointer; transition: background .15s; }
+.show-tog input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.show-tog input:checked { background: var(--accent); }
+.show-tog input:checked::after { transform: translateX(12px); }
+.show-tog:has(input:checked) { color: var(--text); }
 .chk {
   display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 12px; border-radius: var(--r);
   border: 1px solid var(--line); background: var(--panel-2); font-size: 13px; font-weight: 500; cursor: pointer;
@@ -359,7 +369,13 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
 }
 @media (max-width: 640px) {
   .tl-long { display: none; }
-  .themes.wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* phones: one row you swipe through */
+  .themes, .themes.wide { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none;
+    margin-inline: -16px; padding: 2px 16px 4px; scroll-padding-inline: 16px; }
+  .themes::-webkit-scrollbar { display: none; }
+  .themes .theme { flex: 0 0 92px; scroll-snap-align: start; }
+  .themes.wide .theme { flex-basis: 168px; }
+  .themes .theme-all { flex: 0 0 92px; min-height: 0; padding: 8px; text-align: center; scroll-snap-align: start; }
 }
 @media (max-width: 420px) {
   .t-long { display: none; }
@@ -386,7 +402,6 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   <nav class="nav" aria-label="Main">
     <a class="brand" href="/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7l9-5Zm0 4.3L6.7 9.2v5.6L12 17.7l5.3-2.9V9.2L12 6.3Z"/></svg><span>Rift Card <b>Studio</b></span></a>
     <h1 class="tagline-h">Free Wild Rift card maker<span class="tl-long"> for X banners and profile cards</span></h1>
-    <a class="nav-contact" href="/?gallery=1" data-gallery>Themes</a>
     <a class="nav-contact" href="https://x.com/oniikai_wr" target="_blank" rel="noopener">Ideas? DM @oniikai_wr</a>
   </nav>
 
@@ -441,11 +456,6 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
 
       <div class="panel" role="tabpanel" id="p-card" aria-labelledby="tab-card" hidden>
         <div class="field-group">
-          <span class="label">Theme</span>
-          <div class="themes" id="themes" role="group" aria-label="Theme"></div>
-          <button type="button" class="linkbtn" id="theme-suggest" hidden></button>
-        </div>
-        <div class="field-group">
           <span class="label">Format</span>
         <div class="seg" data-seg="format" role="group" aria-label="Format">
           <button type="button" value="banner">X banner</button>
@@ -457,6 +467,11 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
         <label class="chk" id="guide-wrap"><input type="checkbox" id="f-guide"><span id="guide-label">Show where your X profile picture covers the banner</span></label>
         </div>
         <div class="field-group">
+          <span class="label">Theme</span>
+          <div class="themes" id="themes" role="group" aria-label="Theme"></div>
+          <button type="button" class="linkbtn" id="theme-suggest" hidden></button>
+        </div>
+        <div class="field-group">
           <span class="label">Layout</span>
         <div class="seg" data-seg="layout" role="group" aria-label="Layout">
           <button type="button" value="classic">Classic</button>
@@ -464,10 +479,6 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
           <button type="button" value="minimal">Minimal</button>
           <button type="button" value="teamup">Team-up</button>
         </div>
-        </div>
-        <div class="field-group">
-          <span class="label">Show on card</span>
-          <div class="toggles" id="toggles"></div>
         </div>
         <div class="field-group">
           <span class="label">Share your style</span>
@@ -483,18 +494,18 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
           <label class="f">Tag (without #)<input type="text" id="f-tag" data-k="tag" maxlength="6" autocomplete="off"></label>
         </div>
         <div class="row">
-          <label class="f">Server<select id="f-server" data-k="server"></select></label>
-          <label class="f">Account level<input type="number" id="f-level" data-k="level" min="1" max="999" inputmode="numeric"></label>
+          <div class="f"><span class="f-top"><label for="f-server">Server</label><label class="show-tog"><input type="checkbox" data-show="server" aria-label="Show server on card"><span>On card</span></label></span><select id="f-server" data-k="server"></select></div>
+          <div class="f"><span class="f-top"><label for="f-level">Account level</label><label class="show-tog"><input type="checkbox" data-show="level" aria-label="Show level on card"><span>On card</span></label></span><input type="number" id="f-level" data-k="level" min="1" max="999" inputmode="numeric"></div>
         </div>
-        <label class="f">Tagline<input type="text" id="f-tagline" data-k="tagline" maxlength="60" autocomplete="off"></label>
+        <div class="f"><span class="f-top"><label for="f-tagline">Tagline</label><label class="show-tog"><input type="checkbox" data-show="tagline" aria-label="Show tagline on card"><span>On card</span></label></span><input type="text" id="f-tagline" data-k="tagline" maxlength="60" autocomplete="off"></div>
         <div class="field-group">
-          <span class="label">Profile picture</span>
+          <div class="lbl-row"><span class="label">Profile picture</span><label class="show-tog"><input type="checkbox" data-show="avatar" aria-label="Show profile picture on card"><span>On card</span></label></div>
           <div class="file">
             <span class="btn file-btn">Upload picture<input type="file" id="f-avatar" accept="image/*" aria-label="Upload profile picture"></span>
             <button type="button" class="linkbtn" id="clear-avatar" hidden>Use Main 1 portrait</button>
           </div>
         </div>
-        <span class="sect">Rank</span>
+        <div class="lbl-row"><span class="sect">Rank</span><label class="show-tog"><input type="checkbox" data-show="rank" aria-label="Show rank on card"><span>On card</span></label></div>
         <div class="field-group">
           <div class="tiers" id="tiers" role="group" aria-label="Tier"></div>
         </div>
@@ -508,7 +519,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
         </div>
         <label class="f" id="lb-wrap" hidden>Leaderboard position (optional)<input type="number" id="f-lb" data-k="lb" min="1" max="9999" inputmode="numeric" placeholder="e.g. 12"></label>
         <div class="field-group">
-          <span class="label">Season stats</span>
+          <div class="lbl-row"><span class="label">Season stats</span><label class="show-tog"><input type="checkbox" data-show="stats" aria-label="Show season stats on card"><span>On card</span></label></div>
           <div class="row">
             <label class="f">Win rate (%)<input type="number" id="f-wr" data-k="winrate" min="0" max="100" step="0.1" inputmode="decimal"></label>
             <label class="f">Matches<input type="number" id="f-games" data-k="games" min="0" inputmode="numeric"></label>
@@ -527,12 +538,12 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
           <div class="seg" data-seg="champHead" id="heads" role="group" aria-label="Heading"></div>
         </div>
         <div class="field-group">
-          <span class="label">Slots</span>
+          <div class="lbl-row"><span class="label">Slots</span><label class="show-tog"><input type="checkbox" data-show="champs" aria-label="Show champions on card"><span>On card</span></label></div>
           <span class="note">Choose a slot, then a champion.</span>
           <div class="slots" id="slots" role="group" aria-label="Slots"></div>
         </div>
         <div class="field-group" id="ctop-wrap" hidden>
-          <label class="f"><span id="ctop-label">Server leaderboard position</span><input type="number" id="f-ctop" min="1" inputmode="numeric" placeholder="e.g. 153"></label>
+          <div class="f"><span class="f-top"><label for="f-ctop" id="ctop-label">Server leaderboard position</label><label class="show-tog"><input type="checkbox" data-show="ctop" aria-label="Show champion rank on card"><span>On card</span></label></span><input type="number" id="f-ctop" min="1" inputmode="numeric" placeholder="e.g. 153"></div>
           <span class="note" id="ctop-note"></span>
         </div>
         <div class="search-row">
@@ -545,12 +556,13 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
 
       <div class="panel" role="tabpanel" id="p-team" aria-labelledby="tab-team" hidden>
         <div class="field-group">
-          <span class="label">Roles</span>
+          <div class="lbl-row"><span class="label">Roles</span><label class="show-tog"><input type="checkbox" data-show="roles" aria-label="Show roles on card"><span>On card</span></label></div>
           <span class="note">Tap again to clear. Only one Main.</span>
+          <label class="chk"><input type="checkbox" data-show="role">Show your Main as the Role stat</label>
           <div class="roles-table" id="roles-table"></div>
         </div>
         <div class="field-group">
-          <span class="label">Playstyle</span>
+          <div class="lbl-row"><span class="label">Playstyle</span><label class="show-tog"><input type="checkbox" data-show="tags" aria-label="Show playstyle on card"><span>On card</span></label></div>
           <span class="note">Up to 6.</span>
           <div class="tagchips" id="tagchips"></div>
           <div class="add-row">
@@ -559,7 +571,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
           </div>
         </div>
         <div class="field-group">
-          <span class="label">Find me</span>
+          <div class="lbl-row"><span class="label">Find me</span><label class="show-tog"><input type="checkbox" data-show="contacts" aria-label="Show contacts on card"><span>On card</span></label></div>
           <div class="row">
             <label class="f">Discord<input type="text" id="f-discord" data-k="discord" maxlength="32" autocomplete="off" placeholder="username"></label>
             <label class="f">X handle<input type="text" id="f-x" data-k="xhandle" maxlength="16" autocomplete="off" placeholder="@name"></label>
@@ -619,6 +631,10 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
             <input type="color" id="f-solid" aria-label="Solid background color">
           </div>
         </div>
+        <div class="field-group">
+          <div class="lbl-row"><span class="label">Site link</span><label class="show-tog"><input type="checkbox" data-show="watermark" aria-label="Show site link on card"><span>On card</span></label></div>
+          <span class="note">The small riftcardstudio.vercel.app in the corner. Thanks for keeping it on.</span>
+        </div>
       </div>
     </form>
   </main>
@@ -627,7 +643,6 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     <p class="suggest">Got an idea or found a bug? DM me on X: <a href="https://x.com/oniikai_wr" target="_blank" rel="noopener">@oniikai_wr</a></p>
     <p>Rift Card Studio is a free fan project created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project. Champion art and rank emblems © Riot Games. Images you upload stay in your browser.</p>
     <div class="foot-links">
-      <a href="/?gallery=1" data-gallery>Themes</a>
       <a href="/terms">Terms of Use</a>
       <a href="/privacy">Privacy Policy</a>
       <a href="/terms#copyright">Copyright and credits</a>
@@ -669,7 +684,6 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   const SERVERS = ['Europe', 'North America', 'Brazil', 'Latin America', 'Southeast Asia', 'Korea', 'Japan', 'Vietnam', 'Oceania', 'Middle East', 'Türkiye', 'Russia', 'Taiwan'];
   const ACCENTS = ['#8199f2', '#e2b24c', '#3dbb78', '#e3544f', '#b96ade', '#4fc1b2', '#f2f2ea'];
   const FORMATS = { banner: [1500, 500, '1500 × 500 px', 'Fits an X header, text kept clear of your profile picture'], discord: [1360, 480, '1360 × 480 px', 'Fits a Discord profile banner (needs Nitro), text kept clear of your picture'], story: [1080, 1920, '1080 × 1920 px', 'Fits an Instagram or TikTok story, text kept clear of the app buttons'], card: [1080, 1350, '1080 × 1350 px', 'Fits an X or Instagram post'], square: [1080, 1080, '1080 × 1080 px', 'Fits a profile post'] };
-  const SHOW = [['avatar', 'Picture'], ['level', 'Level'], ['server', 'Server'], ['rank', 'Rank'], ['role', 'Role'], ['champs', 'Champions'], ['stats', 'Stats'], ['tagline', 'Tagline'], ['roles', 'Roles'], ['tags', 'Playstyle'], ['contacts', 'Contacts'], ['ctop', 'Champion rank'], ['watermark', 'Site link']];
   const SITE = 'riftcardstudio.vercel.app';
   const ROLE_STATES = [['main', 'Main'], ['sub', 'Sub'], ['norm', 'Normals'], ['no', 'No']];
   const TAGS = ['Ranked grinder', 'Casual', 'Voice chat OK', 'Looking for duo', 'Looking for team', 'Shotcaller', 'Chill vibes', 'Tryhard', 'Learning', 'Can coach', 'Night owl', 'Weekend player', 'Streamer', 'Tournaments'];
@@ -2430,7 +2444,6 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   }
   $('divs').innerHTML = ['IV', 'III', 'II', 'I'].map(d => `<button type="button" value="${d}">${d}</button>`).join('');
   $('tiers').innerHTML = TIERS.map(([t]) => `<button type="button" class="tier" data-tier="${t}" aria-label="${t}"><img src="ranks/${t.toLowerCase()}.webp" alt="" width="44" height="44" loading="lazy"><span>${t}</span></button>`).join('');
-  $('toggles').innerHTML = SHOW.map(([k, l]) => `<label class="chk"><input type="checkbox" id="show-${k}" data-show="${k}">${l}</label>`).join('');
   $('accents').insertAdjacentHTML('afterbegin', ACCENTS.map(c => `<button type="button" class="dot" data-c="${c}" style="background:${c}" aria-label="Accent ${c}"></button>`).join(''));
 
   // ----- tabs -----
@@ -2609,8 +2622,11 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   }
   $('themes').addEventListener('click', e => { const b = e.target.closest('.theme'); if (b) setTheme(b.dataset.theme); });
   $('theme-suggest').addEventListener('click', () => { if (applySuggest(theme())) afterChange(); });
+  let themeView = '';
   function syncTheme() {
     const wide = isBanner(); $('themes').classList.toggle('wide', wide);
+    const tv = S.theme + wide; if (tv !== themeView) { themeView = tv; requestAnimationFrame(() => { const row = $('themes'), on = row.querySelector(`[data-theme="${S.theme}"]`);
+      if (on && row.scrollWidth > row.clientWidth) row.scrollLeft += on.getBoundingClientRect().left - row.getBoundingClientRect().left - (row.clientWidth - on.offsetWidth) / 2; }); }
     document.querySelectorAll('.theme').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.theme === S.theme));
       const src = `themes/${b.dataset.theme}-${wide ? 'bt' : 't'}.webp`, im = b.querySelector('img'); if (im.getAttribute('src') !== src) { im.src = src; im.width = wide ? 120 : 90; im.height = wide ? 40 : 112; } });
     const sg = theme().suggest, btn = $('theme-suggest');

@@ -88,7 +88,7 @@ Decorations are original drawings; no logos of Riot skin lines or esports teams.
 | Finals | Anton | `#5B7BFF` | Electric-blue duotone art on near-black, blue stage glow from below, liquid-chrome blades meeting in a point (fading out before the text), editorial corner labels and hairline; flat white type (the chrome lives in the blades) |
 
 On the X banner, theme decorations stay out of the profile-picture area too.
-Samples live in `themes/` (regenerate after changing a theme). "See every theme" and the Themes link open them in a pop-up over the editor, where "Use this theme" applies the theme and its skin; `/themes` redirects there.
+Samples live in `themes/` (`id.webp`, `id-t.webp` portrait tile, `id-banner.webp`, `id-bt.webp` banner tile; regenerate after changing a theme). The theme grid shows banner tiles in the X banner and Discord formats, 4 columns on desktop and tablet, and one swipe row on phones. Its "See every theme" tile opens them in a pop-up over the editor, where "Use this theme" applies the theme and its skin; `/themes` redirects there.
 
 ## Background effects
 
@@ -134,3 +134,8 @@ Heartsteel then draw their own name treatment.
   where X places the profile picture. The preview guide is never exported.
 - Art: champion splashes, skins, portraits and rank emblems © Riot Games, used under the
   "Legal Jibber Jabber" policy. The notice stays in the footer, and the tool stays free.
+
+## Editor tabs
+
+- **Card:** Format, Theme, Layout, Share your style.
+- **Player, Champions, LFG, Look:** each section that appears on the card has its own "On card" switch in its heading (a 30×18 switch, accent when on), instead of one block of checkboxes.
