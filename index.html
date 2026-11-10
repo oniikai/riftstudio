@@ -410,7 +410,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
           <span id="share-label">Post</span>
         </a>
       </div>
-      <p class="hint">X can't attach an image from a link. Download or copy the PNG, then add it to the post that opens.</p>
+      <p class="hint">Post copies the card image and opens X: paste it into the post with Ctrl+V (⌘V on Mac).</p>
     </section>
 
     <form class="rack" id="rack" aria-label="Card settings">
@@ -2491,13 +2491,26 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     $('share-label').textContent = 'Share'; $('share').querySelector('.ico-x').setAttribute('hidden', ''); $('share').querySelector('.ico-share').removeAttribute('hidden');
     $('share').setAttribute('aria-label', 'Share the image to X, Instagram, Discord and other apps');
   }
+  // The PNG is prepared after each change: phones hand it to the share sheet, desktops copy it to the
+  // clipboard right before opening X (both need the file ready inside the click).
+  const canCopyImage = !!(window.ClipboardItem && navigator.clipboard?.write);
   function queueShareFile() {
-    if (!canShareFiles || makingShare) return;
+    if ((!canShareFiles && !canCopyImage) || makingShare) return;
     clearTimeout(shareTimer); shareFile = null;
     shareTimer = setTimeout(() => { makingShare = true; const p = blob(); makingShare = false; p.then(b => { shareFile = new File([b], fileName(), { type: 'image/png' }); }).catch(() => {}); }, 500);
   }
   $('share').addEventListener('click', e => {
-    if (!canShareFiles) return;
+    if (!canShareFiles) {
+      // Desktop: X can't receive an image through a link, so copy it first; the user pastes it into the post.
+      if (!canCopyImage) return;
+      e.preventDefault();
+      const href = $('share').href, open = () => { const w = window.open(href, '_blank'); if (w) w.opener = null; else say('Image copied. Your browser blocked the X tab: allow pop-ups or press Post again.', true); };
+      const data = shareFile || blob();
+      navigator.clipboard.write([new ClipboardItem({ 'image/png': data })])
+        .then(() => { say(`Image copied. In the X post, press ${/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘V' : 'Ctrl+V'} to add it.`); open(); })
+        .catch(() => { say('Could not copy the image. Use Download PNG and add it to the post.', true); open(); });
+      return;
+    }
     e.preventDefault();
     if (!shareFile) { say('Getting the image ready. Tap Share again in a second.'); queueShareFile(); return; }
     navigator.share({ files: [shareFile], text: lastPost })
