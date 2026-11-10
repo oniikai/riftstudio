@@ -27,7 +27,7 @@
 <link rel="preload" href="/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter-latin-5.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/barlow-condensed-latin-3.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/fonts/fonts.css?v=9">
+<link rel="stylesheet" href="/fonts/fonts.css?v=10">
 <style>
 /* Rift Card Studio, design v5 (DESIGN.md). Championship-stage direction: near-black, one electric blue,
    tan-gold for small editorial labels, heavy condensed display type, chrome hairlines and a blue stage glow. */
@@ -1421,41 +1421,60 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
       }
     },
     spiritblossom: {
-      name: 'Spirit Blossom', blurb: 'Moonlit ink painting: night blue, petal pink and lantern gold, with falling cherry petals and a glowing serif name.',
-      accent: '#FF8FB8', display: "'Cormorant Garamond', Georgia, serif", displayScale: 1.08,
-      ink: { main: '#FFF4F7', sub: 'rgba(255,214,228,.88)', chip: 'rgba(18,16,48,.55)', line: 'rgba(255,255,255,.2)', dark: false },
+      name: 'Spirit Blossom', blurb: 'Spirit-realm festival: deep violet and blossom pink, watercolour washes, a gilded frame and glowing vines, and a fat serif name with brush cuts.',
+      accent: '#F06BB5', display: "'Cinzel', 'Times New Roman', serif", displayScale: .84, upper: true,
+      ink: { main: '#FFF4F7', sub: 'rgba(214,190,255,.95)', chip: 'rgba(36,16,70,.6)', line: 'rgba(240,107,181,.3)', dark: false },
       suggest: ['ahri', 'Spirit Blossom Ahri'],
-      nameFont: "italic 600 {s}px 'Cormorant Garamond', Georgia, serif", nameScale: 1.12,
+      nameFont: "400 {s}px 'Abril Fatface', Georgia, serif", nameScale: 1.02, nameUpper: true,
+      // fat pink serif with organic brush cuts through the letters (drawn on a layer, then cut)
       drawName(nm, x, y, h) {
-        ctx.shadowColor = '#FF7FB0'; ctx.fillStyle = '#FFB8D2'; ctx.globalAlpha = .8;
-        [h * .7, h * .3].forEach(b => { ctx.shadowBlur = b; ctx.fillText(nm, x, y); });
-        ctx.globalAlpha = 1; ctx.shadowColor = 'rgba(255,200,120,.9)'; ctx.shadowBlur = h * .08; ctx.fillStyle = '#FFF6F0'; ctx.fillText(nm, x, y);
+        const c = hsLayer(), g = c.getContext('2d'), mw = ctx.measureText(nm).width, pad = Math.ceil(h * .15);
+        const W2 = Math.ceil(mw + pad * 2), H2 = Math.ceil(h * 1.35 + pad), by = Math.ceil(pad + h * .95);
+        c.width = W2; c.height = H2; g.font = ctx.font; g.textBaseline = 'alphabetic';
+        const fill = g.createLinearGradient(0, by - h, 0, by); fill.addColorStop(0, '#FF9BD0'); fill.addColorStop(1, '#E3559F');
+        g.fillStyle = fill; g.fillText(nm, pad, by);
+        g.globalCompositeOperation = 'destination-out'; g.lineCap = 'round'; const r = rng([...nm].reduce((a, ch) => a * 31 + ch.charCodeAt(0) | 0, 5));
+        for (let i = 0; i < Math.max(3, nm.length * .7); i++) {
+          const sx = pad + (i + .2 + r() * .6) / Math.max(3, nm.length * .7) * mw, sy = by - h * (.2 + r() * .55), len = h * (.3 + r() * .3), ang = -.9 + r() * 1.8;
+          g.lineWidth = h * (.06 + r() * .05); g.beginPath(); g.moveTo(sx, sy);
+          g.quadraticCurveTo(sx + Math.cos(ang) * len * .5 + h * .08 * (r() - .5), sy + Math.sin(ang) * len * .5 - h * .08, sx + Math.cos(ang) * len, sy + Math.sin(ang) * len); g.stroke();
+        }
+        g.globalCompositeOperation = 'source-over';
+        ctx.save(); ctx.shadowColor = 'rgba(40,10,70,.75)'; ctx.shadowBlur = h * .2; ctx.shadowOffsetY = h * .05;
+        ctx.drawImage(c, x - pad, y - by); ctx.restore();
       },
       overlay(W, H) {
-        grade('rgb(160,160,215)');
-        const m = Math.min(W, H), ban = isBanner(), mx = ban ? W * .64 : W * .62, my = ban ? H * .32 : H * .24, mr = m * (ban ? .32 : .22);
-        // moon with a soft halo
-        ctx.save(); ctx.globalCompositeOperation = 'screen';
-        const halo = ctx.createRadialGradient(mx, my, mr * .8, mx, my, mr * 2.4); halo.addColorStop(0, 'rgba(255,220,235,.22)'); halo.addColorStop(1, 'rgba(255,220,235,0)');
-        ctx.fillStyle = halo; ctx.fillRect(0, 0, W, H);
-        const moon = ctx.createRadialGradient(mx - mr * .3, my - mr * .3, mr * .1, mx, my, mr); moon.addColorStop(0, 'rgba(255,250,240,.32)'); moon.addColorStop(.85, 'rgba(255,215,230,.16)'); moon.addColorStop(1, 'rgba(255,215,230,.05)');
-        ctx.fillStyle = moon; ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-        // ink brush strokes along the bottom
-        const r = rng(21); ctx.save(); ctx.lineCap = 'round';
-        for (let i = 0; i < 4; i++) { ctx.strokeStyle = `rgba(10,10,35,${.25 + r() * .2})`; ctx.lineWidth = m * (.05 + r() * .06); ctx.beginPath(); const y0 = H * (.82 + r() * .16);
-          ctx.moveTo(-20, y0); ctx.bezierCurveTo(W * .3, y0 - m * .08 * r(), W * .6, y0 + m * .06, W + 20, y0 - m * .05); ctx.stroke(); }
+        grade('rgb(205,175,235)');
+        const m = Math.min(W, H), ban = isBanner(), r = rng(21);
+        // watercolour washes: soft violet and pink blooms with a paper-like noise edge
+        ctx.save(); ctx.globalCompositeOperation = 'multiply';
+        [[.08, .9, '#5B3A9E', .55], [.95, .08, '#7A4FC0', .45], [.9, .95, '#C04E9A', .4], [.15, .12, '#8D63D6', .3]].forEach(([fx, fy, col, a]) => {
+          const R0 = Math.max(W, H) * (.35 + r() * .15), gx = W * fx, gy = H * fy, g = ctx.createRadialGradient(gx, gy, 0, gx, gy, R0);
+          g.addColorStop(0, rgba(col, a)); g.addColorStop(.6, rgba(col, a * .5)); g.addColorStop(1, rgba(col, 0)); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); });
         ctx.restore();
-        bottomShade(W, H, .45);
-        for (let i = 0; i < 26; i++) petal(r() * W, r() * H, m * (.012 + r() * .018), r() * 6.3, .35 + r() * .45);
-        ctx.save(); ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = .25; ctx.fillStyle = ctx.createPattern(grainTile(), 'repeat'); ctx.fillRect(0, 0, W, H); ctx.restore();
+        ctx.save(); ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = .18; ctx.fillStyle = ctx.createPattern(grainTile(), 'repeat'); ctx.fillRect(0, 0, W, H); ctx.restore();
+        const b = ctx.createLinearGradient(0, H * .35, 0, H); b.addColorStop(0, 'rgba(26,10,52,0)'); b.addColorStop(1, 'rgba(26,10,52,.72)'); ctx.fillStyle = b; ctx.fillRect(0, 0, W, H);
+        for (let i = 0; i < (ban ? 10 : 14); i++) petal(r() * W, r() * H, m * (.01 + r() * .014), r() * 6.3, .3 + r() * .35);
       },
       frame(W, H) {
-        const m = Math.min(W, H), r = rng(33), ban = isBanner();
-        // a few larger foreground petals along the top and right edges
-        for (let i = 0; i < 6; i++) petal(W * (.55 + r() * .45), H * (r() * (ban ? .25 : .12)), m * (.022 + r() * .02), r() * 6.3, .85);
-        for (let i = 0; i < 3; i++) petal(W - m * (.02 + r() * .05), H * (.35 + r() * .5), m * (.02 + r() * .015), r() * 6.3, .8);
-        ctx.save(); ctx.strokeStyle = 'rgba(233,196,106,.55)'; ctx.lineWidth = Math.max(1, m * .0018); const ins = m * .03;
-        ctx.beginPath(); ctx.moveTo(ins, ins + m * .1); ctx.lineTo(ins, ins); ctx.lineTo(ins + m * .1, ins); ctx.moveTo(W - ins - m * .1, H - ins); ctx.lineTo(W - ins, H - ins); ctx.lineTo(W - ins, H - ins - m * .1); ctx.stroke(); ctx.restore();
+        const m = Math.min(W, H), ban = isBanner(), ins = m * .03, rad = m * .05, gold = '#D8B76A';
+        ctx.save();
+        // gilded hairline frame with rounded corners and pointed ornaments at the side midpoints
+        ctx.strokeStyle = gold; ctx.lineWidth = Math.max(1.5, m * .0028); rr(ins, ins, W - ins * 2, H - ins * 2, rad); ctx.stroke();
+        ctx.globalAlpha = .5; ctx.lineWidth = Math.max(1, m * .0014); rr(ins + m * .01, ins + m * .01, W - (ins + m * .01) * 2, H - (ins + m * .01) * 2, rad * .8); ctx.stroke(); ctx.globalAlpha = 1;
+        const orn = (cx, cy, vert) => { const L = m * .045, t = m * .008; ctx.fillStyle = gold; ctx.beginPath();
+          if (vert) { ctx.moveTo(cx, cy - L); ctx.lineTo(cx + t, cy); ctx.lineTo(cx, cy + L); ctx.lineTo(cx - t, cy); } else { ctx.moveTo(cx - L, cy); ctx.lineTo(cx, cy - t); ctx.lineTo(cx + L, cy); ctx.lineTo(cx, cy + t); }
+          ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.arc(cx, cy, t * 1.3, 0, Math.PI * 2); ctx.fill(); };
+        orn(W / 2, ins, false); orn(W / 2, H - ins, false); if (!ban) { orn(ins, H / 2, true); orn(W - ins, H / 2, true); } else orn(W - ins, H / 2, true);
+        // glowing pink vines curling from the corners (not the banner's profile-picture corner)
+        ctx.lineCap = 'round'; ctx.shadowColor = '#FF5FC0'; ctx.shadowBlur = m * .02;
+        const vine = (cx, cy, dx, dy) => { const L = m * (ban ? .2 : .14), r = rng(Math.round(cx + cy));
+          for (let k = 0; k < 3; k++) { ctx.strokeStyle = k ? 'rgba(255,120,200,.75)' : '#FF7BCB'; ctx.lineWidth = Math.max(1.5, m * (k ? .003 : .005));
+            ctx.beginPath(); ctx.moveTo(cx, cy);
+            ctx.bezierCurveTo(cx + dx * L * (.3 + k * .1), cy + dy * L * .05, cx + dx * L * .4, cy + dy * L * (.4 + r() * .2), cx + dx * L * (.65 + k * .1), cy + dy * L * (.25 + k * .12)); ctx.stroke();
+            ctx.beginPath(); ctx.arc(cx + dx * L * (.65 + k * .1), cy + dy * L * (.25 + k * .12), m * .006, 0, Math.PI * 2); ctx.fillStyle = '#FFC2E6'; ctx.fill(); } };
+        vine(ins, ins, 1, 1); vine(W - ins, ins, -1, 1); vine(W - ins, H - ins, -1, -1);
+        ctx.restore();
       }
     },
     highnoon: {
@@ -1863,7 +1882,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   }
 
   function identity(x, top, align, maxW, size, I) {
-    let name = S.name || 'Player'; if (theme().upper) name = name.toUpperCase();
+    let name = S.name || 'Player'; if (theme().upper || theme().nameUpper) name = name.toUpperCase();
     const tag = S.tag ? '#' + S.tag : '';
     let sz = size, nw, tw;
     const T = theme(), nameFont = () => { if (T.nameFont) ctx.font = T.nameFont.replace('{s}', Math.round(sz * 1.15 * (T.nameScale || 1))); else font(sz * 1.15, 700, true); };
@@ -2777,7 +2796,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   const _draw = draw;
   draw = function () { _draw(); fitPreview(); };
   syncControls(); paintThumbs(); paintSplashThumb(); draw();
-  if (document.fonts) Promise.all(['700 80px "Barlow Condensed"', '600 20px Inter', '500 20px Inter', '700 20px Inter', '600 40px Teko', '400 40px Anton', "500 40px 'Bodoni Moda'", "900 40px 'Archivo Expanded'", "400 20px 'Share Tech Mono'", "italic 600 40px 'Cormorant Garamond'", "400 40px Rye", "700 40px 'Chakra Petch'", "700 40px Cinzel", '600 40px Teko'].map(f => document.fonts.load(f))).then(() => { paintTfx(); draw(); }).catch(() => {});
+  if (document.fonts) Promise.all(['700 80px "Barlow Condensed"', '600 20px Inter', '500 20px Inter', '700 20px Inter', '600 40px Teko', '400 40px Anton', "500 40px 'Bodoni Moda'", "900 40px 'Archivo Expanded'", "400 20px 'Share Tech Mono'", "400 40px 'Abril Fatface'", "400 40px Rye", "700 40px 'Chakra Petch'", "700 40px Cinzel", '600 40px Teko'].map(f => document.fonts.load(f))).then(() => { paintTfx(); draw(); }).catch(() => {});
 })();
 </script>
 </body>
