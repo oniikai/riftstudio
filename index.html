@@ -1584,42 +1584,59 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
       }
     },
     noxus: {
-      name: 'Noxus', blurb: 'Iron and blood: charcoal and crimson, war banners, embers and a spiked iron frame. Strength above all.',
-      accent: '#D11A1A', display: "'Teko', 'Arial Narrow', sans-serif", displayScale: 1.14, upper: true,
-      ink: { main: '#F2EDE8', sub: 'rgba(225,160,150,.9)', chip: 'rgba(22,4,4,.62)', line: 'rgba(255,255,255,.18)', dark: false },
-      suggest: ['darius', 'Default'],
+      name: 'Noxus', blurb: 'Imperial Noxus: dark cracked marble, an art-deco gold frame, red silk and a distressed cream name. Strength above all.',
+      accent: '#C8102E', display: "'Anton', Impact, 'Arial Narrow', sans-serif", displayScale: 1, upper: true,
+      ink: { main: '#F1E6D6', sub: 'rgba(214,178,108,.95)', chip: 'rgba(22,12,8,.64)', line: 'rgba(214,178,108,.3)', dark: false },
+      suggest: ['mel', 'Default'],
+      // cream ultra-condensed type, worn: grain specks and hairline cracks cut out of the letters
       drawName(nm, x, y, h) {
-        ctx.fillStyle = '#7A0A0A'; ctx.fillText(nm, x + h * .05, y + h * .05);
-        ctx.fillStyle = '#F2EDE8'; ctx.fillText(nm, x, y);
+        const c = hsLayer(), g = c.getContext('2d'), mw = ctx.measureText(nm).width, pad = Math.ceil(h * .1);
+        const W2 = Math.ceil(mw + pad * 2), H2 = Math.ceil(h * 1.25 + pad), by = Math.ceil(pad + h * .95);
+        c.width = W2; c.height = H2; g.font = ctx.font; g.textBaseline = 'alphabetic'; g.fillStyle = '#F1E6D6'; g.fillText(nm, pad, by);
+        g.globalCompositeOperation = 'destination-out';
+        const r = rng([...nm].reduce((a, ch) => a * 31 + ch.charCodeAt(0) | 0, 9));
+        for (let i = 0; i < W2 * H2 / (h * .9); i++) { const sz = h * (.006 + r() * .018); g.globalAlpha = .4 + r() * .6; g.fillRect(r() * W2, r() * H2, sz, sz); }
+        g.globalAlpha = 1; g.lineWidth = Math.max(1, h * .012); g.strokeStyle = '#000';
+        for (let i = 0; i < Math.max(2, nm.length * .5); i++) { let cx = pad + r() * mw, cy = by - h * (.1 + r() * .7); g.beginPath(); g.moveTo(cx, cy);
+          for (let k = 0; k < 5; k++) { cx += (r() - .5) * h * .25; cy += (r() - .3) * h * .18; g.lineTo(cx, cy); } g.stroke(); }
+        g.globalCompositeOperation = 'source-over';
+        ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.7)'; ctx.shadowBlur = h * .15; ctx.shadowOffsetY = h * .04; ctx.drawImage(c, x - pad, y - by); ctx.restore();
       },
       overlay(W, H) {
-        desat(W, H, .35); grade('rgb(205,150,140)');
-        const m = Math.min(W, H), ban = isBanner(), r = rng(13);
-        // three war banners on the right, with a V-notched end
-        const xs = ban ? [.6, .69, .78] : [.66, .76, .86], bw = m * (ban ? .07 : .07), len = ban ? H * .5 : H * .5;
-        xs.forEach((fx, i) => { const bx = W * fx, l = len * (1 - i * .12);
-          const g = ctx.createLinearGradient(0, 0, 0, l); g.addColorStop(0, 'rgba(120,8,8,.6)'); g.addColorStop(1, 'rgba(180,15,15,.35)');
-          ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(bx, 0); ctx.lineTo(bx + bw, 0); ctx.lineTo(bx + bw, l); ctx.lineTo(bx + bw / 2, l - bw * .55); ctx.lineTo(bx, l); ctx.closePath(); ctx.fill();
-          ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(bx + bw * .15, 0, bw * .08, l * .9); });
-        vignette(W, H, '#0A0303', .85, .3); bottomShade(W, H, .55);
-        // embers rising
-        ctx.save(); ctx.globalCompositeOperation = 'screen';
-        for (let i = 0; i < 40; i++) { const ex = r() * W, ey = H * (.4 + r() * .6), er = m * (.002 + r() * .005); ctx.fillStyle = `rgba(255,${120 + r() * 80 | 0},40,${.4 + r() * .5})`; ctx.shadowColor = '#FF6A1A'; ctx.shadowBlur = er * 4; ctx.beginPath(); ctx.arc(ex, ey, er, 0, Math.PI * 2); ctx.fill(); }
+        desat(W, H, .3); grade('rgb(200,172,150)');
+        const m = Math.min(W, H), ban = isBanner();
+        vignette(W, H, '#120A06', .9, .28);
+        // faint marble cracks
+        ctx.save(); const r = rng(17); ctx.lineWidth = Math.max(1, m * .0018);
+        for (let i = 0; i < 10; i++) { ctx.strokeStyle = i % 3 ? 'rgba(0,0,0,.35)' : 'rgba(214,178,108,.18)'; let cx = r() * W, cy = r() * H; ctx.beginPath(); ctx.moveTo(cx, cy);
+          for (let k = 0; k < 8; k++) { cx += (r() - .5) * m * .14; cy += (r() - .5) * m * .14; ctx.lineTo(cx, cy); } ctx.stroke(); }
         ctx.restore();
+        bottomShade(W, H, .55);
+        // red silk drape sweeping in from the bottom-right corner
+        const sx = W, sy = H, k = m * (ban ? .6 : .55);
+        const silk = (ox, oy, sc, a) => { const g = ctx.createLinearGradient(sx - k * sc, sy, sx, sy - k * sc * .6);
+          g.addColorStop(0, `rgba(90,4,12,${a})`); g.addColorStop(.45, `rgba(200,16,46,${a})`); g.addColorStop(.6, `rgba(240,70,90,${a * .9})`); g.addColorStop(.75, `rgba(150,8,24,${a})`); g.addColorStop(1, `rgba(70,2,10,${a})`);
+          ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(sx + ox, sy + oy);
+          ctx.bezierCurveTo(sx - k * .3 * sc, sy - k * .05 * sc, sx - k * .55 * sc, sy - k * .35 * sc, sx - k * .9 * sc, sy + oy);
+          ctx.bezierCurveTo(sx - k * .5 * sc, sy - k * .15 * sc, sx - k * .2 * sc, sy - k * .55 * sc, sx + ox, sy - k * .45 * sc); ctx.closePath(); ctx.fill(); };
+        ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = m * .04; silk(0, 0, 1, .92); ctx.shadowBlur = 0; silk(0, 0, .65, .75); ctx.restore();
+        ctx.save(); ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = .35; ctx.fillStyle = ctx.createPattern(grainTile(), 'repeat'); ctx.fillRect(0, 0, W, H); ctx.restore();
       },
       frame(W, H) {
-        const m = Math.min(W, H), ins = m * .025, ban = isBanner(), lw = Math.max(4, m * .012);
-        ctx.save();
-        const iron = ctx.createLinearGradient(0, 0, W, H); iron.addColorStop(0, '#55565C'); iron.addColorStop(.5, '#2A2A2F'); iron.addColorStop(1, '#4A4B50');
-        ctx.strokeStyle = iron; ctx.lineWidth = lw; ctx.strokeRect(ins, ins, W - ins * 2, H - ins * 2);
-        ctx.strokeStyle = 'rgba(209,26,26,.7)'; ctx.lineWidth = Math.max(1, m * .002); ctx.strokeRect(ins + lw, ins + lw, W - (ins + lw) * 2, H - (ins + lw) * 2);
-        // spikes pointing inward from each corner
-        const sp = m * .07;
+        const m = Math.min(W, H), ban = isBanner(), ins = m * .03;
+        const gold = ctx.createLinearGradient(0, 0, W, H); gold.addColorStop(0, '#F3D58A'); gold.addColorStop(.3, '#B8892E'); gold.addColorStop(.55, '#F7DE96'); gold.addColorStop(.8, '#9C7024'); gold.addColorStop(1, '#E6C26C');
+        ctx.save(); ctx.strokeStyle = gold; ctx.fillStyle = gold;
+        // art-deco double frame
+        ctx.lineWidth = Math.max(2, m * .005); ctx.strokeRect(ins, ins, W - ins * 2, H - ins * 2);
+        const i2 = ins + m * .014; ctx.lineWidth = Math.max(1, m * .0018); ctx.strokeRect(i2, i2, W - i2 * 2, H - i2 * 2);
+        // clusters of vertical bars at the corners, and a short double bar at the top centre
+        const bh = m * (ban ? .22 : .16), bw = Math.max(1.5, m * .003), gap = m * .007;
         [[ins, ins, 1, 1], [W - ins, ins, -1, 1], [W - ins, H - ins, -1, -1], [ins, H - ins, 1, -1]].forEach(([cx, cy, dx, dy], i) => {
           if (ban && i === 3) return;
-          ctx.fillStyle = iron; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + dx * sp, cy + dy * sp * .28); ctx.lineTo(cx + dx * sp * .28, cy + dy * sp); ctx.closePath(); ctx.fill();
-          ctx.fillStyle = '#7A0A0A'; ctx.beginPath(); ctx.moveTo(cx + dx * sp * .2, cy + dy * sp * .2); ctx.lineTo(cx + dx * sp * .62, cy + dy * sp * .3); ctx.lineTo(cx + dx * sp * .3, cy + dy * sp * .62); ctx.closePath(); ctx.fill();
+          for (let k = 0; k < 3; k++) { const x = cx + dx * (gap * (k + 1.4)), len = bh * (1 - k * .22); ctx.fillRect(dx > 0 ? x : x - bw, dy > 0 ? cy + gap : cy - gap - len, bw, len); }
+          ctx.fillRect(dx > 0 ? cx : cx - m * .03, dy > 0 ? cy + gap * .2 : cy - gap * .2 - bw * 1.5, m * .03, bw * 1.5);
         });
+        const tw = m * .3; ctx.fillRect(W / 2 - tw / 2, ins - m * .012, tw, Math.max(1.5, m * .003)); ctx.fillRect(W / 2 - tw * .35, ins - m * .02, tw * .7, Math.max(1, m * .002));
         ctx.restore();
       }
     },
@@ -2826,7 +2843,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   const _draw = draw;
   draw = function () { _draw(); fitPreview(); };
   syncControls(); paintThumbs(); paintSplashThumb(); draw();
-  if (document.fonts) Promise.all(['700 80px "Barlow Condensed"', '600 20px Inter', '500 20px Inter', '700 20px Inter', '600 40px Teko', '400 40px Anton', "500 40px 'Bodoni Moda'", "900 40px 'Archivo Expanded'", "400 20px 'Share Tech Mono'", "400 40px 'Abril Fatface'", "400 40px Rye", "700 40px 'Science Gothic'", "700 40px Cinzel", '600 40px Teko'].map(f => document.fonts.load(f))).then(() => { paintTfx(); draw(); }).catch(() => {});
+  if (document.fonts) Promise.all(['700 80px "Barlow Condensed"', '600 20px Inter', '500 20px Inter', '700 20px Inter', '400 40px Anton', "500 40px 'Bodoni Moda'", "900 40px 'Archivo Expanded'", "400 20px 'Share Tech Mono'", "400 40px 'Abril Fatface'", "400 40px Rye", "700 40px 'Science Gothic'", "700 40px Cinzel"].map(f => document.fonts.load(f))).then(() => { paintTfx(); draw(); }).catch(() => {});
 })();
 </script>
 </body>
