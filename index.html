@@ -1479,40 +1479,111 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
       }
     },
     highnoon: {
-      name: 'High Noon', blurb: 'Wanted poster from the frontier: sepia paper, a burning sun, rust red and bullet holes.',
-      accent: '#E0712B', display: "'Rye', Georgia, serif", displayScale: .74, upper: true,
-      ink: { main: '#FFF1DC', sub: 'rgba(245,205,150,.9)', chip: 'rgba(40,18,6,.62)', line: 'rgba(255,230,190,.25)', dark: false },
+      name: 'High Noon', blurb: 'Hellfire western: iron and flame, embers in the air, a burning frontier sun and a woven-blanket band.',
+      accent: '#FF6A1A', display: "'Rye', Georgia, serif", displayScale: .74, upper: true,
+      ink: { main: '#FFF1DC', sub: 'rgba(255,176,96,.95)', chip: 'rgba(26,10,4,.66)', line: 'rgba(255,140,60,.3)', dark: false },
       suggest: ['jhin', 'High Noon Jhin'],
+      // letters on fire: white-hot top, orange body, deep red base, with an ember glow
       drawName(nm, x, y, h) {
-        ctx.fillStyle = '#5A1E08'; ctx.fillText(nm, x + h * .04, y + h * .05);
-        ctx.fillStyle = '#FFF1DC'; ctx.fillText(nm, x, y);
+        ctx.save();
+        ctx.fillStyle = '#2A0A02'; ctx.shadowColor = 'rgba(255,80,10,.9)'; ctx.shadowBlur = h * .4; ctx.fillText(nm, x + h * .03, y + h * .045);
+        ctx.shadowBlur = h * .12; ctx.shadowColor = 'rgba(255,150,40,.7)';
+        const g = ctx.createLinearGradient(0, y - h * .78, 0, y); g.addColorStop(0, '#FFF6D2'); g.addColorStop(.35, '#FFC24A'); g.addColorStop(.7, '#F4651A'); g.addColorStop(1, '#B0200A');
+        ctx.fillStyle = g; ctx.fillText(nm, x, y);
+        ctx.shadowBlur = 0; ctx.lineWidth = Math.max(1, h * .018); ctx.strokeStyle = 'rgba(60,14,2,.85)'; ctx.strokeText(nm, x, y);
+        ctx.restore();
       },
       overlay(W, H) {
-        desat(W, H, .7); grade('rgb(240,185,130)');
-        const m = Math.min(W, H), ban = isBanner(), sx = ban ? W * .78 : W * .78, sy = ban ? -H * .1 : H * .08;
-        rays(sx, sy, Math.max(W, H) * 1.1, 14, 2.6, Math.PI * .75, '#FFC27A', .16);
+        desat(W, H, .25); grade('rgb(255,196,150)');
+        const m = Math.min(W, H), ban = isBanner();
+        // faint art-deco sunburst from the top, like a frontier sun behind smoke
+        rays(W / 2, -H * .15, Math.max(W, H) * 1.2, 22, 2.2, Math.PI / 2, '#FFB060', .1);
+        vignette(W, H, '#170602', .9, .3); bottomShade(W, H, .5);
+        // heat glow from below, stronger on the right, away from the text column
         ctx.save(); ctx.globalCompositeOperation = 'screen';
-        const sun = ctx.createRadialGradient(sx, sy, 0, sx, sy, m * .45); sun.addColorStop(0, 'rgba(255,236,190,.9)'); sun.addColorStop(.35, 'rgba(255,170,90,.45)'); sun.addColorStop(1, 'rgba(255,120,40,0)');
-        ctx.fillStyle = sun; ctx.fillRect(0, 0, W, H); ctx.restore();
-        vignette(W, H, '#2A1004', .8); bottomShade(W, H, .5);
-        ctx.save(); ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = .55; ctx.fillStyle = ctx.createPattern(grainTile(), 'repeat'); ctx.fillRect(0, 0, W, H); ctx.restore();
+        const hg = ctx.createRadialGradient(W * .78, H * 1.05, 0, W * .78, H * 1.05, Math.max(W, H) * .6); hg.addColorStop(0, 'rgba(255,120,30,.6)'); hg.addColorStop(.5, 'rgba(200,50,10,.25)'); hg.addColorStop(1, 'rgba(120,20,0,0)');
+        ctx.fillStyle = hg; ctx.fillRect(0, 0, W, H);
+        // flame tongues rising from the bottom edge
+        const r = rng(41), n = ban ? 34 : 26, fh = H * (ban ? .32 : .2);
+        const tongue = (fx, w, th, sway, inner) => {
+          const g = ctx.createLinearGradient(0, H, 0, H - th);
+          if (inner) { g.addColorStop(0, 'rgba(255,245,200,.85)'); g.addColorStop(.4, 'rgba(255,190,70,.55)'); g.addColorStop(1, 'rgba(255,120,20,0)'); }
+          else { g.addColorStop(0, 'rgba(255,110,20,.8)'); g.addColorStop(.5, 'rgba(220,50,10,.4)'); g.addColorStop(1, 'rgba(150,20,0,0)'); }
+          ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(fx - w, H);
+          ctx.bezierCurveTo(fx - w, H - th * .45, fx + sway - w * .4, H - th * .65, fx + sway, H - th);
+          ctx.bezierCurveTo(fx + sway * .3 + w * .5, H - th * .6, fx + w, H - th * .4, fx + w, H); ctx.closePath(); ctx.fill();
+        };
+        for (let i = 0; i < n; i++) {
+          const t = i / (n - 1), fx = t * W, k = Math.pow(.25 + .75 * t, 1.6) * (t > .82 ? .55 : 1);
+          const th = fh * k * (.5 + r() * .7), w = W / n * (.9 + r() * .8), sway = (r() - .5) * w * 1.6;
+          tongue(fx, w, th, sway, false); if (k > .45) tongue(fx + w * .1, w * .5, th * .6, sway * .7, true);
+        }
+        // embers drifting up, denser near the flames
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < (ban ? 70 : 90); i++) {
+          const ex = r() * W, ey = H - Math.pow(r(), 1.8) * H * .95, rr2 = m * (.002 + r() * .005) * (ey > H * .6 ? 1.2 : .8);
+          if (ex < W * .45 && ey > H * .45 && r() < .7) continue;
+          const g = ctx.createRadialGradient(ex, ey, 0, ex, ey, rr2 * 3); g.addColorStop(0, 'rgba(255,230,160,.95)'); g.addColorStop(.35, 'rgba(255,130,30,.6)'); g.addColorStop(1, 'rgba(255,60,0,0)');
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ex, ey, rr2 * 3, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+        ctx.save(); ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = .2; ctx.fillStyle = ctx.createPattern(grainTile(), 'repeat'); ctx.fillRect(0, 0, W, H); ctx.restore();
       },
       frame(W, H) {
         const m = Math.min(W, H), ins = m * .03, ban = isBanner();
+        const iron = ctx.createLinearGradient(0, 0, W, H); iron.addColorStop(0, '#4A3228'); iron.addColorStop(.3, '#1A100C'); iron.addColorStop(.55, '#563A2C'); iron.addColorStop(.8, '#140C08'); iron.addColorStop(1, '#3E2A20');
+        const fire = 'rgba(255,110,25,.95)';
         ctx.save();
-        ctx.strokeStyle = '#B5501F'; ctx.lineWidth = Math.max(3, m * .008); ctx.strokeRect(ins, ins, W - ins * 2, H - ins * 2);
-        ctx.strokeStyle = 'rgba(255,236,200,.7)'; ctx.lineWidth = Math.max(1, m * .0022); ctx.strokeRect(ins + m * .014, ins + m * .014, W - (ins + m * .014) * 2, H - (ins + m * .014) * 2);
-        // diamond ornaments in the corners (not under the banner's profile picture)
-        const d = m * .022; ctx.fillStyle = '#E0712B';
-        [[ins, ins], [W - ins, ins], [W - ins, H - ins], [ins, H - ins]].forEach(([cx, cy], i) => { if (ban && i === 3) return; ctx.beginPath(); ctx.moveTo(cx, cy - d); ctx.lineTo(cx + d, cy); ctx.lineTo(cx, cy + d); ctx.lineTo(cx - d, cy); ctx.closePath(); ctx.fill(); });
-        // small label at the top centre
+        // iron outer line and a burning inner seam
+        ctx.strokeStyle = iron; ctx.lineWidth = Math.max(3, m * .009); ctx.strokeRect(ins, ins, W - ins * 2, H - ins * 2);
+        const i2 = ins + m * .015; ctx.shadowColor = 'rgba(255,90,10,.95)'; ctx.shadowBlur = m * .02; ctx.strokeStyle = fire; ctx.lineWidth = Math.max(1.2, m * .0025);
+        ctx.strokeRect(i2, i2, W - i2 * 2, H - i2 * 2); ctx.shadowBlur = 0;
+        // a little flame licking up from a point
+        const lick = (fx, fy, s, ang) => {
+          ctx.save(); ctx.translate(fx, fy); ctx.rotate(ang); ctx.shadowColor = 'rgba(255,90,10,.9)'; ctx.shadowBlur = s * .6;
+          const g = ctx.createLinearGradient(0, 0, 0, -s); g.addColorStop(0, '#FFF2B8'); g.addColorStop(.4, '#FFA22A'); g.addColorStop(1, 'rgba(230,50,10,0)');
+          ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-s * .28, 0); ctx.bezierCurveTo(-s * .3, -s * .45, s * .05, -s * .6, s * .12, -s);
+          ctx.bezierCurveTo(s * .2, -s * .6, s * .32, -s * .35, s * .28, 0); ctx.closePath(); ctx.fill();
+          ctx.shadowBlur = 0; ctx.fillStyle = 'rgba(255,250,220,.85)'; ctx.beginPath(); ctx.moveTo(-s * .1, 0); ctx.quadraticCurveTo(-s * .08, -s * .3, s * .05, -s * .45); ctx.quadraticCurveTo(s * .14, -s * .25, s * .1, 0); ctx.closePath(); ctx.fill(); ctx.restore();
+        };
+        // iron corner brackets: an L with hooked thorns at both ends, a burning seam and fire at the tips
+        const cs = m * (ban ? .15 : .12), t = cs * .1;
+        [[ins, ins, 1, 1], [W - ins, ins, -1, 1], [W - ins, H - ins, -1, -1], [ins, H - ins, 1, -1]].forEach(([cx, cy, dx, dy], i) => {
+          if (ban && i === 3) return;
+          ctx.save(); ctx.translate(cx, cy); ctx.scale(dx, dy);
+          ctx.shadowColor = 'rgba(0,0,0,.8)'; ctx.shadowBlur = m * .012; ctx.fillStyle = iron;
+          ctx.beginPath(); ctx.moveTo(-t * .6, -t * .6); ctx.lineTo(cs, -t * .6);
+          ctx.quadraticCurveTo(cs * 1.12, t * .4, cs * 1.02, t * 2.2); ctx.quadraticCurveTo(cs * .98, t * 1.1, cs * .8, t * .9); ctx.lineTo(t * .9, t * .9);
+          ctx.lineTo(t * .9, cs * .8); ctx.quadraticCurveTo(t * 1.1, cs * .98, t * 2.2, cs * 1.02); ctx.quadraticCurveTo(t * .4, cs * 1.12, -t * .6, cs); ctx.closePath(); ctx.fill();
+          // inner thorn pointing into the card
+          ctx.beginPath(); ctx.moveTo(t * .9, t * 2.4); ctx.quadraticCurveTo(t * 2, t * 2, t * 3.6, t * 3.6); ctx.quadraticCurveTo(t * 2, t * 2, t * 2.4, t * .9); ctx.closePath(); ctx.fill();
+          ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(190,120,80,.55)'; ctx.lineWidth = Math.max(1, m * .0015); ctx.stroke();
+          ctx.shadowColor = 'rgba(255,90,10,.95)'; ctx.shadowBlur = m * .012; ctx.strokeStyle = '#FF7A1F'; ctx.lineWidth = Math.max(1, m * .0022);
+          ctx.beginPath(); ctx.moveTo(cs * .92, t * .25); ctx.lineTo(t * .25, t * .25); ctx.lineTo(t * .25, cs * .92); ctx.stroke();
+          ctx.restore();
+          const s = m * .07; if (dy > 0) lick(cx + dx * cs * 1.02, cy + dy * t * 1.6, s, 0); lick(cx + dx * t * 1.6, cy + dy * cs * 1.02, s * .8, 0); lick(cx + dx * t * 3.4, cy + dy * t * 3.4, s * .6, 0);
+        });
+        // woven-blanket band at the top centre: stepped triangles either side of the label
         const fs = Math.max(11, m * (ban ? .03 : .02)); ctx.font = `400 ${Math.round(fs)}px Rye, Georgia, serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        const lab = '\u2605 DEAD OR ALIVE \u2605', lw = ctx.measureText(lab).width + fs * 1.4;
-        ctx.fillStyle = '#2A1004'; ctx.fillRect(W / 2 - lw / 2, ins - fs * .8, lw, fs * 1.6); ctx.fillStyle = '#F5CD96'; ctx.fillText(lab, W / 2, ins + fs * .05);
-        // bullet holes, away from the text
-        const hole = (hx, hy, r) => { const g = ctx.createRadialGradient(hx, hy, 0, hx, hy, r * 1.8); g.addColorStop(0, '#0A0503'); g.addColorStop(.45, '#140A04'); g.addColorStop(.6, 'rgba(255,225,180,.55)'); g.addColorStop(1, 'rgba(255,225,180,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(hx, hy, r * 1.8, 0, Math.PI * 2); ctx.fill(); };
-        if (ban) { hole(W * .955, H * .82, m * .018); hole(W * .925, H * .9, m * .012); }
-        else { hole(W * .9, H * .93, m * .016); hole(W * .94, H * .89, m * .011); hole(W * .08, H * .955, m * .012); }
+        const lab = 'DEAD OR ALIVE', lw = ctx.measureText(lab).width + fs * 1.6, bh = fs * 1.7, by = ins - bh / 2;
+        const tri = (x0, n, dir) => { const s = bh / 2; for (let k = 0; k < n; k++) { const tx = x0 + dir * k * s * 1.1;
+          ctx.fillStyle = ['#F2E3C6', '#C8341A', '#E8962E'][k % 3]; ctx.beginPath(); ctx.moveTo(tx, by); ctx.lineTo(tx + dir * s, by + bh / 2); ctx.lineTo(tx, by + bh); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#1A0A05'; ctx.fillRect(tx + dir * s * .15 - (dir < 0 ? s * .12 : 0), by + bh / 2 - s * .12, s * .12, s * .24); } };
+        ctx.fillStyle = '#1A0A05'; ctx.fillRect(W / 2 - lw / 2 - bh * 3.6, by, lw + bh * 7.2, bh);
+        tri(W / 2 - lw / 2 - bh * .2, 6, -1); tri(W / 2 + lw / 2 + bh * .2, 6, 1);
+        ctx.strokeStyle = 'rgba(255,120,30,.8)'; ctx.lineWidth = Math.max(1, m * .0018); ctx.strokeRect(W / 2 - lw / 2 - bh * 3.6, by, lw + bh * 7.2, bh);
+        const tg = ctx.createLinearGradient(0, by, 0, by + bh); tg.addColorStop(0, '#FFF0C0'); tg.addColorStop(1, '#FF8A2A'); ctx.fillStyle = tg; ctx.fillText(lab, W / 2, ins + fs * .06);
+        // spiked iron crest with a burning heart at the bottom centre
+        const ex = W / 2, ey = H - ins, es = m * (ban ? .055 : .045);
+        ctx.shadowColor = 'rgba(0,0,0,.7)'; ctx.shadowBlur = m * .012; ctx.fillStyle = iron; ctx.beginPath();
+        ctx.moveTo(ex - es * 2.4, ey); ctx.quadraticCurveTo(ex - es * 1.6, ey - es * .2, ex - es * 1.5, ey - es * .9); ctx.lineTo(ex - es * 1.05, ey - es * .35);
+        ctx.lineTo(ex - es * .7, ey - es * 1.05); ctx.lineTo(ex - es * .35, ey - es * .45); ctx.lineTo(ex, ey - es * 1.45); ctx.lineTo(ex + es * .35, ey - es * .45);
+        ctx.lineTo(ex + es * .7, ey - es * 1.05); ctx.lineTo(ex + es * 1.05, ey - es * .35); ctx.lineTo(ex + es * 1.5, ey - es * .9);
+        ctx.quadraticCurveTo(ex + es * 1.6, ey - es * .2, ex + es * 2.4, ey); ctx.lineTo(ex, ey + es * .45); ctx.closePath(); ctx.fill();
+        ctx.shadowColor = 'rgba(255,90,10,1)'; ctx.shadowBlur = m * .03;
+        const hg = ctx.createRadialGradient(ex, ey - es * .15, 0, ex, ey - es * .15, es * .5); hg.addColorStop(0, '#FFF4C0'); hg.addColorStop(.5, '#FF9A2A'); hg.addColorStop(1, '#D8380C');
+        ctx.fillStyle = hg; ctx.beginPath(); ctx.moveTo(ex, ey - es * .75); ctx.lineTo(ex + es * .38, ey - es * .1); ctx.lineTo(ex, ey + es * .3); ctx.lineTo(ex - es * .38, ey - es * .1); ctx.closePath(); ctx.fill();
+        ctx.shadowBlur = 0; lick(ex, ey - es * 1.3, es * .9, 0); lick(ex - es * .7, ey - es * .95, es * .55, -.2); lick(ex + es * .7, ey - es * .95, es * .55, .2);
         ctx.restore();
       }
     },
