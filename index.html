@@ -1479,7 +1479,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
       }
     },
     highnoon: {
-      name: 'High Noon', blurb: 'Hellfire western: iron and flame, embers in the air, a burning frontier sun and a woven-blanket band.',
+      name: 'High Noon', blurb: 'Hellfire western: iron thorns, a burning seam, embers in the air, a frontier sun and a woven-blanket band.',
       accent: '#FF6A1A', display: "'Rye', Georgia, serif", displayScale: .74, upper: true,
       ink: { main: '#FFF1DC', sub: 'rgba(255,176,96,.95)', chip: 'rgba(26,10,4,.66)', line: 'rgba(255,140,60,.3)', dark: false },
       suggest: ['jhin', 'High Noon Jhin'],
@@ -1503,28 +1503,21 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
         ctx.save(); ctx.globalCompositeOperation = 'screen';
         const hg = ctx.createRadialGradient(W * .78, H * 1.05, 0, W * .78, H * 1.05, Math.max(W, H) * .6); hg.addColorStop(0, 'rgba(255,120,30,.6)'); hg.addColorStop(.5, 'rgba(200,50,10,.25)'); hg.addColorStop(1, 'rgba(120,20,0,0)');
         ctx.fillStyle = hg; ctx.fillRect(0, 0, W, H);
-        // flame tongues rising from the bottom edge
-        const r = rng(41), n = ban ? 34 : 26, fh = H * (ban ? .32 : .2);
-        const tongue = (fx, w, th, sway, inner) => {
-          const g = ctx.createLinearGradient(0, H, 0, H - th);
-          if (inner) { g.addColorStop(0, 'rgba(255,245,200,.85)'); g.addColorStop(.4, 'rgba(255,190,70,.55)'); g.addColorStop(1, 'rgba(255,120,20,0)'); }
-          else { g.addColorStop(0, 'rgba(255,110,20,.8)'); g.addColorStop(.5, 'rgba(220,50,10,.4)'); g.addColorStop(1, 'rgba(150,20,0,0)'); }
-          ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(fx - w, H);
-          ctx.bezierCurveTo(fx - w, H - th * .45, fx + sway - w * .4, H - th * .65, fx + sway, H - th);
-          ctx.bezierCurveTo(fx + sway * .3 + w * .5, H - th * .6, fx + w, H - th * .4, fx + w, H); ctx.closePath(); ctx.fill();
-        };
-        for (let i = 0; i < n; i++) {
-          const t = i / (n - 1), fx = t * W, k = Math.pow(.25 + .75 * t, 1.6) * (t > .82 ? .55 : 1);
-          const th = fh * k * (.5 + r() * .7), w = W / n * (.9 + r() * .8), sway = (r() - .5) * w * 1.6;
-          tongue(fx, w, th, sway, false); if (k > .45) tongue(fx + w * .1, w * .5, th * .6, sway * .7, true);
-        }
-        // embers drifting up, denser near the flames
-        ctx.globalCompositeOperation = 'lighter';
-        for (let i = 0; i < (ban ? 70 : 90); i++) {
-          const ex = r() * W, ey = H - Math.pow(r(), 1.8) * H * .95, rr2 = m * (.002 + r() * .005) * (ey > H * .6 ? 1.2 : .8);
-          if (ex < W * .45 && ey > H * .45 && r() < .7) continue;
-          const g = ctx.createRadialGradient(ex, ey, 0, ex, ey, rr2 * 3); g.addColorStop(0, 'rgba(255,230,160,.95)'); g.addColorStop(.35, 'rgba(255,130,30,.6)'); g.addColorStop(1, 'rgba(255,60,0,0)');
-          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ex, ey, rr2 * 3, 0, Math.PI * 2); ctx.fill();
+        // embers of mixed size and heat drifting up, denser near the bottom, sparse behind the text column
+        ctx.globalCompositeOperation = 'lighter'; const r = rng(41);
+        const ember = (ex, ey, rad, heat) => { const g = ctx.createRadialGradient(ex, ey, 0, ex, ey, rad * 3);
+          g.addColorStop(0, `rgba(255,${200 + heat * 50 | 0},${120 + heat * 100 | 0},${.35 + heat * .6})`); g.addColorStop(.35, `rgba(255,${90 + heat * 60 | 0},20,${.2 + heat * .45})`); g.addColorStop(1, 'rgba(255,50,0,0)');
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ex, ey, rad * 3, 0, Math.PI * 2); ctx.fill(); };
+        for (let i = 0; i < (ban ? 220 : 260); i++) {
+          const ex = r() * W, ey = H - Math.pow(r(), 1.6) * H, low = ey > H * .6, heat = Math.pow(r(), 1.5);
+          if (ex < W * .45 && ey > H * .4 && r() < .6) continue;
+          if (ex > W * .7 && ey > H - m * .12) continue; // keep the watermark clear
+          const rad = m * (r() < .1 ? .005 + r() * .005 : .0012 + r() * .003) * (low ? 1.15 : .85);
+          if (r() < .07) { // a few short sparks, fading along their trail
+            const len = m * (.008 + r() * .014), ang = -Math.PI / 2 + (r() - .5) * .9, x2 = ex + Math.cos(ang) * len, y2 = ey + Math.sin(ang) * len;
+            const g = ctx.createLinearGradient(ex, ey, x2, y2); g.addColorStop(0, `rgba(255,${170 + heat * 70 | 0},80,${.3 + heat * .5})`); g.addColorStop(1, 'rgba(255,90,20,0)');
+            ctx.strokeStyle = g; ctx.lineWidth = Math.max(1, rad * .8); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(x2, y2); ctx.stroke();
+          } else ember(ex, ey, rad, heat);
         }
         ctx.restore();
         ctx.save(); ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = .2; ctx.fillStyle = ctx.createPattern(grainTile(), 'repeat'); ctx.fillRect(0, 0, W, H); ctx.restore();
@@ -1538,19 +1531,11 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
         ctx.strokeStyle = iron; ctx.lineWidth = Math.max(3, m * .009); ctx.strokeRect(ins, ins, W - ins * 2, H - ins * 2);
         const i2 = ins + m * .015; ctx.shadowColor = 'rgba(255,90,10,.95)'; ctx.shadowBlur = m * .02; ctx.strokeStyle = fire; ctx.lineWidth = Math.max(1.2, m * .0025);
         ctx.strokeRect(i2, i2, W - i2 * 2, H - i2 * 2); ctx.shadowBlur = 0;
-        // a little flame licking up from a point
-        const lick = (fx, fy, s, ang) => {
-          ctx.save(); ctx.translate(fx, fy); ctx.rotate(ang); ctx.shadowColor = 'rgba(255,90,10,.9)'; ctx.shadowBlur = s * .6;
-          const g = ctx.createLinearGradient(0, 0, 0, -s); g.addColorStop(0, '#FFF2B8'); g.addColorStop(.4, '#FFA22A'); g.addColorStop(1, 'rgba(230,50,10,0)');
-          ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-s * .28, 0); ctx.bezierCurveTo(-s * .3, -s * .45, s * .05, -s * .6, s * .12, -s);
-          ctx.bezierCurveTo(s * .2, -s * .6, s * .32, -s * .35, s * .28, 0); ctx.closePath(); ctx.fill();
-          ctx.shadowBlur = 0; ctx.fillStyle = 'rgba(255,250,220,.85)'; ctx.beginPath(); ctx.moveTo(-s * .1, 0); ctx.quadraticCurveTo(-s * .08, -s * .3, s * .05, -s * .45); ctx.quadraticCurveTo(s * .14, -s * .25, s * .1, 0); ctx.closePath(); ctx.fill(); ctx.restore();
-        };
         // iron corner brackets: an L with hooked thorns at both ends, a burning seam and fire at the tips
         const cs = m * (ban ? .15 : .12), t = cs * .1;
         [[ins, ins, 1, 1], [W - ins, ins, -1, 1], [W - ins, H - ins, -1, -1], [ins, H - ins, 1, -1]].forEach(([cx, cy, dx, dy], i) => {
           if (ban && i === 3) return;
-          ctx.save(); ctx.translate(cx, cy); ctx.scale(dx, dy);
+          ctx.save(); ctx.translate(cx, cy); ctx.scale(dx, dy); if (i === 2) ctx.scale(.5, .5); // smaller where the watermark sits
           ctx.shadowColor = 'rgba(0,0,0,.8)'; ctx.shadowBlur = m * .012; ctx.fillStyle = iron;
           ctx.beginPath(); ctx.moveTo(-t * .6, -t * .6); ctx.lineTo(cs, -t * .6);
           ctx.quadraticCurveTo(cs * 1.12, t * .4, cs * 1.02, t * 2.2); ctx.quadraticCurveTo(cs * .98, t * 1.1, cs * .8, t * .9); ctx.lineTo(t * .9, t * .9);
@@ -1561,7 +1546,6 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
           ctx.shadowColor = 'rgba(255,90,10,.95)'; ctx.shadowBlur = m * .012; ctx.strokeStyle = '#FF7A1F'; ctx.lineWidth = Math.max(1, m * .0022);
           ctx.beginPath(); ctx.moveTo(cs * .92, t * .25); ctx.lineTo(t * .25, t * .25); ctx.lineTo(t * .25, cs * .92); ctx.stroke();
           ctx.restore();
-          const s = m * .07; if (dy > 0) lick(cx + dx * cs * 1.02, cy + dy * t * 1.6, s, 0); lick(cx + dx * t * 1.6, cy + dy * cs * 1.02, s * .8, 0); lick(cx + dx * t * 3.4, cy + dy * t * 3.4, s * .6, 0);
         });
         // woven-blanket band at the top centre: stepped triangles either side of the label
         const fs = Math.max(11, m * (ban ? .03 : .02)); ctx.font = `400 ${Math.round(fs)}px Rye, Georgia, serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -1583,7 +1567,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
         ctx.shadowColor = 'rgba(255,90,10,1)'; ctx.shadowBlur = m * .03;
         const hg = ctx.createRadialGradient(ex, ey - es * .15, 0, ex, ey - es * .15, es * .5); hg.addColorStop(0, '#FFF4C0'); hg.addColorStop(.5, '#FF9A2A'); hg.addColorStop(1, '#D8380C');
         ctx.fillStyle = hg; ctx.beginPath(); ctx.moveTo(ex, ey - es * .75); ctx.lineTo(ex + es * .38, ey - es * .1); ctx.lineTo(ex, ey + es * .3); ctx.lineTo(ex - es * .38, ey - es * .1); ctx.closePath(); ctx.fill();
-        ctx.shadowBlur = 0; lick(ex, ey - es * 1.3, es * .9, 0); lick(ex - es * .7, ey - es * .95, es * .55, -.2); lick(ex + es * .7, ey - es * .95, es * .55, .2);
+        ctx.shadowBlur = 0;
         ctx.restore();
       }
     },
