@@ -139,10 +139,3 @@ Heartsteel then draw their own name treatment.
 
 - **Card:** Format, Theme, Layout, Share your style.
 - **Player, Champions, LFG, Look:** each section that appears on the card has its own "On card" switch in its heading (a 30×18 switch, accent when on), instead of one block of checkboxes.
-
-## Theme-reactive interface and the card on stage
-
-- `--accent`, `--link` and `--glow-c` are registered with `@property`, so they animate. Each card theme sets them (`THEME_UI` in index.html): selected controls, the primary button, links and the page and stage glow take the theme colour. Classic keeps the electric blue. Text on a light accent (True Damage lime, Heartsteel cyan, Demacia pearl) is dark.
-- Changing theme plays a 760ms sweep across the stage in the theme colour with the theme name in its own lettering. It animates only `transform` and `opacity`, so it stays smooth while the card redraws.
-- The preview card tilts up to 7 degrees towards the mouse with a spring, a light glare follows the pointer, and a thin holographic foil band slides across it. Foil strength is per theme (`holo`). A glow on the stage floor shifts opposite to the tilt. On Android the foil follows the phone's tilt. Download flips the card once.
-- All of it is off with reduced motion. The foil and glare are on screen only, never in the exported PNG.

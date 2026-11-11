@@ -31,14 +31,7 @@
 <style>
 /* Rift Card Studio, design v5 (DESIGN.md). Championship-stage direction: near-black, one electric blue,
    tan-gold for small editorial labels, heavy condensed display type, chrome hairlines and a blue stage glow. */
-/* theme-reactive interface: these animate when the card theme changes */
-@property --accent { syntax: '<color>'; inherits: true; initial-value: #1E44FF; }
-@property --glow-c { syntax: '<color>'; inherits: true; initial-value: #002CFD; }
-@property --link { syntax: '<color>'; inherits: true; initial-value: #8FA4FF; }
 :root {
-  --glow-c: #002CFD;
-  --holo: .55;
-  transition: --accent 600ms ease, --glow-c 900ms ease, --link 600ms ease;
   --bg: #08090B;
   --panel: #0F1115;
   --panel-2: #161920;
@@ -47,7 +40,7 @@
   --muted: #9A9EA8;
   --accent: #1E44FF;
   --accent-ink: #FFFFFF;
-  --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
+  --accent-soft: rgba(30, 68, 255, .16);
   --link: #8FA4FF;
   --gold: #CBAD90;
   --display: 'Anton', Impact, 'Arial Narrow', sans-serif;
@@ -62,7 +55,7 @@
 html { background: var(--bg); }
 body {
   background:
-    radial-gradient(1200px 520px at 50% -180px, color-mix(in srgb, var(--glow-c) 34%, transparent), color-mix(in srgb, var(--glow-c) 8%, transparent) 55%, transparent 75%) no-repeat,
+    radial-gradient(1200px 520px at 50% -180px, rgba(0, 44, 253, .34), rgba(0, 20, 113, .12) 55%, transparent 75%) no-repeat,
     var(--bg);
   margin: 0; color: var(--text); font: 400 15px/1.5 var(--font);
   padding-left: max(20px, env(safe-area-inset-left, 0px));
@@ -99,44 +92,16 @@ a { color: var(--link); text-underline-offset: 3px; }
 .preview {
   position: relative; display: flex; justify-content: center; align-items: center; justify-self: center;
   padding: 16px; min-width: 0; max-width: 100%; overflow: hidden;
-  background: radial-gradient(80% 60% at 50% 115%, color-mix(in srgb, var(--glow-c) 45%, transparent), color-mix(in srgb, var(--glow-c) 10%, transparent) 55%, transparent 80%), #050608;
-  perspective: 1400px;
+  background: radial-gradient(80% 60% at 50% 115%, rgba(0, 44, 253, .45), rgba(0, 20, 113, .15) 55%, transparent 80%), #050608;
   border: 1px solid var(--line); border-radius: var(--r);
 }
-.tilt { position: relative; line-height: 0; transform-style: preserve-3d; will-change: transform; }
-.tilt.flip { animation: cardflip 900ms cubic-bezier(.3, .7, .2, 1); }
-@keyframes cardflip { 0% { transform: rotateY(0) scale(1); } 45% { transform: rotateY(180deg) scale(.94); } 100% { transform: rotateY(360deg) scale(1); } }
-/* rainbow foil that follows the light, strength set per theme with --holo */
-.holo {
-  position: absolute; inset: 0; pointer-events: none; opacity: 0; border-radius: 2px; mix-blend-mode: overlay;
-  background:
-    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0) 0 6px, rgba(255, 255, 255, .07) 7px 8px),
-    linear-gradient(115deg, transparent 30%, rgba(255, 61, 127, .5) 38%, rgba(255, 210, 63, .5) 43%, rgba(61, 255, 176, .5) 48%, rgba(61, 200, 255, .5) 53%, rgba(138, 92, 255, .5) 58%, transparent 66%);
-  background-size: 100% 100%, 300% 300%;
-  background-position: 0 0, var(--hx, 50%) var(--hy, 50%);
-  filter: saturate(1.2);
-  transition: opacity 300ms ease-out;
-}
-.tilt.lit .holo { opacity: var(--holo); }
-.floor {
-  position: absolute; left: 12%; right: 12%; bottom: 4px; height: 26px; pointer-events: none; border-radius: 50%;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--glow-c) 70%, transparent), transparent);
-  filter: blur(8px); opacity: .8; transform: translateX(var(--fx, 0px)); transition: transform 200ms ease-out;
-}
-/* theme switch: a sweep across the stage in the theme colour, with its name in its own lettering */
-.sweep { position: absolute; inset: 0; z-index: 5; pointer-events: none; display: grid; place-items: center; overflow: hidden; }
-.sweep i { position: absolute; inset: -2px; background: var(--sweep-bg, #1E44FF); transform: translateX(-102%); will-change: transform; }
-.sweep span { position: relative; font-weight: 700; font-synthesis: none; color: var(--sweep-ink, #fff); font-size: clamp(28px, 6vw, 72px); line-height: 1; letter-spacing: .02em; white-space: nowrap; opacity: 0; will-change: transform, opacity; }
-.sweep.go i { animation: sweep 760ms cubic-bezier(.65, 0, .35, 1) forwards; }
-.sweep.go span { animation: sweepname 760ms ease forwards; }
-@keyframes sweep { 0% { transform: translateX(-102%); } 40%, 55% { transform: translateX(0); } 100% { transform: translateX(102%); } }
-@keyframes sweepname { 0%, 20% { opacity: 0; transform: translateY(10px); } 40%, 60% { opacity: 1; transform: none; } 85%, 100% { opacity: 0; transform: translateY(-8px); } }
+.tilt { position: relative; line-height: 0; transform-style: preserve-3d; }
 #card { display: block; border-radius: 2px; box-shadow: 0 24px 60px rgba(0, 0, 0, .55); }
 .ghost { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; opacity: 0; }
 .sheen {
   position: absolute; inset: 0; pointer-events: none; opacity: 0;
-  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, .35), rgba(255, 255, 255, 0) 50%);
-  transition: opacity 200ms ease-out; mix-blend-mode: overlay;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, .2), rgba(255, 255, 255, 0) 45%);
+  transition: opacity 200ms ease-out; mix-blend-mode: soft-light;
 }
 .tilt.lit .sheen { opacity: 1; }
 .zoom {
@@ -157,8 +122,8 @@ a { color: var(--link); text-underline-offset: 3px; }
 }
 .btn svg { width: 18px; height: 18px; flex: none; }
 .btn:hover { background: var(--panel-2); border-color: #33424D; }
-.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font: 400 18px/1 var(--display); text-transform: uppercase; letter-spacing: .04em; box-shadow: 0 8px 32px color-mix(in srgb, var(--glow-c) 45%, transparent); }
-.btn-primary:hover { background: color-mix(in srgb, var(--accent) 85%, #fff); border-color: color-mix(in srgb, var(--accent) 85%, #fff); box-shadow: 0 8px 36px color-mix(in srgb, var(--glow-c) 60%, transparent); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font: 400 18px/1 var(--display); text-transform: uppercase; letter-spacing: .04em; box-shadow: 0 8px 32px rgba(0, 44, 253, .45); }
+.btn-primary:hover { background: #3A5BFF; border-color: #3A5BFF; box-shadow: 0 8px 36px rgba(0, 44, 253, .6); }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
 .btn .ico-done { display: none; }
 .btn.done .ico-main { display: none; }
@@ -453,11 +418,8 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
         <div class="tilt" id="tilt">
           <canvas id="card" width="1500" height="500" role="img" aria-label="Card preview"></canvas>
           <img class="ghost" id="ghost" alt="">
-          <div class="holo" aria-hidden="true"></div>
           <div class="sheen" aria-hidden="true"></div>
         </div>
-        <div class="floor" aria-hidden="true"></div>
-        <div class="sweep" id="sweep" aria-hidden="true"><i></i><span></span></div>
         <button class="zoom" id="zoom-btn" type="button" aria-label="View full size">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>
         </button>
@@ -2635,58 +2597,15 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   }
   new ResizeObserver(fitPreview).observe(preview.parentElement);
   addEventListener('resize', fitPreview);
-  // the card follows the mouse with a little lag (spring), and the foil and glare follow the light
-  let tx = 0, ty = 0, cx2 = 0, cy2 = 0, tiltRaf = 0, hover = false;
-  const tiltStep = () => {
-    cx2 += (tx - cx2) * .14; cy2 += (ty - cy2) * .14;
-    const still = Math.abs(tx - cx2) < .001 && Math.abs(ty - cy2) < .001;
-    tilt.style.transform = (still && !hover) ? '' : `rotateX(${(-cy2 * 14).toFixed(2)}deg) rotateY(${(cx2 * 14).toFixed(2)}deg)`;
-    tilt.style.setProperty('--mx', ((cx2 + .5) * 100).toFixed(1) + '%'); tilt.style.setProperty('--my', ((cy2 + .5) * 100).toFixed(1) + '%');
-    tilt.style.setProperty('--hx', (50 + cx2 * 120).toFixed(1) + '%'); tilt.style.setProperty('--hy', (50 + cy2 * 120).toFixed(1) + '%');
-    preview.style.setProperty('--fx', (-cx2 * 30).toFixed(1) + 'px');
-    tiltRaf = still ? 0 : requestAnimationFrame(tiltStep);
-  };
-  const aim = (x, y) => { tx = x; ty = y; if (!tiltRaf) tiltRaf = requestAnimationFrame(tiltStep); };
   tilt.addEventListener('pointermove', e => {
     if (!finePointer.matches || reduce.matches || e.pointerType !== 'mouse' || pts.size) return;
-    const r = cv.getBoundingClientRect(); hover = true;
-    aim(Math.max(-.5, Math.min(.5, (e.clientX - r.left) / r.width - .5)), Math.max(-.5, Math.min(.5, (e.clientY - r.top) / r.height - .5)));
+    const r = tilt.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    tilt.style.transition = 'transform 80ms linear';
+    tilt.style.transform = `perspective(1200px) rotateX(${(-y * 6).toFixed(2)}deg) rotateY(${(x * 6).toFixed(2)}deg)`;
+    tilt.style.setProperty('--mx', ((x + .5) * 100).toFixed(1) + '%'); tilt.style.setProperty('--my', ((y + .5) * 100).toFixed(1) + '%');
     tilt.classList.add('lit');
   });
-  tilt.addEventListener('pointerleave', () => { hover = false; aim(0, 0); tilt.classList.remove('lit'); });
-  // phones: the foil follows the device when the browser shares its tilt without asking (Android)
-  if (!finePointer.matches && 'DeviceOrientationEvent' in window && typeof DeviceOrientationEvent.requestPermission !== 'function') {
-    addEventListener('deviceorientation', e => {
-      if (reduce.matches || pts.size || e.gamma == null) return;
-      hover = true; tilt.classList.add('lit'); aim(Math.max(-.5, Math.min(.5, e.gamma / 50)), Math.max(-.5, Math.min(.5, (e.beta - 45) / 60)));
-    });
-  }
-
-  // ----- theme-reactive interface -----
-  // colour of selected controls, link tint and stage glow per theme; ink is the text colour on the accent
-  const THEME_UI = {
-    classic: { a: '#1E44FF', ink: '#FFFFFF', glow: '#002CFD', link: '#8FA4FF', holo: .55 },
-    kda: { a: '#D1145F', ink: '#FFFFFF', glow: '#FF2D7A', link: '#FF8DB8', holo: .9 },
-    truedamage: { a: '#D9FF1A', ink: '#0A0A0A', glow: '#9FC200', link: '#E4FF6B', holo: .7 },
-    spiritblossom: { a: '#B8357F', ink: '#FFFFFF', glow: '#C04FA0', link: '#F5A3CF', holo: .8 },
-    highnoon: { a: '#C4470F', ink: '#FFFFFF', glow: '#FF5A0F', link: '#FFA36B', holo: .45 },
-    project: { a: '#E01A2C', ink: '#FFFFFF', glow: '#FF2B3D', link: '#FF8A94', holo: .85 },
-    noxus: { a: '#C8102E', ink: '#FFFFFF', glow: '#A00E26', link: '#FF7D8F', holo: .5 },
-    demacia: { a: '#E9E6F2', ink: '#1D2063', glow: '#C9CFF5', link: '#C9CFF5', holo: .35 },
-    finals: { a: '#2F55FF', ink: '#FFFFFF', glow: '#3A5BFF', link: '#A3B5FF', holo: .7 },
-    heartsteel: { a: '#22E4FF', ink: '#04121A', glow: '#00A8CC', link: '#8DF1FF', holo: .75 },
-  };
-  let uiTheme = '';
-  function syncUiTheme() {
-    if (uiTheme === S.theme) return; const first = !uiTheme; uiTheme = S.theme;
-    const u = THEME_UI[S.theme] || THEME_UI.classic, root = document.documentElement.style;
-    root.setProperty('--accent', u.a); root.setProperty('--accent-ink', u.ink); root.setProperty('--glow-c', u.glow); root.setProperty('--link', u.link); root.setProperty('--holo', u.holo);
-    if (first || reduce.matches) return;
-    const t = theme(), sw = $('sweep'), sp = sw.querySelector('span');
-    sw.style.setProperty('--sweep-bg', u.a); sw.style.setProperty('--sweep-ink', u.ink);
-    sp.textContent = (t.nameUpper || t.upper) ? t.name.toUpperCase() : t.name; sp.style.fontFamily = t.nameFont || t.display || 'Anton';
-    sw.classList.remove('go'); void sw.offsetWidth; sw.classList.add('go');
-  }
+  tilt.addEventListener('pointerleave', () => { tilt.style.transition = 'transform 300ms ease-out'; tilt.style.transform = ''; tilt.classList.remove('lit'); });
 
   // ----- themes -----
   $('themes').innerHTML = Object.entries(THEMES).map(([id, t]) => `<button type="button" class="theme" data-theme="${id}"><img src="themes/${id}-t.webp" alt="" width="90" height="112" loading="lazy"><span>${t.name}</span></button>`).join('')
@@ -2752,7 +2671,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   cv.addEventListener('pointerdown', e => {
     if (!canDrag()) return;
     cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    cv.classList.add('dragging'); hover = false; tx = ty = cx2 = cy2 = 0; tilt.style.transform = ''; tilt.classList.remove('lit');
+    cv.classList.add('dragging'); tilt.style.transform = ''; tilt.classList.remove('lit');
     if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); zoom0 = S.bgZoom; }
   });
   cv.addEventListener('pointermove', e => {
@@ -2796,7 +2715,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     $('fx-amt-wrap').hidden = S.fx === 'none';
     if ($('f-splash').options.length > 1) $('f-splash').value = S.splash || '';
   }
-  function afterChange() { syncControls(); syncUiTheme(); syncExample(); paintSplashThumb(); paintTfx(); render(); }
+  function afterChange() { syncControls(); syncExample(); paintSplashThumb(); paintTfx(); render(); }
 
   rack.addEventListener('submit', e => e.preventDefault());
   $('tag-custom').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('tag-add').click(); } });
@@ -2884,7 +2803,6 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
 
   $('download').addEventListener('click', async () => {
     const btn = $('download'); btn.disabled = true;
-    if (!reduce.matches) { tilt.classList.remove('flip'); void tilt.offsetWidth; tilt.classList.add('flip'); setTimeout(() => tilt.classList.remove('flip'), 950); }
     try {
       const b = await blob();
       const dl = await dlPromise;
@@ -3021,7 +2939,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   renderTags();
   const _draw = draw;
   draw = function () { _draw(); fitPreview(); };
-  syncControls(); syncUiTheme(); paintThumbs(); paintSplashThumb(); draw();
+  syncControls(); paintThumbs(); paintSplashThumb(); draw();
   if (document.fonts) Promise.all(['700 80px "Barlow Condensed"', '600 20px Inter', '500 20px Inter', '700 20px Inter', '400 40px Anton', "500 40px 'Bodoni Moda'", "900 40px 'Archivo Expanded'", "400 20px 'Share Tech Mono'", "400 40px 'Abril Fatface'", "400 40px Rye", "700 40px 'Science Gothic'", "700 40px Cinzel", "700 40px 'Grenze Gotisch'"].map(f => document.fonts.load(f))).then(() => { paintTfx(); draw(); }).catch(() => {});
 })();
 </script>
