@@ -2172,9 +2172,10 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     font(sz, 600);
     const lines = [[]]; let lw = 0;
     for (const it of items) {
-      const w = Math.min(ctx.measureText(it.t).width + pad * 2 + (it.icon ? sz * 1.45 : 0), maxW);
+      // a little slack: Safari draws canvas text slightly wider than it measures it
+      const full = ctx.measureText(it.t).width * 1.04 + sz * .1 + pad * 2 + (it.icon ? sz * 1.45 : 0), w = Math.min(full, maxW);
       if (lw && lw + gap + w > maxW) { if (lines.length === maxLines) break; lines.push([]); lw = 0; }
-      lines[lines.length - 1].push({ ...it, w }); lw += (lw ? gap : 0) + w;
+      lines[lines.length - 1].push({ ...it, w, capped: full > maxW }); lw += (lw ? gap : 0) + w;
     }
     lines.forEach((line, li) => {
       const total = line.reduce((a, b) => a + b.w, 0) + gap * (line.length - 1);
@@ -2187,7 +2188,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
         const col = it.style === 'fill' ? fillTxt : it.style === 'muted' ? I.sub : I.main;
         let tx = cx + pad;
         if (it.icon) { const is = sz * 1.15; drawRoleIcon(it.icon, cx + pad * .75, y + (h - is) / 2, is, col); tx += sz * 1.3; }
-        text(it.t, tx, y + h / 2 + sz * .36, sz, 600, col, 'left', it.w - (tx - cx) - pad);
+        text(it.t, tx, y + h / 2 + sz * .36, sz, 600, col, 'left', it.capped ? it.w - (tx - cx) - pad : undefined); // only a pill that hit the edge gets an ellipsis
         if (it.style === 'muted') { ctx.strokeStyle = I.sub; ctx.lineWidth = Math.max(1.5, sz * .07); ctx.beginPath(); ctx.moveTo(cx + pad * .7, y + h / 2); ctx.lineTo(cx + it.w - pad * .7, y + h / 2); ctx.stroke(); }
         cx += it.w + gap;
       }
