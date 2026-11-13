@@ -2087,64 +2087,66 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     return { pos, top: b ? b[0] : null, c1: b ? b[1] : '#AEB6C2', c2: b ? b[2] : '#5B6472' };
   }
   function topGrad(x0, y0, x1, y1, t) { const g = ctx.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, t.c1); g.addColorStop(1, t.c2); return g; }
-  // Server-top crest: a chrome diamond with layered wings and a pearl face, centered on cx,cy, s tall.
-  const TOP_METAL = {
-    10:  { hi: '#FFF8E0', lt: '#FFE08A', mid: '#E9A92A', dk: '#7A4A06', edge: '#4A2A04', glow: '#FFC94A', ink: '#5A3508' },
-    50:  { hi: '#FFEFFC', lt: '#F6B8F4', mid: '#C45ED6', dk: '#5A1C86', edge: '#2E0E4E', glow: '#E879F9', ink: '#4A1670' },
-    100: { hi: '#EEF6FF', lt: '#B4D6FF', mid: '#5F95F0', dk: '#1C3E9A', edge: '#0E1F55', glow: '#60A5FA', ink: '#173A8A' },
-    200: { hi: '#F2F3FF', lt: '#CDD2FA', mid: '#8A92E6', dk: '#343A9E', edge: '#1A1C4F', glow: '#818CF8', ink: '#272C7A' },
+  // Server-top crest: the winged emblem (320x320 artwork) with a pearl plate for the bracket number,
+  // centered on cx,cy, s tall. Higher brackets get richer finishes: brushed silver (200), blue chrome (100),
+  // pearlescent (50) and gold chrome with pearl, glow and sparkles (10).
+  const CREST = { back: ["M154.18 266.41s-90.96-87.9-78.9-39.1C32.02 207.93 46.21 163.98 10 140.45c31.36 0 155.6 59.52 144.18 125.96", "M160 197.4s-12.64-22.24-47.99-36.54c7.29 20.28 31.44 41.83 42.55 68.28 2.02 4.81 8.86 4.81 10.88 0 11.11-26.45 35.26-48 42.55-68.28C172.64 175.16 160 197.4 160 197.4", "M165.82 266.41s90.96-87.9 78.9-39.1c43.26-19.38 29.07-63.33 65.28-86.86-31.36 0-155.6 59.52-144.18 125.96"], front: ["M147.25 227.31c-99.31-48.94-39.1-64.02-111.77-96.2C11.26 106.89 17.83 53.6 17.83 53.6s10.04 25.95 38.41 50.87c28.38 24.9 66.45 13.83 91.01 122.84m57.68-98.28c-17.82-1.04-22.35 2.42-31.32 3.29-4.48.43-9.08-20.24-13.61-20.24s-9.13 20.68-13.61 20.24c-8.97-.86-13.5-4.33-31.32-3.29 0 0 39.04 22.84 44.93 47.65 5.89-24.81 44.93-47.65 44.93-47.65m97.24-75.44s-10.04 25.95-38.41 50.87c-28.38 24.92-66.44 13.84-91.01 122.85 99.31-48.94 39.1-64.02 111.77-96.2 24.22-24.23 17.65-77.52 17.65-77.52"], hl: ["M38.43 113.48c10.51 1.65 20.17 6.78 28.68 13.03 12.31 9.21 21.9 21.74 28.78 35.41 1.74 3.77 3.3 7.66 5.04 11.43.36.58 1.02 1.67 1.36 2.23 6.27 8.62 15.41 15.06 24.19 21.23-10.05-3.6-19.54-8.56-27.12-16.39-3.76-3.75-5.89-9.16-8.33-13.86-11.67-22.31-29.45-42.4-52.6-53.08m243.14 0c-23.15 10.68-40.93 30.76-52.6 53.08-2.45 4.7-4.58 10.12-8.33 13.86-7.58 7.83-17.07 12.79-27.12 16.39 8.27-5.8 16.93-11.93 23.11-19.79l1.08-1.44.9-1.49.46-.74c1.46-3.17 2.8-6.42 4.22-9.61.41-1.06 1.21-2.56 1.77-3.57 1.17-2.07 2.62-5.02 3.88-6.98 11.79-18.91 30.13-35.7 52.63-39.71M143.36 137.3c5.91 1.55 11.46 4.14 16.83 6.98h-1.75c2.66-1.44 5.38-2.76 8.17-3.95 2.83-1.18 5.67-2.28 8.67-3.03-1.14 1.08-2.35 2.01-3.56 2.95-3.91 2.92-8.1 5.46-12.4 7.74-5.64-3.04-11.17-6.39-15.96-10.69", "M162.82 145.15 159.75 158l-3.93-12.61z"] };
+  let CREST_P = null;
+  const TOP_FINISH = {
+    10:  { metal: ['#FFF9E3', '#FFE08A', '#E7A623', '#7A4706', '#F5C24A', '#FFF3C4'], back: ['#E9A92A', '#6B3D05'], hl: '#FFF6D0', edge: '#3E2303', pearl: .75, glow: '#FFC94A', glowA: .75, spark: true, ink: '#5A3508' },
+    50:  { metal: ['#FFFFFF', '#F3E4FA', '#D7B8EE', '#8E64B8', '#E9D3F6', '#FFFFFF'], back: ['#B48AD8', '#4C2A72'], hl: '#FFFFFF', edge: '#2E1748', pearl: 1, glow: '#E8A6FF', glowA: .55, ink: '#4A1670' },
+    100: { metal: ['#F4FAFF', '#BBDBFF', '#6FA2F2', '#173C96', '#8FBBF7', '#E6F2FF'], back: ['#4F7FD6', '#122A66'], hl: '#E8F3FF', edge: '#0B1A45', pearl: .25, glow: '#60A5FA', glowA: .45, ink: '#173A8A' },
+    200: { metal: ['#F2F4F8', '#D8DBE5', '#B7BCC8', '#7E8596', '#C3C8D2', '#E7EAF0'], back: ['#9AA2B2', '#5B6272'], hl: '#F2F4F8', edge: '#3A404D', pearl: 0, glow: '#C8D0E0', glowA: .25, ink: '#2E3442' },
   };
   function drawTopBadge(cx, cy, s, tt) {
-    if (!tt || !tt.top) return;
-    const top = tt.top, m = TOP_METAL[top], u = s / 2, lw = Math.max(1, s * .014);
-    const poly = pts => { ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(cx + x * u, cy + y * u) : ctx.moveTo(cx + x * u, cy + y * u)); ctx.closePath(); };
-    // Chrome: bright sky on top, a dark horizon band, a lit floor below.
-    const chrome = (y0, y1) => { const g = ctx.createLinearGradient(0, cy + y0 * u, 0, cy + y1 * u);
-      [[0, m.hi], [.3, m.lt], [.48, m.mid], [.52, m.dk], [.7, m.mid], [.9, m.lt], [1, m.hi]].forEach(([o, c]) => g.addColorStop(o, c)); return g; };
-    // Pearl sheen laid over chrome with soft-light, so the metal shimmers pink, cyan and gold.
-    const pearl = (a) => { const g = ctx.createLinearGradient(cx - u, cy - u, cx + u, cy + u);
-      [[0, `rgba(255,170,230,${a})`], [.35, `rgba(150,240,255,${a})`], [.65, `rgba(255,245,170,${a})`], [1, `rgba(200,170,255,${a})`]].forEach(([o, c]) => g.addColorStop(o, c)); return g; };
-    const metal = (pts, y0, y1) => {
-      poly(pts); ctx.fillStyle = chrome(y0, y1); ctx.fill();
-      ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = pearl(.9); ctx.fill(); ctx.restore();
-      ctx.lineWidth = lw; ctx.strokeStyle = m.edge; ctx.lineJoin = 'round'; ctx.stroke();
-    };
+    const top = tt && tt.top, f = TOP_FINISH[top]; if (!f) return;
+    if (!CREST_P) CREST_P = Object.fromEntries(Object.entries(CREST).map(([k, v]) => [k, v.map(d => new Path2D(d))]));
+    const k = s / 230; // the artwork spans about y 50..280 of its 320 box
     ctx.save();
-    const gl = ctx.createRadialGradient(cx, cy, u * .2, cx, cy, u * 1.1);
-    gl.addColorStop(0, m.glow + '80'); gl.addColorStop(1, m.glow + '00');
-    ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(cx, cy, u * 1.1, 0, 7); ctx.fill();
-    // wings: three tiers per side, the top one longest and swept highest
-    const tiers = [[-.46, .2, .96, .5], [-.2, .19, .84, .36], [.06, .17, .7, .22]];
-    for (const sd of [-1, 1]) for (let i = tiers.length - 1; i >= 0; i--) {
-      const [y, th, len, rise] = tiers[i];
-      ctx.save(); if (i === tiers.length - 1) { ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = s * .1; ctx.shadowOffsetY = s * .03; }
-      metal([[sd * .15, y], [sd * len, y - rise], [sd * (len - .1), y - rise + th * .9], [sd * .15, y + th]], y - rise, y + th);
-      ctx.restore();
+    // glow
+    const gl = ctx.createRadialGradient(cx, cy, s * .1, cx, cy, s * .62);
+    const a2 = () => Math.round(f.glowA * 255).toString(16).padStart(2, '0');
+    gl.addColorStop(0, f.glow + a2()); gl.addColorStop(1, f.glow + '00');
+    ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(cx, cy, s * .62, 0, 7); ctx.fill();
+    ctx.translate(cx - 160 * k, cy - 165 * k); ctx.scale(k, k);
+    const lin = (x0, y0, x1, y1, cs) => { const g = ctx.createLinearGradient(x0, y0, x1, y1); cs.forEach((c, i) => g.addColorStop(Array.isArray(c) ? c[0] : i / (cs.length - 1), Array.isArray(c) ? c[1] : c)); return g; };
+    const all = [...CREST_P.back, ...CREST_P.front];
+    // outline behind everything, with a drop shadow
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 4;
+    ctx.lineJoin = 'round'; ctx.lineWidth = 7; ctx.strokeStyle = f.edge; all.forEach(p => ctx.stroke(p)); ctx.restore();
+    // back wings: darker metal
+    ctx.fillStyle = lin(0, 130, 0, 270, f.back); CREST_P.back.forEach(p => ctx.fill(p));
+    // front wings: chrome (bright sky, dark horizon, lit floor)
+    const m = f.metal;
+    ctx.fillStyle = lin(0, 50, 0, 230, [[0, m[0]], [.32, m[1]], [.52, m[2]], [.56, m[3]], [.75, m[4]], [1, m[5]]]);
+    CREST_P.front.forEach(p => ctx.fill(p));
+    // pearl sheen across the metal
+    if (f.pearl) {
+      ctx.save(); ctx.globalCompositeOperation = 'soft-light';
+      ctx.fillStyle = lin(20, 60, 300, 260, [[0, `rgba(255,150,225,${f.pearl})`], [.3, `rgba(130,235,255,${f.pearl})`], [.55, `rgba(255,245,160,${f.pearl})`], [.8, `rgba(190,160,255,${f.pearl})`], [1, `rgba(255,170,230,${f.pearl})`]]);
+      all.forEach(p => ctx.fill(p)); ctx.restore();
     }
-    // tail under the diamond
-    metal([[-.22, .32], [0, .7], [.22, .32], [0, .44]], .3, .7);
-    // diamond frame and pearl face
-    const D = .56, F = .42, oy = -.08;
-    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = s * .08; ctx.shadowOffsetY = s * .02;
-    metal([[0, oy - D], [D, oy], [0, oy + D], [-D, oy]], oy - D, oy + D); ctx.restore();
-    // bevel: lit upper facets, shaded lower facets
-    poly([[0, oy - D], [D, oy], [F, oy], [0, oy - F]]); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fill();
-    poly([[0, oy - D], [-D, oy], [-F, oy], [0, oy - F]]); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fill();
-    poly([[0, oy + D], [D, oy], [F, oy], [0, oy + F]]); ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.fill();
-    poly([[0, oy - F], [F, oy], [0, oy + F], [-F, oy]]);
-    const fg = ctx.createLinearGradient(cx - F * u, cy + (oy - F) * u, cx + F * u, cy + (oy + F) * u);
-    fg.addColorStop(0, '#FFFFFF'); fg.addColorStop(.45, '#F1EEF8'); fg.addColorStop(1, '#C9CDE0');
+    ctx.fillStyle = f.hl; CREST_P.hl.forEach(p => ctx.fill(p));
+    // pearl plate with the number
+    const px = 160, py = 210, pr = 38;
+    ctx.beginPath(); ctx.moveTo(px, py - pr * 1.25); ctx.lineTo(px + pr, py); ctx.lineTo(px, py + pr * 1.25); ctx.lineTo(px - pr, py); ctx.closePath();
+    ctx.lineWidth = 8; ctx.strokeStyle = f.edge; ctx.stroke();
+    ctx.fillStyle = lin(0, py - pr, 0, py + pr, [m[0], m[2], m[3], m[1]]); ctx.fill();
+    ctx.beginPath(); const ir = pr * .78; ctx.moveTo(px, py - ir * 1.25); ctx.lineTo(px + ir, py); ctx.lineTo(px, py + ir * 1.25); ctx.lineTo(px - ir, py); ctx.closePath();
+    const fg = ctx.createRadialGradient(px - 8, py - 12, 2, px, py, ir * 1.3); fg.addColorStop(0, '#FFFFFF'); fg.addColorStop(.6, '#F1EEF8'); fg.addColorStop(1, '#C9CDE0');
     ctx.fillStyle = fg; ctx.fill();
-    ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = pearl(1); ctx.fill(); ctx.restore();
-    ctx.lineWidth = lw * 1.2; ctx.strokeStyle = m.dk; ctx.stroke();
-    // number
-    const t = String(top); let fs = u * (t.length > 2 ? .34 : .42);
-    ctx.font = `800 ${fs}px Inter, system-ui, sans-serif`;
-    while (ctx.measureText(t).width > F * u * 1.15) { fs *= .94; ctx.font = `800 ${fs}px Inter, system-ui, sans-serif`; }
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = m.ink; ctx.fillText(t, cx, cy + oy * u + fs * .05);
-    // glint on the upper-left edge
-    ctx.beginPath(); ctx.moveTo(cx - D * .8 * u, cy + (oy - D * .2) * u); ctx.lineTo(cx - D * .35 * u, cy + (oy - D * .65) * u);
-    ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = Math.max(1, s * .02); ctx.lineCap = 'round'; ctx.stroke();
+    if (f.pearl) { ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = lin(px - ir, py - ir, px + ir, py + ir, ['rgba(255,150,225,.9)', 'rgba(130,235,255,.9)', 'rgba(255,245,160,.9)']); ctx.fill(); ctx.restore(); }
+    const t = String(top); let fs = t.length > 2 ? 28 : 36;
+    ctx.font = `800 ${fs}px Inter, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = f.ink; ctx.fillText(t, px, py + 1.5);
+    // sparkles for the top bracket
+    if (f.spark) {
+      ctx.fillStyle = '#FFFFFF';
+      for (const [x, y, r] of [[52, 62, 13], [280, 92, 10], [228, 236, 8], [98, 196, 7]]) {
+        ctx.save(); ctx.shadowColor = '#FFF3C4'; ctx.shadowBlur = r * 1.5;
+        ctx.beginPath(); ctx.moveTo(x, y - r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.quadraticCurveTo(x, y, x, y + r); ctx.quadraticCurveTo(x, y, x - r, y); ctx.quadraticCurveTo(x, y, x, y - r); ctx.fill(); ctx.restore();
+      }
+    }
     ctx.restore();
   }
   function bestTop() {
@@ -2269,7 +2271,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     const gap = r * .55, step = r * 2 + gap, total = list.length * step - gap;
     let cx = (align === 'center' ? x - total / 2 : x) + r;
     // A ranked champion wears its crest at the bottom of the portrait, so names move down to make room.
-    const anyTop = list.some(n => champTop(n)), ny = anyTop ? r * .45 : 0;
+    const anyTop = list.some(n => champTop(n)), ny = anyTop ? r * .6 : 0;
     for (const n of list) {
       const img = champImg('champs', slugFor(n));
       ctx.save(); ctx.beginPath(); ctx.arc(cx, top + r, r, 0, Math.PI * 2); ctx.clip();
@@ -2279,7 +2281,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
       text(n, cx, top + r * 2 + r * .5 + ny, r * .34, 600, I.main, 'center', step - 4);
       const t = champTop(n);
       if (t) {
-        drawTopBadge(cx, top + r * 1.95, r * 1.25, t);
+        drawTopBadge(cx, top + r * 1.95, r * 1.3, t);
         const lab = `Server #${t.pos}`; let fs = r * .4; font(fs, 700, true);
         while (fs > 8 && ctx.measureText(theme().upper ? lab.toUpperCase() : lab).width > step - 4) { fs -= 1; font(fs, 700, true); }
         text(lab, cx, top + r * 2 + r * 1.02 + ny, fs, 700, I.dark ? shade(t.c1, -.5) : t.c1, 'center', undefined, true);
