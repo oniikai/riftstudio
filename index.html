@@ -2079,7 +2079,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   }
 
   // Champion leaderboard (server top). The badge bracket comes from the position.
-  const TOP_BRACKETS = [[10, '#F8D774', '#C38A22'], [50, '#F4A3E8', '#9B4FD6'], [100, '#93C5FF', '#3F6FE0'], [200, '#BFC8FF', '#6366E8']];
+  const TOP_BRACKETS = [10, 50, 100, 200].map(n => [n, '#F4A3E8', '#9B4FD6']);
   function champTop(name) {
     if (!S.show.ctop) return null;
     const pos = parseInt((S.champTop || {})[name], 10); if (!(pos >= 1)) return null;
@@ -2088,18 +2088,13 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   }
   function topGrad(x0, y0, x1, y1, t) { const g = ctx.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, t.c1); g.addColorStop(1, t.c2); return g; }
   // Server-top crest: the winged emblem (320x320 artwork) with a pearl plate for the bracket number,
-  // centered on cx,cy, s tall. Higher brackets get richer finishes: brushed silver (200), blue chrome (100),
-  // pearlescent (50) and gold chrome with pearl, glow and sparkles (10).
+  // centered on cx,cy, s tall.
   const CREST = { back: ["M154.18 266.41s-90.96-87.9-78.9-39.1C32.02 207.93 46.21 163.98 10 140.45c31.36 0 155.6 59.52 144.18 125.96", "M160 197.4s-12.64-22.24-47.99-36.54c7.29 20.28 31.44 41.83 42.55 68.28 2.02 4.81 8.86 4.81 10.88 0 11.11-26.45 35.26-48 42.55-68.28C172.64 175.16 160 197.4 160 197.4", "M165.82 266.41s90.96-87.9 78.9-39.1c43.26-19.38 29.07-63.33 65.28-86.86-31.36 0-155.6 59.52-144.18 125.96"], front: ["M147.25 227.31c-99.31-48.94-39.1-64.02-111.77-96.2C11.26 106.89 17.83 53.6 17.83 53.6s10.04 25.95 38.41 50.87c28.38 24.9 66.45 13.83 91.01 122.84m57.68-98.28c-17.82-1.04-22.35 2.42-31.32 3.29-4.48.43-9.08-20.24-13.61-20.24s-9.13 20.68-13.61 20.24c-8.97-.86-13.5-4.33-31.32-3.29 0 0 39.04 22.84 44.93 47.65 5.89-24.81 44.93-47.65 44.93-47.65m97.24-75.44s-10.04 25.95-38.41 50.87c-28.38 24.92-66.44 13.84-91.01 122.85 99.31-48.94 39.1-64.02 111.77-96.2 24.22-24.23 17.65-77.52 17.65-77.52"], hl: ["M38.43 113.48c10.51 1.65 20.17 6.78 28.68 13.03 12.31 9.21 21.9 21.74 28.78 35.41 1.74 3.77 3.3 7.66 5.04 11.43.36.58 1.02 1.67 1.36 2.23 6.27 8.62 15.41 15.06 24.19 21.23-10.05-3.6-19.54-8.56-27.12-16.39-3.76-3.75-5.89-9.16-8.33-13.86-11.67-22.31-29.45-42.4-52.6-53.08m243.14 0c-23.15 10.68-40.93 30.76-52.6 53.08-2.45 4.7-4.58 10.12-8.33 13.86-7.58 7.83-17.07 12.79-27.12 16.39 8.27-5.8 16.93-11.93 23.11-19.79l1.08-1.44.9-1.49.46-.74c1.46-3.17 2.8-6.42 4.22-9.61.41-1.06 1.21-2.56 1.77-3.57 1.17-2.07 2.62-5.02 3.88-6.98 11.79-18.91 30.13-35.7 52.63-39.71M143.36 137.3c5.91 1.55 11.46 4.14 16.83 6.98h-1.75c2.66-1.44 5.38-2.76 8.17-3.95 2.83-1.18 5.67-2.28 8.67-3.03-1.14 1.08-2.35 2.01-3.56 2.95-3.91 2.92-8.1 5.46-12.4 7.74-5.64-3.04-11.17-6.39-15.96-10.69", "M162.82 145.15 159.75 158l-3.93-12.61z"] };
   let CREST_P = null;
-  const TOP_FINISH = {
-    10:  { metal: ['#FFF9E3', '#FFE08A', '#E7A623', '#7A4706', '#F5C24A', '#FFF3C4'], back: ['#E9A92A', '#6B3D05'], hl: '#FFF6D0', edge: '#3E2303', pearl: .75, glow: '#FFC94A', glowA: .75, spark: true, ink: '#5A3508' },
-    50:  { metal: ['#FFFFFF', '#F3E4FA', '#D7B8EE', '#8E64B8', '#E9D3F6', '#FFFFFF'], back: ['#B48AD8', '#4C2A72'], hl: '#FFFFFF', edge: '#2E1748', pearl: 1, glow: '#E8A6FF', glowA: .55, ink: '#4A1670' },
-    100: { metal: ['#F4FAFF', '#BBDBFF', '#6FA2F2', '#173C96', '#8FBBF7', '#E6F2FF'], back: ['#4F7FD6', '#122A66'], hl: '#E8F3FF', edge: '#0B1A45', pearl: .25, glow: '#60A5FA', glowA: .45, ink: '#173A8A' },
-    200: { metal: ['#F2F4F8', '#D8DBE5', '#B7BCC8', '#7E8596', '#C3C8D2', '#E7EAF0'], back: ['#9AA2B2', '#5B6272'], hl: '#F2F4F8', edge: '#3A404D', pearl: 0, glow: '#C8D0E0', glowA: .25, ink: '#2E3442' },
-  };
+  // Every bracket wears the same pearlescent finish: any leaderboard spot is a feat.
+  const TOP_FINISH = { metal: ['#FFFFFF', '#F3E4FA', '#D7B8EE', '#8E64B8', '#E9D3F6', '#FFFFFF'], back: ['#B48AD8', '#4C2A72'], hl: '#FFFFFF', edge: '#2E1748', pearl: 1, glow: '#E8A6FF', glowA: .55, ink: '#3E1260' };
   function drawTopBadge(cx, cy, s, tt) {
-    const top = tt && tt.top, f = TOP_FINISH[top]; if (!f) return;
+    const top = tt && tt.top, f = TOP_FINISH; if (!top) return;
     if (!CREST_P) CREST_P = Object.fromEntries(Object.entries(CREST).map(([k, v]) => [k, v.map(d => new Path2D(d))]));
     const k = s / 230; // the artwork spans about y 50..280 of its 320 box
     ctx.save();
@@ -2128,7 +2123,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     }
     ctx.fillStyle = f.hl; CREST_P.hl.forEach(p => ctx.fill(p));
     // pearl plate with the number
-    const px = 160, py = 210, pr = 38;
+    const px = 160, py = 222, pr = 62;
     ctx.beginPath(); ctx.moveTo(px, py - pr * 1.25); ctx.lineTo(px + pr, py); ctx.lineTo(px, py + pr * 1.25); ctx.lineTo(px - pr, py); ctx.closePath();
     ctx.lineWidth = 8; ctx.strokeStyle = f.edge; ctx.stroke();
     ctx.fillStyle = lin(0, py - pr, 0, py + pr, [m[0], m[2], m[3], m[1]]); ctx.fill();
@@ -2136,17 +2131,9 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     const fg = ctx.createRadialGradient(px - 8, py - 12, 2, px, py, ir * 1.3); fg.addColorStop(0, '#FFFFFF'); fg.addColorStop(.6, '#F1EEF8'); fg.addColorStop(1, '#C9CDE0');
     ctx.fillStyle = fg; ctx.fill();
     if (f.pearl) { ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = lin(px - ir, py - ir, px + ir, py + ir, ['rgba(255,150,225,.9)', 'rgba(130,235,255,.9)', 'rgba(255,245,160,.9)']); ctx.fill(); ctx.restore(); }
-    const t = String(top); let fs = t.length > 2 ? 28 : 36;
+    const t = String(top); let fs = t.length > 2 ? 52 : 66;
     ctx.font = `800 ${fs}px Inter, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = f.ink; ctx.fillText(t, px, py + 1.5);
-    // sparkles for the top bracket
-    if (f.spark) {
-      ctx.fillStyle = '#FFFFFF';
-      for (const [x, y, r] of [[52, 62, 13], [280, 92, 10], [228, 236, 8], [98, 196, 7]]) {
-        ctx.save(); ctx.shadowColor = '#FFF3C4'; ctx.shadowBlur = r * 1.5;
-        ctx.beginPath(); ctx.moveTo(x, y - r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.quadraticCurveTo(x, y, x, y + r); ctx.quadraticCurveTo(x, y, x - r, y); ctx.quadraticCurveTo(x, y, x, y - r); ctx.fill(); ctx.restore();
-      }
-    }
+    ctx.fillStyle = f.ink; ctx.fillText(t, px, py + fs * .06);
     ctx.restore();
   }
   function bestTop() {
@@ -2271,7 +2258,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     const gap = r * .55, step = r * 2 + gap, total = list.length * step - gap;
     let cx = (align === 'center' ? x - total / 2 : x) + r;
     // A ranked champion wears its crest at the bottom of the portrait, so names move down to make room.
-    const anyTop = list.some(n => champTop(n)), ny = anyTop ? r * .6 : 0;
+    const anyTop = list.some(n => champTop(n)), ny = anyTop ? r * .75 : 0;
     for (const n of list) {
       const img = champImg('champs', slugFor(n));
       ctx.save(); ctx.beginPath(); ctx.arc(cx, top + r, r, 0, Math.PI * 2); ctx.clip();
@@ -2281,7 +2268,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
       text(n, cx, top + r * 2 + r * .5 + ny, r * .34, 600, I.main, 'center', step - 4);
       const t = champTop(n);
       if (t) {
-        drawTopBadge(cx, top + r * 1.95, r * 1.3, t);
+        drawTopBadge(cx, top + r * 1.9, r * 1.4, t);
         const lab = `Server #${t.pos}`; let fs = r * .4; font(fs, 700, true);
         while (fs > 8 && ctx.measureText(theme().upper ? lab.toUpperCase() : lab).width > step - 4) { fs -= 1; font(fs, 700, true); }
         text(lab, cx, top + r * 2 + r * 1.02 + ny, fs, 700, I.dark ? shade(t.c1, -.5) : t.c1, 'center', undefined, true);
