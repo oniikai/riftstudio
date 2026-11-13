@@ -2131,7 +2131,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     const fg = ctx.createRadialGradient(px - 8, py - 12, 2, px, py, ir * 1.3); fg.addColorStop(0, '#FFFFFF'); fg.addColorStop(.6, '#F1EEF8'); fg.addColorStop(1, '#C9CDE0');
     ctx.fillStyle = fg; ctx.fill();
     if (f.pearl) { ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = lin(px - ir, py - ir, px + ir, py + ir, ['rgba(255,150,225,.9)', 'rgba(130,235,255,.9)', 'rgba(255,245,160,.9)']); ctx.fill(); ctx.restore(); }
-    const t = String(top); let fs = t.length > 2 ? 52 : 66;
+    const t = String(top); let fs = t.length > 2 ? 46 : 66;
     ctx.font = `800 ${fs}px Inter, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillStyle = f.ink; ctx.fillText(t, px, py + fs * .06);
     ctx.restore();
