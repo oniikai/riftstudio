@@ -2087,67 +2087,64 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     return { pos, top: b ? b[0] : null, c1: b ? b[1] : '#AEB6C2', c2: b ? b[2] : '#5B6472' };
   }
   function topGrad(x0, y0, x1, y1, t) { const g = ctx.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, t.c1); g.addColorStop(1, t.c2); return g; }
-  // Server-top crest: winged medallion with a metal ring, an enamel disc and a pendant, centered on cx,cy, s tall.
+  // Server-top crest: a chrome diamond with layered wings and a pearl face, centered on cx,cy, s tall.
   const TOP_METAL = {
-    10:  { hi: '#FFF6D6', mid: '#F2C55C', lo: '#9A5F12', deep: '#4A2A06', glow: '#FFC94A', ink: '#5A3508' },
-    50:  { hi: '#FFE3FA', mid: '#E58BEF', lo: '#7B2FB8', deep: '#2E0E4E', glow: '#E879F9', ink: '#4A1670' },
-    100: { hi: '#E4F1FF', mid: '#8FC0FF', lo: '#2F5FD0', deep: '#0E1F55', glow: '#60A5FA', ink: '#173A8A' },
-    200: { hi: '#EEF0FF', mid: '#AEB6F5', lo: '#4F55C9', deep: '#1A1C4F', glow: '#818CF8', ink: '#272C7A' },
+    10:  { hi: '#FFF8E0', lt: '#FFE08A', mid: '#E9A92A', dk: '#7A4A06', edge: '#4A2A04', glow: '#FFC94A', ink: '#5A3508' },
+    50:  { hi: '#FFEFFC', lt: '#F6B8F4', mid: '#C45ED6', dk: '#5A1C86', edge: '#2E0E4E', glow: '#E879F9', ink: '#4A1670' },
+    100: { hi: '#EEF6FF', lt: '#B4D6FF', mid: '#5F95F0', dk: '#1C3E9A', edge: '#0E1F55', glow: '#60A5FA', ink: '#173A8A' },
+    200: { hi: '#F2F3FF', lt: '#CDD2FA', mid: '#8A92E6', dk: '#343A9E', edge: '#1A1C4F', glow: '#818CF8', ink: '#272C7A' },
   };
   function drawTopBadge(cx, cy, s, tt) {
     if (!tt || !tt.top) return;
-    const top = tt.top, m = TOP_METAL[top]; const u = s / 2;
-    const mx = cx, my = cy - u * .1, R = u * .5;
-    const lin = (y0, y1, stops) => { const g = ctx.createLinearGradient(0, y0, 0, y1); stops.forEach((c, i) => g.addColorStop(i / (stops.length - 1), c)); return g; };
+    const top = tt.top, m = TOP_METAL[top], u = s / 2, lw = Math.max(1, s * .014);
+    const poly = pts => { ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(cx + x * u, cy + y * u) : ctx.moveTo(cx + x * u, cy + y * u)); ctx.closePath(); };
+    // Chrome: bright sky on top, a dark horizon band, a lit floor below.
+    const chrome = (y0, y1) => { const g = ctx.createLinearGradient(0, cy + y0 * u, 0, cy + y1 * u);
+      [[0, m.hi], [.3, m.lt], [.48, m.mid], [.52, m.dk], [.7, m.mid], [.9, m.lt], [1, m.hi]].forEach(([o, c]) => g.addColorStop(o, c)); return g; };
+    // Pearl sheen laid over chrome with soft-light, so the metal shimmers pink, cyan and gold.
+    const pearl = (a) => { const g = ctx.createLinearGradient(cx - u, cy - u, cx + u, cy + u);
+      [[0, `rgba(255,170,230,${a})`], [.35, `rgba(150,240,255,${a})`], [.65, `rgba(255,245,170,${a})`], [1, `rgba(200,170,255,${a})`]].forEach(([o, c]) => g.addColorStop(o, c)); return g; };
+    const metal = (pts, y0, y1) => {
+      poly(pts); ctx.fillStyle = chrome(y0, y1); ctx.fill();
+      ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = pearl(.9); ctx.fill(); ctx.restore();
+      ctx.lineWidth = lw; ctx.strokeStyle = m.edge; ctx.lineJoin = 'round'; ctx.stroke();
+    };
     ctx.save();
-    // soft glow behind
-    const gl = ctx.createRadialGradient(mx, my, R * .4, mx, my, u * 1.05);
-    gl.addColorStop(0, m.glow + '88'); gl.addColorStop(1, m.glow + '00');
-    ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(mx, my, u * 1.05, 0, 7); ctx.fill();
-    ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = s * .12; ctx.shadowOffsetY = s * .03;
-    // wings: three swept feathers per side
-    const feathers = [[-.95, -.78, .2], [-1.0, -.4, .17], [-.86, -.04, .15]];
-    for (const side of [-1, 1]) for (let i = feathers.length - 1; i >= 0; i--) {
-      const [tx, ty, wd] = feathers[i]; const ex = mx + side * -tx * u, ey = my + ty * u;
-      const bx = mx + side * R * .55, by = my - R * .1 + i * R * .32;
-      ctx.beginPath(); ctx.moveTo(bx, by - wd * u);
-      ctx.quadraticCurveTo(mx + side * u * .55, ey - wd * u * .2, ex, ey);
-      ctx.quadraticCurveTo(mx + side * u * .62, ey + wd * u * 1.4, bx, by + wd * u);
-      ctx.closePath();
-      ctx.fillStyle = lin(ey - wd * u, by + wd * u, [m.hi, m.mid, m.lo]); ctx.fill();
-      ctx.shadowColor = 'transparent';
-      ctx.lineWidth = Math.max(1, s * .012); ctx.strokeStyle = m.deep; ctx.stroke();
+    const gl = ctx.createRadialGradient(cx, cy, u * .2, cx, cy, u * 1.1);
+    gl.addColorStop(0, m.glow + '80'); gl.addColorStop(1, m.glow + '00');
+    ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(cx, cy, u * 1.1, 0, 7); ctx.fill();
+    // wings: three tiers per side, the top one longest and swept highest
+    const tiers = [[-.46, .2, .96, .5], [-.2, .19, .84, .36], [.06, .17, .7, .22]];
+    for (const sd of [-1, 1]) for (let i = tiers.length - 1; i >= 0; i--) {
+      const [y, th, len, rise] = tiers[i];
+      ctx.save(); if (i === tiers.length - 1) { ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = s * .1; ctx.shadowOffsetY = s * .03; }
+      metal([[sd * .15, y], [sd * len, y - rise], [sd * (len - .1), y - rise + th * .9], [sd * .15, y + th]], y - rise, y + th);
+      ctx.restore();
     }
-    ctx.shadowColor = 'transparent';
-    // pendant chevron under the ring
-    ctx.beginPath(); ctx.moveTo(mx - R * .62, my + R * .55); ctx.lineTo(mx, my + u * .98); ctx.lineTo(mx + R * .62, my + R * .55); ctx.closePath();
-    ctx.fillStyle = lin(my + R * .5, my + u, [m.mid, m.lo, m.deep]); ctx.fill();
-    ctx.lineWidth = Math.max(1, s * .012); ctx.strokeStyle = m.deep; ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(mx - R * .3, my + R * .7); ctx.lineTo(mx, my + u * .8); ctx.lineTo(mx + R * .3, my + R * .7);
-    ctx.strokeStyle = m.hi + 'aa'; ctx.lineWidth = Math.max(1, s * .015); ctx.stroke();
-    // top spike
-    ctx.beginPath(); ctx.moveTo(mx - R * .32, my - R * .82); ctx.lineTo(mx, my - u * .98); ctx.lineTo(mx + R * .32, my - R * .82); ctx.closePath();
-    ctx.fillStyle = lin(my - u, my - R * .8, [m.hi, m.mid]); ctx.fill(); ctx.strokeStyle = m.deep; ctx.lineWidth = Math.max(1, s * .012); ctx.stroke();
-    // metal ring
-    ctx.beginPath(); ctx.arc(mx, my, R, 0, 7);
-    ctx.fillStyle = lin(my - R, my + R, ['#FFFFFF', m.hi, m.mid, m.lo, m.mid]); ctx.fill();
-    ctx.lineWidth = Math.max(1, s * .014); ctx.strokeStyle = m.deep; ctx.stroke();
-    // enamel disc
-    const r2 = R * .78;
-    ctx.beginPath(); ctx.arc(mx, my, r2, 0, 7);
-    const dg = ctx.createRadialGradient(mx - r2 * .3, my - r2 * .4, r2 * .1, mx, my, r2);
-    dg.addColorStop(0, '#FFFFFF'); dg.addColorStop(.6, '#EEF1FA'); dg.addColorStop(1, '#B9C0D6');
-    ctx.fillStyle = dg; ctx.fill();
-    ctx.lineWidth = Math.max(1, s * .02); ctx.strokeStyle = m.lo; ctx.stroke();
+    // tail under the diamond
+    metal([[-.22, .32], [0, .7], [.22, .32], [0, .44]], .3, .7);
+    // diamond frame and pearl face
+    const D = .56, F = .42, oy = -.08;
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = s * .08; ctx.shadowOffsetY = s * .02;
+    metal([[0, oy - D], [D, oy], [0, oy + D], [-D, oy]], oy - D, oy + D); ctx.restore();
+    // bevel: lit upper facets, shaded lower facets
+    poly([[0, oy - D], [D, oy], [F, oy], [0, oy - F]]); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fill();
+    poly([[0, oy - D], [-D, oy], [-F, oy], [0, oy - F]]); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fill();
+    poly([[0, oy + D], [D, oy], [F, oy], [0, oy + F]]); ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.fill();
+    poly([[0, oy - F], [F, oy], [0, oy + F], [-F, oy]]);
+    const fg = ctx.createLinearGradient(cx - F * u, cy + (oy - F) * u, cx + F * u, cy + (oy + F) * u);
+    fg.addColorStop(0, '#FFFFFF'); fg.addColorStop(.45, '#F1EEF8'); fg.addColorStop(1, '#C9CDE0');
+    ctx.fillStyle = fg; ctx.fill();
+    ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = pearl(1); ctx.fill(); ctx.restore();
+    ctx.lineWidth = lw * 1.2; ctx.strokeStyle = m.dk; ctx.stroke();
     // number
-    const t = String(top); let fs = r2 * (t.length > 2 ? .92 : 1.1);
+    const t = String(top); let fs = u * (t.length > 2 ? .34 : .42);
     ctx.font = `800 ${fs}px Inter, system-ui, sans-serif`;
-    while (ctx.measureText(t).width > r2 * 1.6) { fs *= .94; ctx.font = `800 ${fs}px Inter, system-ui, sans-serif`; }
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = m.ink; ctx.fillText(t, mx, my + fs * .05);
-    // specular glint on the ring
-    ctx.beginPath(); ctx.arc(mx, my, R * .9, Math.PI * 1.1, Math.PI * 1.45);
-    ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = Math.max(1, s * .02); ctx.lineCap = 'round'; ctx.stroke();
+    while (ctx.measureText(t).width > F * u * 1.15) { fs *= .94; ctx.font = `800 ${fs}px Inter, system-ui, sans-serif`; }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = m.ink; ctx.fillText(t, cx, cy + oy * u + fs * .05);
+    // glint on the upper-left edge
+    ctx.beginPath(); ctx.moveTo(cx - D * .8 * u, cy + (oy - D * .2) * u); ctx.lineTo(cx - D * .35 * u, cy + (oy - D * .65) * u);
+    ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = Math.max(1, s * .02); ctx.lineCap = 'round'; ctx.stroke();
     ctx.restore();
   }
   function bestTop() {
