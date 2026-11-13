@@ -2087,21 +2087,68 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     return { pos, top: b ? b[0] : null, c1: b ? b[1] : '#AEB6C2', c2: b ? b[2] : '#5B6472' };
   }
   function topGrad(x0, y0, x1, y1, t) { const g = ctx.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, t.c1); g.addColorStop(1, t.c2); return g; }
-  // Crest with the bracket number (10/50/100/200), centered on cx,cy, s tall.
-  function drawTopBadge(cx, cy, s, t) {
-    if (!t || !t.top) return;
-    const w = s * .9, h = s, y0 = cy - h / 2;
+  // Server-top crest: winged medallion with a metal ring, an enamel disc and a pendant, centered on cx,cy, s tall.
+  const TOP_METAL = {
+    10:  { hi: '#FFF6D6', mid: '#F2C55C', lo: '#9A5F12', deep: '#4A2A06', glow: '#FFC94A', ink: '#5A3508' },
+    50:  { hi: '#FFE3FA', mid: '#E58BEF', lo: '#7B2FB8', deep: '#2E0E4E', glow: '#E879F9', ink: '#4A1670' },
+    100: { hi: '#E4F1FF', mid: '#8FC0FF', lo: '#2F5FD0', deep: '#0E1F55', glow: '#60A5FA', ink: '#173A8A' },
+    200: { hi: '#EEF0FF', mid: '#AEB6F5', lo: '#4F55C9', deep: '#1A1C4F', glow: '#818CF8', ink: '#272C7A' },
+  };
+  function drawTopBadge(cx, cy, s, tt) {
+    if (!tt || !tt.top) return;
+    const top = tt.top, m = TOP_METAL[top]; const u = s / 2;
+    const mx = cx, my = cy - u * .1, R = u * .5;
+    const lin = (y0, y1, stops) => { const g = ctx.createLinearGradient(0, y0, 0, y1); stops.forEach((c, i) => g.addColorStop(i / (stops.length - 1), c)); return g; };
     ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(cx - w / 2, y0 + h * .14); ctx.lineTo(cx - w * .2, y0 + h * .14); ctx.lineTo(cx, y0); ctx.lineTo(cx + w * .2, y0 + h * .14); ctx.lineTo(cx + w / 2, y0 + h * .14);
-    ctx.lineTo(cx + w / 2, cy + h * .06); ctx.quadraticCurveTo(cx + w / 2, cy + h * .3, cx, cy + h / 2); ctx.quadraticCurveTo(cx - w / 2, cy + h * .3, cx - w / 2, cy + h * .06); ctx.closePath();
-    ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = s * .25; ctx.shadowOffsetY = s * .05;
-    ctx.fillStyle = topGrad(cx, y0, cx, y0 + h, t); ctx.fill();
-    ctx.shadowColor = 'transparent'; ctx.lineWidth = Math.max(1.5, s * .06); ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.stroke();
+    // soft glow behind
+    const gl = ctx.createRadialGradient(mx, my, R * .4, mx, my, u * 1.05);
+    gl.addColorStop(0, m.glow + '88'); gl.addColorStop(1, m.glow + '00');
+    ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(mx, my, u * 1.05, 0, 7); ctx.fill();
+    ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = s * .12; ctx.shadowOffsetY = s * .03;
+    // wings: three swept feathers per side
+    const feathers = [[-.95, -.78, .2], [-1.0, -.4, .17], [-.86, -.04, .15]];
+    for (const side of [-1, 1]) for (let i = feathers.length - 1; i >= 0; i--) {
+      const [tx, ty, wd] = feathers[i]; const ex = mx + side * -tx * u, ey = my + ty * u;
+      const bx = mx + side * R * .55, by = my - R * .1 + i * R * .32;
+      ctx.beginPath(); ctx.moveTo(bx, by - wd * u);
+      ctx.quadraticCurveTo(mx + side * u * .55, ey - wd * u * .2, ex, ey);
+      ctx.quadraticCurveTo(mx + side * u * .62, ey + wd * u * 1.4, bx, by + wd * u);
+      ctx.closePath();
+      ctx.fillStyle = lin(ey - wd * u, by + wd * u, [m.hi, m.mid, m.lo]); ctx.fill();
+      ctx.shadowColor = 'transparent';
+      ctx.lineWidth = Math.max(1, s * .012); ctx.strokeStyle = m.deep; ctx.stroke();
+    }
+    ctx.shadowColor = 'transparent';
+    // pendant chevron under the ring
+    ctx.beginPath(); ctx.moveTo(mx - R * .62, my + R * .55); ctx.lineTo(mx, my + u * .98); ctx.lineTo(mx + R * .62, my + R * .55); ctx.closePath();
+    ctx.fillStyle = lin(my + R * .5, my + u, [m.mid, m.lo, m.deep]); ctx.fill();
+    ctx.lineWidth = Math.max(1, s * .012); ctx.strokeStyle = m.deep; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(mx - R * .3, my + R * .7); ctx.lineTo(mx, my + u * .8); ctx.lineTo(mx + R * .3, my + R * .7);
+    ctx.strokeStyle = m.hi + 'aa'; ctx.lineWidth = Math.max(1, s * .015); ctx.stroke();
+    // top spike
+    ctx.beginPath(); ctx.moveTo(mx - R * .32, my - R * .82); ctx.lineTo(mx, my - u * .98); ctx.lineTo(mx + R * .32, my - R * .82); ctx.closePath();
+    ctx.fillStyle = lin(my - u, my - R * .8, [m.hi, m.mid]); ctx.fill(); ctx.strokeStyle = m.deep; ctx.lineWidth = Math.max(1, s * .012); ctx.stroke();
+    // metal ring
+    ctx.beginPath(); ctx.arc(mx, my, R, 0, 7);
+    ctx.fillStyle = lin(my - R, my + R, ['#FFFFFF', m.hi, m.mid, m.lo, m.mid]); ctx.fill();
+    ctx.lineWidth = Math.max(1, s * .014); ctx.strokeStyle = m.deep; ctx.stroke();
+    // enamel disc
+    const r2 = R * .78;
+    ctx.beginPath(); ctx.arc(mx, my, r2, 0, 7);
+    const dg = ctx.createRadialGradient(mx - r2 * .3, my - r2 * .4, r2 * .1, mx, my, r2);
+    dg.addColorStop(0, '#FFFFFF'); dg.addColorStop(.6, '#EEF1FA'); dg.addColorStop(1, '#B9C0D6');
+    ctx.fillStyle = dg; ctx.fill();
+    ctx.lineWidth = Math.max(1, s * .02); ctx.strokeStyle = m.lo; ctx.stroke();
+    // number
+    const t = String(top); let fs = r2 * (t.length > 2 ? .92 : 1.1);
+    ctx.font = `800 ${fs}px Inter, system-ui, sans-serif`;
+    while (ctx.measureText(t).width > r2 * 1.6) { fs *= .94; ctx.font = `800 ${fs}px Inter, system-ui, sans-serif`; }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = m.ink; ctx.fillText(t, mx, my + fs * .05);
+    // specular glint on the ring
+    ctx.beginPath(); ctx.arc(mx, my, R * .9, Math.PI * 1.1, Math.PI * 1.45);
+    ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = Math.max(1, s * .02); ctx.lineCap = 'round'; ctx.stroke();
     ctx.restore();
-    font(s * (t.top >= 100 ? .34 : .42), 700, true); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.lineWidth = s * .08; ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.strokeText(String(t.top), cx, cy + h * .04);
-    ctx.fillStyle = '#fff'; ctx.fillText(String(t.top), cx, cy + h * .04);
   }
   function bestTop() {
     return S.champs.filter(Boolean).map(n => ({ n, t: champTop(n) })).filter(x => x.t).sort((a, b) => a.t.pos - b.t.pos)[0] || null;
@@ -2224,23 +2271,25 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     r = Math.min(r, maxW / (list.length * 2.55 - .55));
     const gap = r * .55, step = r * 2 + gap, total = list.length * step - gap;
     let cx = (align === 'center' ? x - total / 2 : x) + r;
+    // A ranked champion wears its crest at the bottom of the portrait, so names move down to make room.
+    const anyTop = list.some(n => champTop(n)), ny = anyTop ? r * .45 : 0;
     for (const n of list) {
       const img = champImg('champs', slugFor(n));
       ctx.save(); ctx.beginPath(); ctx.arc(cx, top + r, r, 0, Math.PI * 2); ctx.clip();
       if (img) drawCover(img, cx - r, top, r * 2, r * 2.27); else { ctx.fillStyle = I.chip; ctx.fillRect(cx - r, top, r * 2, r * 2); }
       ctx.restore();
       ctx.lineWidth = Math.max(2, r * .06); ctx.strokeStyle = rgba(S.accent, .9); ctx.beginPath(); ctx.arc(cx, top + r, r, 0, Math.PI * 2); ctx.stroke();
-      text(n, cx, top + r * 2 + r * .5, r * .34, 600, I.main, 'center', step - 4);
+      text(n, cx, top + r * 2 + r * .5 + ny, r * .34, 600, I.main, 'center', step - 4);
       const t = champTop(n);
       if (t) {
-        drawTopBadge(cx + r * .74, top + r * 1.5, r * 1.0, t);
+        drawTopBadge(cx, top + r * 1.95, r * 1.25, t);
         const lab = `Server #${t.pos}`; let fs = r * .4; font(fs, 700, true);
         while (fs > 8 && ctx.measureText(theme().upper ? lab.toUpperCase() : lab).width > step - 4) { fs -= 1; font(fs, 700, true); }
-        text(lab, cx, top + r * 2 + r * 1.02, fs, 700, I.dark ? shade(t.c1, -.5) : t.c1, 'center', undefined, true);
+        text(lab, cx, top + r * 2 + r * 1.02 + ny, fs, 700, I.dark ? shade(t.c1, -.5) : t.c1, 'center', undefined, true);
       }
       cx += step;
     }
-    return top + r * 2 + (list.some(n => champTop(n)) ? r * 1.15 : r * .62);
+    return top + r * 2 + (anyTop ? r * 1.15 + ny : r * .62);
   }
 
   // ---------- X header safe zone ----------
