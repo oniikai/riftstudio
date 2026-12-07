@@ -515,7 +515,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
         </div>
         <div class="field-group" id="total-wrap" hidden>
           <label class="f">Marks<input type="number" id="f-marks" data-k="marks" min="1" inputmode="numeric"></label>
-          <span class="note">Master 1–30 · Grandmaster 31–60 · Challenger 61–100 · Sovereign 101+. The tier follows your marks.</span>
+          <span class="note">Master 1–29 · Grandmaster 30–59 · Challenger 60–99 · Sovereign 100+. The tier follows your marks.</span>
         </div>
         <label class="f" id="lb-wrap" hidden>Leaderboard position (optional)<input type="number" id="f-lb" data-k="lb" min="1" max="9999" inputmode="numeric" placeholder="e.g. 12"></label>
         <div class="field-group">
@@ -677,8 +677,8 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
     ['Challenger', '#f3cd5f', false], ['Sovereign', '#efe6c6', false]
   ];
   // From Master up, Wild Rift counts one continuous mark total, and the total decides the tier.
-  // Above 100 marks you are Sovereign: marks keep counting, plus a leaderboard position.
-  const MARK_RANGES = { Master: [1, 30], Grandmaster: [31, 60], Challenger: [61, 100], Sovereign: [101, Infinity] };
+  // Grandmaster from 30 marks, Challenger from 60, Sovereign from 100: marks keep counting, plus a leaderboard position.
+  const MARK_RANGES = { Master: [1, 29], Grandmaster: [30, 59], Challenger: [60, 99], Sovereign: [100, Infinity] };
   function tierForMarks(m) { return Object.keys(MARK_RANGES).find(t => m >= MARK_RANGES[t][0] && m <= MARK_RANGES[t][1]); }
   const ROLES = ['Baron Lane', 'Jungle', 'Mid Lane', 'Dragon Lane', 'Support'];
   const SERVERS = ['Europe', 'North America', 'Brazil', 'Latin America', 'Southeast Asia', 'Korea', 'Japan', 'Vietnam', 'Oceania', 'Middle East', 'Türkiye', 'Russia', 'Taiwan'];
