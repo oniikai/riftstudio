@@ -168,6 +168,7 @@ input::placeholder { color: #6A6F7A; }
 .theme { display: grid; gap: 4px; padding: 0 0 6px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel-2); cursor: pointer; overflow: hidden; }
 .theme img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; display: block; background: var(--bg); }
 .theme span { font-size: 12px; line-height: 1.25; font-weight: 600; padding: 0 6px; overflow-wrap: anywhere; }
+.theme .season { display: inline-block; margin-left: 2px; padding: 0 5px; border-radius: 999px; background: #DDF1FF; color: #0E2A5C; font-size: 10px; font-style: normal; font-weight: 700; line-height: 16px; vertical-align: 1px; }
 .theme-all { grid-column: span 2; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 64px; border: 1px dashed var(--line); border-radius: var(--r); color: var(--text); font-size: 13px; font-weight: 600; text-decoration: none; }
 .theme-all:hover { border-color: var(--accent); }
 .themes.wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1776,6 +1777,95 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
         ctx.restore();
       }
     },
+    frostfall: {
+      name: 'Frostfall', season: 'Winter', blurb: 'Moonlit winter night: snow falling at three depths, frosted-glass edges, icicles and one warm lantern glow.',
+      accent: '#9FD8FF', display: "'Cinzel', 'Times New Roman', serif", displayScale: .84, upper: true,
+      // the username alone gets the ornate capitals
+      nameFont: "700 {s}px 'Cinzel Decorative', 'Cinzel', Georgia, serif", nameScale: .86,
+      ink: { main: '#F4FAFF', sub: 'rgba(186,224,255,.9)', chip: 'rgba(8,22,52,.58)', line: 'rgba(200,232,255,.28)', dark: false },
+      suggest: ['lillia', 'Winterblessed Lillia'],
+      // ice lettering: white top, glacier-blue base, a cold glow and a thin navy edge
+      drawName(nm, x, y, h) {
+        ctx.save();
+        ctx.shadowColor = 'rgba(120,200,255,.85)'; ctx.shadowBlur = h * .35; ctx.fillStyle = 'rgba(10,30,70,.6)'; ctx.fillText(nm, x, y + h * .03);
+        const g = ctx.createLinearGradient(0, y - h * .78, 0, y); g.addColorStop(0, '#FFFFFF'); g.addColorStop(.45, '#E6F5FF'); g.addColorStop(.75, '#A9DBFF'); g.addColorStop(1, '#6FAEEA');
+        ctx.shadowBlur = h * .1; ctx.shadowColor = 'rgba(200,235,255,.9)'; ctx.fillStyle = g; ctx.fillText(nm, x, y);
+        ctx.shadowBlur = 0; ctx.lineWidth = Math.max(1, h * .014); ctx.strokeStyle = 'rgba(14,40,90,.8)'; ctx.strokeText(nm, x, y);
+        ctx.restore();
+      },
+      overlay(W, H) {
+        desat(W, H, .35); grade('rgb(170,198,240)');
+        const m = Math.min(W, H), ban = isBanner(), big = Math.max(W, H);
+        // moonlight from the top left, a warm lantern glow low on the far side
+        let g = ctx.createRadialGradient(W * .15, -H * .1, 0, W * .15, -H * .1, big * .9);
+        g.addColorStop(0, 'rgba(200,228,255,.45)'); g.addColorStop(1, 'rgba(200,228,255,0)');
+        ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        g = ctx.createRadialGradient(W * .92, H * .95, 0, W * .92, H * .95, m * .7);
+        g.addColorStop(0, 'rgba(255,184,92,.55)'); g.addColorStop(.5, 'rgba(255,140,60,.18)'); g.addColorStop(1, 'rgba(255,140,60,0)');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore();
+        vignette(W, H, '#050F26', .6); bottomShade(W, H, .45);
+        // a low drift of mist along the bottom
+        g = ctx.createLinearGradient(0, H * .78, 0, H); g.addColorStop(0, 'rgba(220,238,255,0)'); g.addColorStop(1, 'rgba(220,238,255,.16)');
+        ctx.fillStyle = g; ctx.fillRect(0, H * .78, W, H * .22);
+        // snow at three depths: far flakes small and sharp, near flakes big and soft
+        const r = rng(1225), n = Math.round(W * H / (ban ? 2600 : 3400));
+        ctx.save();
+        for (let i = 0; i < n; i++) {
+          const x = r() * W, y = r() * H, d = r();
+          if (x < W * (ban ? .5 : 1) && y > H * (ban ? .3 : .45) && y < H * .92 && r() < .6) continue; // keep the text area calmer
+          if (x > W * .7 && y > H - m * .12) continue; // and the watermark
+          const layer = d < .62 ? 0 : d < .92 ? 1 : 2, rad = m * [.0016, .0034, .008][layer] * (.7 + r() * .6);
+          ctx.globalAlpha = [.55, .75, .5][layer] * (.6 + r() * .4);
+          if (layer === 2) { const sg = ctx.createRadialGradient(x, y, 0, x, y, rad); sg.addColorStop(0, '#FFFFFF'); sg.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = sg; }
+          else { ctx.fillStyle = '#FFFFFF'; ctx.shadowColor = 'rgba(200,230,255,.8)'; ctx.shadowBlur = rad * 2; }
+          ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+        }
+        ctx.restore();
+      },
+      frame(W, H) {
+        const m = Math.min(W, H), ban = isBanner(), r = rng(77);
+        ctx.save();
+        // frosted-glass rim: a white haze creeping in from every edge, thicker in the corners
+        const fw = m * .07;
+        [[0, 0, W, fw, 0, 0, 0, fw], [0, H - fw, W, fw, 0, H, 0, H - fw], [0, 0, fw, H, 0, 0, fw, 0], [W - fw, 0, fw, H, W, 0, W - fw, 0]].forEach(([x, y, w, h, x0, y0, x1, y1]) => {
+          const g = ctx.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, 'rgba(225,242,255,.42)'); g.addColorStop(1, 'rgba(225,242,255,0)'); ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+        });
+        [[0, 0], [W, 0], [0, H], [W, H]].forEach(([cx, cy]) => { const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, m * .22); g.addColorStop(0, 'rgba(235,247,255,.5)'); g.addColorStop(1, 'rgba(235,247,255,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); });
+        // frost crystals: fern-like ice feathers growing in from the corners, side needles at 60 degrees
+        ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineCap = 'round';
+        const feather = (x, y, ang, len, depth) => {
+          const steps = 7, sx = Math.cos(ang) * len / steps, sy = Math.sin(ang) * len / steps;
+          ctx.lineWidth = Math.max(.7, m * .0011 * depth); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + sx * steps, y + sy * steps); ctx.stroke();
+          ctx.lineWidth = Math.max(.6, m * .0007 * depth);
+          for (let k = 1; k < steps; k++) {
+            const px = x + sx * k, py = y + sy * k, nl = len * .32 * (1 - k / steps) * (.7 + r() * .5);
+            for (const sd of [-1, 1]) {
+              const na = ang + sd * Math.PI / 3;
+              if (depth > 1 && k % 2 === 1) feather(px, py, na, nl * 1.3, depth - 1);
+              else { ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + Math.cos(na) * nl, py + Math.sin(na) * nl); ctx.stroke(); }
+            }
+          }
+        };
+        [[0, 0, 0], [W, 0, Math.PI / 2], [W, H, Math.PI], [0, H, Math.PI * 1.5]].forEach(([cx, cy, base], i) => {
+          if (ban && i === 3) return; // the profile picture sits there
+          for (let k = 0; k < 4; k++) feather(cx, cy, base + Math.PI / 4 + (k / 3 - .5) * 1.1, m * (ban ? .09 : .12) * (.7 + r() * .4), 2);
+        });
+        // icicles along the top edge, longer toward the middle of each run
+        const n = Math.round(W / (m * .035));
+        for (let i = 0; i < n; i++) {
+          const x = (i + .5 + (r() - .5) * .6) * W / n, len = m * (.02 + r() * r() * .09) * (ban ? .8 : 1), w = m * (.006 + r() * .006);
+          const g = ctx.createLinearGradient(0, 0, 0, len); g.addColorStop(0, 'rgba(240,250,255,.95)'); g.addColorStop(.6, 'rgba(170,215,255,.7)'); g.addColorStop(1, 'rgba(170,215,255,0)');
+          ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - w, 0); ctx.quadraticCurveTo(x - w * .3, len * .5, x, len); ctx.quadraticCurveTo(x + w * .3, len * .5, x + w, 0); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.fillRect(x - w * .35, 0, w * .22, len * .5);
+        }
+        // a snow ledge along the top: soft white bumps the icicles hang from
+        ctx.fillStyle = 'rgba(248,252,255,.95)'; ctx.shadowColor = 'rgba(120,170,230,.5)'; ctx.shadowBlur = m * .01; ctx.shadowOffsetY = m * .003;
+        ctx.beginPath(); ctx.moveTo(0, 0); let x = 0;
+        while (x < W) { const bw = m * (.04 + r() * .05), bh = m * (.008 + r() * .01); ctx.quadraticCurveTo(x + bw / 2, bh * 2, x + bw, 0); x += bw; }
+        ctx.lineTo(W, 0); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+    },
     finals: {
       name: 'Finals', blurb: 'Electric-blue duotone art, liquid-chrome blades and big condensed type. Championship-stage energy.',
       accent: '#5B7BFF', display: "'Anton', Impact, 'Arial Narrow', sans-serif", displayScale: .92, upper: true,
@@ -2666,7 +2756,10 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   tilt.addEventListener('pointerleave', () => { tilt.style.transition = 'transform 300ms ease-out'; tilt.style.transform = ''; tilt.classList.remove('lit'); });
 
   // ----- themes -----
-  $('themes').innerHTML = Object.entries(THEMES).map(([id, t]) => `<button type="button" class="theme" data-theme="${id}"><img src="themes/${id}-t.webp" alt="" width="90" height="112" loading="lazy"><span>${t.name}</span></button>`).join('')
+  // Seasonal themes move up right after Classic while their season runs (Frostfall: December and January).
+  const inSeason = t => t.season === 'Winter' && [11, 0].includes(new Date().getMonth());
+  function themeList() { const e = Object.entries(THEMES), on = e.filter(([, t]) => inSeason(t)); return on.length ? [e[0], ...on, ...e.slice(1).filter(([, t]) => !inSeason(t))] : e; }
+  $('themes').innerHTML = themeList().map(([id, t]) => `<button type="button" class="theme" data-theme="${id}"><img src="themes/${id}-t.webp" alt="" width="90" height="112" loading="lazy"><span>${t.name}${inSeason(t) ? ` <em class="season">${t.season}</em>` : ''}</span></button>`).join('')
     + '<a class="theme-all" href="/?gallery=1" data-gallery>See every theme <span aria-hidden="true">&rarr;</span></a>';
   function applySuggest(t) {
     const [slug, skinName] = t.suggest || []; const c = byslug.get(slug); if (!c) return false;
@@ -2950,7 +3043,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   // ----- themes gallery (pop-up) -----
   const gallery = $('gallery');
   function openGallery() {
-    $('gallery-grid').innerHTML = Object.entries(THEMES).map(([id, t]) => {
+    $('gallery-grid').innerHTML = themeList().map(([id, t]) => {
       const on = id === S.theme, skin = t.suggest ? `Opens with the ${t.suggest[1]} skin.` : 'Keeps your current background.';
       return `<article class="g-item${on ? ' on' : ''}"><img src="themes/${id}.webp" alt="Card in the ${t.name} theme" width="540" height="675" loading="lazy">
         <div class="g-info"><h3>${t.name}${on ? '<span>In use</span>' : ''}</h3><p>${t.blurb}</p>
@@ -2998,7 +3091,7 @@ dialog#zoom .btn { margin: 12px auto 0; display: flex; background: var(--panel);
   const _draw = draw;
   draw = function () { _draw(); fitPreview(); };
   syncControls(); paintThumbs(); paintSplashThumb(); draw();
-  if (document.fonts) Promise.all(['700 80px "Barlow Condensed"', '600 20px Inter', '500 20px Inter', '700 20px Inter', '400 40px Anton', "500 40px 'Bodoni Moda'", "900 40px 'Archivo Expanded'", "400 20px 'Share Tech Mono'", "400 40px 'Abril Fatface'", "400 40px Rye", "700 40px 'Science Gothic'", "700 40px Cinzel", "700 40px 'Grenze Gotisch'"].map(f => document.fonts.load(f))).then(() => { paintTfx(); draw(); }).catch(() => {});
+  if (document.fonts) Promise.all(['700 80px "Barlow Condensed"', '600 20px Inter', '500 20px Inter', '700 20px Inter', '400 40px Anton', "500 40px 'Bodoni Moda'", "900 40px 'Archivo Expanded'", "400 20px 'Share Tech Mono'", "400 40px 'Abril Fatface'", "400 40px Rye", "700 40px 'Science Gothic'", "700 40px Cinzel", "700 40px 'Grenze Gotisch'", "700 40px 'Cinzel Decorative'"].map(f => document.fonts.load(f))).then(() => { paintTfx(); draw(); }).catch(() => {});
 })();
 </script>
 </body>
