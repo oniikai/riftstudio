@@ -11,7 +11,7 @@ Everything runs in the browser. Your card details and images are never sent to a
 - Formats: X banner (1500×500), Discord profile banner (1360×480), profile card (1080×1350), square (1080×1080), Instagram/TikTok story (1080×1920)
 - Layouts: Classic, Stat sheet, Minimal, and Team-up (roles, playstyle and contacts for finding duo partners)
 - Banner layouts keep text clear of the spot where X places your profile picture
-- All 142 champions with portraits, searchable picker, up to 5 champions with a heading of your choice
+- All 144 champions with portraits, searchable picker, up to 5 champions with a heading of your choice
 - Every skin on the official site as a background; drag the preview to move it, scroll or pinch to zoom
 - All 11 rank tiers with their emblems, Iron to Sovereign
 - Per-lane roles (Main, Sub, Normals, No), up to 6 playstyle tags, Discord / X / TikTok / Twitch / YouTube, play times and languages
@@ -53,13 +53,19 @@ champion list, because browsers block `fetch` on `file://` pages.
 
 ## Updating game art
 
-When a new champion is released:
+New champions and skins arrive on their own: the **Update champions and skins** GitHub Action
+(`.github/workflows/update-skins.yml`) runs every Monday, pulls anything new from the official
+Wild Rift site and commits it to `main`, which Vercel then publishes. It stops without publishing
+if the champion list would shrink or a file is missing. To pull a new release straight away, open
+the Actions tab, pick the workflow and press **Run workflow**.
+
+To update by hand instead, first the champions:
 
 ```bash
 python3 tools/fetch_champions.py .
 ```
 
-Then refresh the skins (skips files it already has):
+Then the skins (skips files it already has, and fetches again any skin whose position in the official list changed):
 
 ```bash
 python3 tools/fetch_skins.py .

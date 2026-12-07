@@ -1,0 +1,63 @@
+# Every Monday, pull new champions and skins from the official Wild Rift site and publish them.
+# Run it by hand any time from the Actions tab ("Update champions and skins" > Run workflow).
+name: Update champions and skins
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-skins
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - run: pip install pillow
+
+      - name: Count champions before
+        id: before
+        run: echo "n=$(python3 -c "import json;print(len(json.load(open('champions.json'))))")" >> "$GITHUB_OUTPUT"
+
+      - run: python3 tools/fetch_champions.py .
+      - run: python3 tools/fetch_skins.py .
+
+      - name: Check the result
+        run: |
+          python3 - <<'PY'
+          import json, os
+          champs = json.load(open('champions.json'))
+          before = int(os.environ['BEFORE'])
+          assert len(champs) >= before, f'champion list shrank from {before} to {len(champs)}'
+          missing = [c['s'] for c in champs if not os.path.exists(f"champs/{c['s']}.webp")]
+          assert not missing, f'portraits missing: {missing}'
+          for c in champs:
+              for i in range(1, len(c.get('k', []))):
+                  assert os.path.exists(f"skins/{c['s']}/{i}.webp"), f"missing skins/{c['s']}/{i}.webp"
+          print('ok', len(champs), 'champions')
+          PY
+        env:
+          BEFORE: ${{ steps.before.outputs.n }}
+
+      - name: Publish changes
+        run: |
+          git add -A champions.json champs splash skins
+          if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
+          git config user.name "rift-card-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Add new champions and skins from the official site"
+          git push origin HEAD:main

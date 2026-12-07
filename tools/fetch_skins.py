@@ -7,7 +7,9 @@ For each champion in champions.json it writes:
     skins/<slug>/<i>.webp     1280px splash for skin i (i >= 1; skin 0 is splash/<slug>.webp)
     skins/<slug>/<i>-t.webp   320px thumbnail for skin i (i >= 0)
 and adds "k": [skin names] to champions.json (k[0] is the default skin).
-Files that already exist are skipped, so the script can be re-run safely.
+Files that already exist are skipped, so the script can be re-run safely. When the official
+list changes order (a new skin added in the middle), the skins whose name moved are downloaded
+again so every file matches its name.
 """
 import io
 import json
@@ -74,7 +76,8 @@ def main(root):
             groups = car['groups'] if car else []
         except Exception as e:
             print('FAIL page', slug, e, flush=True)
-            continue
+            continue  # keep the skins we already have
+        old = c.get('k') or []
         names = []
         for i, g in enumerate(groups):
             label = g.get('label') or g.get('title') or ''
@@ -84,6 +87,11 @@ def main(root):
             names.append('Default' if i == 0 else nice(label))
             idx = len(names) - 1
             full, small = os.path.join(out, f'{idx}.webp'), os.path.join(out, f'{idx}-t.webp')
+            if idx > 0 and (idx >= len(old) or old[idx] != names[idx]):
+                # New skin, or a different skin now sits at this position: fetch it fresh.
+                for f in (full, small):
+                    if os.path.exists(f):
+                        os.remove(f)
             try:
                 if idx == 0:
                     if not os.path.exists(small):

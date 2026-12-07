@@ -1,5 +1,15 @@
+"""Update champions.json, portraits (champs/) and default splashes (splash/) from the official site.
+
+Usage (from the repo root): python3 tools/fetch_champions.py .
+Existing images are kept, so only new champions are downloaded. Champions whose page fails keep
+their current entry, and the skin list ("k") is carried over for fetch_skins.py to refresh.
+"""
 import re, json, sys, time, os, urllib.request
 OUT = sys.argv[1]
+try:
+    OLD = {c['s']: c for c in json.load(open(OUT + '/champions.json'))}
+except Exception:
+    OLD = {}
 BASE = 'https://wildrift.leagueoflegends.com'
 UA = {'User-Agent': 'Mozilla/5.0 (fan card tool)'}
 def get(url, binary=False):
@@ -39,16 +49,23 @@ for t, slug, portrait in seen.values():
         splash = car['groups'][0]['content']['media']['url'] if car else None
         roles = [r['name'].title() for r in (mast.get('role') or {}).get('roles', [])]
         name = nice(mast.get('title') or t, slug)
-        pu = portrait.split('?')[0] + '?w=192&fm=webp&q=82'
-        open(f'{OUT}/champs/{slug}.webp', 'wb').write(get(pu, True))
-        if splash:
-            su = splash.split('?')[0] + '?w=1280&fm=webp&q=78'
-            open(f'{OUT}/splash/{slug}.webp', 'wb').write(get(su, True))
-        out.append({'n': name, 's': slug, 'c': roles, 'sp': bool(splash)})
+        pp = f'{OUT}/champs/{slug}.webp'
+        if not os.path.exists(pp):
+            open(pp, 'wb').write(get(portrait.split('?')[0] + '?w=192&fm=webp&q=82', True))
+        sp = f'{OUT}/splash/{slug}.webp'
+        if splash and not os.path.exists(sp):
+            open(sp, 'wb').write(get(splash.split('?')[0] + '?w=1280&fm=webp&q=78', True))
+        e = {'n': name, 's': slug, 'c': roles, 'sp': bool(splash)}
+        if OLD.get(slug, {}).get('k'): e['k'] = OLD[slug]['k']
+        out.append(e)
         print('ok', name, roles, bool(splash), flush=True)
     except Exception as e:
         print('FAIL', slug, e, flush=True)
+        if slug in OLD: out.append(OLD[slug])
     time.sleep(0.3)
+# A champion missing from the list page this time keeps its entry rather than vanishing.
+for slug, c in OLD.items():
+    if slug not in seen: out.append(c)
 out.sort(key=lambda x: x['n'].lower())
 json.dump(out, open(OUT + '/champions.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 print('total', len(out))
